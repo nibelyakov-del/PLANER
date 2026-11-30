@@ -711,7 +711,8 @@ body{background-image:var(--bgimg,none);background-attachment:fixed}
 .wk .wdot i.red{background:var(--danger)}.wk .wdot i.gry{background:var(--fg3);opacity:.7}
 .wk.today{border-color:var(--accent)}.wk.today b{color:var(--accent)}
 .wk.sel{box-shadow:0 0 0 2px var(--accent) inset}
-.wk.bd b{box-shadow:0 0 0 1.5px #e86fa8;border-radius:99px;padding:0 6px}
+.wk.bd{position:relative}
+.wk.bd::before{content:'';position:absolute;top:0;left:20%;right:20%;height:2px;border-radius:2px;background:#e86fa8;pointer-events:none}
 .phone .modal{animation:sheetup .22s ease-out}
 @keyframes sheetup{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.phone .modal{animation:none}}
@@ -1080,6 +1081,11 @@ body.phone{--row-control:40px}
 .modal-swipe-row{display:none}
 .phone .modal-swipe-row{display:flex;justify-content:flex-end}
 .modal-swipe-row [data-task-swipe]{display:block;width:48%;min-height:46px;touch-action:none}
+.phone .modal>.modal-swipe-row[data-edge=top]{justify-content:center;min-height:16px;margin-block:-6px 0}
+.modal-swipe-row[data-edge=top] [data-task-swipe]{width:100%;min-height:16px;position:relative}
+.modal-swipe-row[data-edge=top] [data-task-swipe]::after{content:'';position:absolute;left:calc(50% - 15px);top:4px;width:30px;height:3px;border-radius:3px;background:var(--line)}
+.phone .docview .dv-img{touch-action:pan-x}
+.phone .docview .dv-img img{-webkit-user-drag:none}
 .repeat-controls>summary{cursor:pointer;padding:var(--control-gap) 0}
 .repeat-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--control-gap);align-items:end}
 .repeat-fields>select,.repeat-fields .repeat-date input[type=date],.repeat-fields .repeat-interval input[type=number]{
@@ -1116,13 +1122,13 @@ body.phone{--row-control:40px}
 .phone .delo>.r{grid-column:2;grid-row:2}
 .phone .delo>.r:empty{display:none}
 .phone .delo>.bang{grid-column:3;grid-row:1}
-.phone .delo.imp{
+.phone .delo:is(.imp,.done){
   grid-template-columns:auto minmax(0,1fr);grid-auto-columns:max-content;grid-auto-flow:column;
   column-gap:var(--field-gap)
 }
-.phone .delo.imp>.r,.phone .delo.imp>.bang{grid-area:auto}
-.phone .delo.imp :is(.t,.r){gap:var(--field-gap)}
-.phone .delo.imp .r>.pill{padding-inline:var(--field-gap);font-size:var(--text-detail)}
+.phone .delo:is(.imp,.done)>.r,.phone .delo.imp>.bang{grid-area:auto}
+.phone .delo:is(.imp,.done) :is(.t,.r){gap:var(--field-gap)}
+.phone .delo:is(.imp,.done) .r>.pill{padding-inline:var(--field-gap);font-size:var(--text-detail)}
 .phone .subgrid.dela-spheres{grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(92px,auto)}
 .phone [data-sphere-sort]{user-select:none;-webkit-touch-callout:none}
 .sphere-dragging{outline:2px solid var(--accent);opacity:.8}
@@ -1230,12 +1236,12 @@ body.phone{--row-control:40px}
 }
 .phone .crow{grid-template-columns:auto minmax(0,1fr) minmax(0,43%)}
 .phone .crow.nt{grid-template-columns:minmax(0,1fr) minmax(0,43%)}
-.phone .crow .r{min-width:0}
-body:not(.phone) .crow .r{max-width:36%;min-width:0}
+.phone .crow>.r{min-width:0;justify-content:flex-end}
+body:not(.phone) .crow>.r{order:1;max-width:36%;min-width:0;justify-content:flex-end}
 .crow .task-sphere .sphere-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .calendar-header-month{
   min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-  text-align:center;color:var(--fg2);font-weight:400;text-transform:uppercase
+  text-align:center;color:var(--fg2);font-weight:400;text-transform:uppercase;text-decoration:underline;text-underline-offset:.18em
 }
 .phone .tile[data-tile=day] .calendar-header-add{width:var(--row-control);color:var(--accent)}
 .phone .navbar.calendar-fixed-nav{
@@ -1255,7 +1261,15 @@ body:not(.phone) .crow .r{max-width:36%;min-width:0}
 .cal-c.mini .calendar-dot{left:auto!important;right:12%!important;transform:translateY(-50%)!important}
 .cal-c.mini.bd .dn,.cal-c.mini.bd .dn.sch{box-shadow:none!important}
 .cal-c.mini.bd::before{content:'';position:absolute;inset:0 0 auto;height:2px;background:#e86fa8;pointer-events:none}
-.hab-month{border:0;padding:0;background:transparent;font-weight:600;white-space:nowrap}
+.hab-month{border:0;padding:0;background:transparent;font-weight:600;white-space:nowrap;display:grid;text-align:center}
+.hab-month>*{grid-area:1/1}
+.hab-month [aria-hidden=true]{visibility:hidden}
+.shop.subscription-row{grid-template-columns:auto minmax(0,1fr) 7.5ch 9ch auto;column-gap:var(--field-gap)}
+.subscription-row .nm{font-size:.875rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.subscription-row .subscription-date{padding-inline:var(--field-gap);font-size:var(--text-detail);justify-content:center;font-variant-numeric:tabular-nums}
+.subscription-row .pr{font-size:.75rem;white-space:nowrap;text-align:right;overflow:hidden;text-overflow:ellipsis}
+.phone .subscription-row .nm{font-size:var(--text-small)}
+.phone .subscription-row .pr{font-size:var(--text-detail)}
 .delo .delo-title{font-size:1.25rem}
 .phone .delo .delo-title{font-size:1rem}
 .body-mobile-date{grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--control-gap)}
@@ -1267,9 +1281,10 @@ body:not(.phone) .crow .r{max-width:36%;min-width:0}
  .phone .calendar-fixed-nav .ic{width:23px;min-width:23px}
  .phone .tile[data-tile=day] .tile-h{
   --calendar-heading-size:var(--text-control);gap:var(--field-gap);
-  padding-inline:var(--control-gap) var(--field-gap)
+  padding-inline:12px var(--field-gap)
  }
  .phone .tile[data-tile=day] .tile-h h2{letter-spacing:.015em}
+ .phone .calendar-header-month{margin-inline:-2px}
 }
 
 .sub-preview{margin-inline-end:34px;mask-image:none;-webkit-mask-image:none}
@@ -1282,14 +1297,11 @@ body:not(.phone) .crow .r{max-width:36%;min-width:0}
 .phone .scroll-subgrid>.stile[data-key]{position:relative;overflow:visible}
 .phone .scroll-subgrid .stile.add{height:112px}
 .sub-resize{
-  display:none;position:absolute;z-index:1;inset-inline:0;height:12px;
+  display:none;position:absolute;z-index:1;inset-inline:0;top:-3px;height:12px;
   padding:0;border:0;border-radius:var(--r);background:transparent;
   cursor:ns-resize;touch-action:none;
 }
-.sub-resize[data-edge=top]{top:-3px}
-.sub-resize[data-edge=bottom]{bottom:-1px}
-.scroll-subgrid>.stile[data-key]+.stile[data-key]>.sub-resize[data-edge=top],
-.scroll-subgrid>.stile[data-key]:has(+.stile[data-key])>.sub-resize[data-edge=bottom]{display:block}
+.phone .scroll-subgrid>.stile[data-key]>.sub-resize{display:block}
 .sub-resize.resizing{background:color-mix(in srgb,var(--accent) 45%,transparent)}
 .phone :is(.scroll-subgrid,.sub-resize,[data-press],[data-tph],[data-hdrag],.hdiv,.bub){
   user-select:none;-webkit-user-select:none;-webkit-touch-callout:none
@@ -1592,7 +1604,7 @@ function modalHtml(){
   if(!ui.modal)return '';
   const f=MODALS[ui.modal.type];if(!f)return '';
   const inner=f(ui.modal);
-  return `<div class="backdrop" ${ui.modal.type==='docView'?'data-act="mclose"':''}></div><div class="modal ${ui.modal.wide?'wide':''} ${ui.modal.cls||''}" data-scroll="modal" role="dialog" aria-modal="true">${inner}${swipeCloseStrip()}${ui.modal.discard?discardPrompt():''}<button class="ic mx" data-act="mclose" aria-label="Закрыть">${ic('x',15)}</button></div>`;
+  return `<div class="backdrop" ${ui.modal.type==='docView'?'data-act="mclose"':''}></div><div class="modal ${ui.modal.wide?'wide':''} ${ui.modal.cls||''}" data-scroll="modal" data-mode="${ui.modal.type}" role="dialog" aria-modal="true">${ui.modal.type!=='taskNew'?swipeCloseStrip(true):''}${inner}${swipeCloseStrip()}${ui.modal.discard?discardPrompt():''}<button class="ic mx" data-act="mclose" aria-label="Закрыть">${ic('x',15)}</button></div>`;
 }
 const PHONE=window.matchMedia('(max-width:700px)');
 PHONE.addEventListener('change',()=>scheduleRender());
@@ -1741,7 +1753,7 @@ document.addEventListener('submit',e=>{
 document.addEventListener('keydown',e=>{
   if(e.key!=='Escape')return;
   if(ui.tpick){ui.tpick=null;scheduleRender();e.preventDefault()}
-  else if(ui.modal){closeModal();e.preventDefault()}
+  else if(ui.modal){swipeCloseTask();e.preventDefault()}
   else if(ui.open){if(ui.sub[ui.open]){ui.sub[ui.open]=null}else if(ui.open==='history'&&ui.histDay){ui.histDay=null}else ui.open=null;scheduleRender()}
 });
 function openModal(m){ui.modal=m;ui.focusModal=true;scheduleRender()}
@@ -1782,7 +1794,7 @@ acts.tab=el=>{ui.more=false;ui.hc={};ui.sub[el.dataset.id]=null;ui.open=el.datas
 acts.rowMore=el=>{const was=!!ui.rowOpen[el.dataset.id];ui.rowOpen=was?{}:{[el.dataset.id]:true};scheduleRender()};
 acts.calFull=()=>{ui.open='day';ui.hc={};ui.calFull=!ui.calFull;scheduleRender()};
 acts.close=()=>{ui.open=null;scheduleRender()};
-acts.mclose=()=>closeModal();
+acts.mclose=()=>swipeCloseTask();
 acts.noop=()=>{};
 
 /* ================= domain logic ================= */
@@ -1927,7 +1939,7 @@ acts.taskTap=el=>{
   const was=!!ui.rowOpen[el.dataset.id];ui.rowOpen=was?{}:{[el.dataset.id]:true};scheduleRender();
 };
 acts.calDone=el=>{const t=S.tasks.find(x=>x.id===el.dataset.id);if(t)setTaskDone(t.id,!t.done,false,el.dataset.day||today())};
-acts.calRemove=el=>{store.upd('tasks',el.dataset.id,n=>{n.date=null;n.time=''});delete ui.rowOpen[el.dataset.id];toast('Вернул в «Дела»')};
+acts.calRemove=el=>{clearTaskDate(el.dataset.id);delete ui.rowOpen[el.dataset.id];toast('Вернул в «Дела»')};
 acts.bufCancel=()=>{ui.buf=null;scheduleRender()};
 function entryRow(e,o={}){
   const c=e.color||sphereColor(e.sphere);
@@ -2323,7 +2335,11 @@ forms.schedTask=(f,fd)=>{
   clearDrafts(f.id+'-');
   toast('В календаре: '+fmtLong(fd.date)+(fd.time?', '+fd.time:''));
 };
-acts.unschedTask=el=>{store.upd('tasks',el.dataset.id,n=>{n.date=null;n.time=''});toast('Убрано из календаря')};
+function clearTaskDate(id){
+  clearDrafts('tk-'+id+'-sch-');
+  store.upd('tasks',id,n=>{n.date=null;n.time=''});
+}
+acts.unschedTask=el=>{clearTaskDate(el.dataset.id);toast('Убрано из календаря')};
 acts.taskDone=el=>{const t=S.tasks.find(x=>x.id===el.dataset.id);if(t){setTaskDone(t.id,!t.done,false,ui.modal.calendarDay||today());closeModal()}};
 forms.addSubtask=(f,fd)=>{
   const v=(fd.t||'').trim();if(!v)return;
@@ -2455,7 +2471,7 @@ function habitsRender(m){
   const [y,mo]=v.split('-').map(Number);
   const n=new Date(y,mo,0).getDate();
   const t=today();
-  const nav=`<div class="navbar"><button class="ic" data-act="habNav" data-d="-1" aria-label="Назад">${ic('l',14,2)}</button><button class="hab-month" data-act="habThisMonth" title="Текущий месяц">${monthTitle(v)}</button><button class="ic" data-act="habNav" data-d="1" aria-label="Вперёд">${ic('r',14,2)}</button><span class="sp"></span><button class="btn sm" data-act="habNew">${ic('plus',12,2.2)} Привычка</button></div>`;
+  const nav=`<div class="navbar"><button class="ic" data-act="habNav" data-d="-1" aria-label="Назад">${ic('l',14,2)}</button><button class="hab-month" data-act="habThisMonth" title="Текущий месяц"><span>${monthTitle(v)}</span>${MON.map(month=>`<span aria-hidden="true">${month} ${v.slice(0,4)}</span>`).join("")}</button><button class="ic" data-act="habNav" data-d="1" aria-label="Вперёд">${ic('r',14,2)}</button><span class="sp"></span><button class="btn sm" data-act="habNew">${ic('plus',12,2.2)} Привычка</button></div>`;
   if(!S.habits.length)return nav+`<div class="empty"><b>Привычек пока нет.</b><br>Добавь первую (вода, зарядка, растяжка), задай дни недели, и здесь появится сетка на месяц: ✓ сделал, ✗ пропустил, пустая клетка в прошлом считается пропуском.</div>`;
   const HB=habitsSorted();
   const plate=habitPlate(t,1);
@@ -2622,14 +2638,30 @@ const SCROLLABLE_TILES=new Set(['dela','spend','docs','training','notes','trip']
 function subCardSize(tile,key){
   const sizes=S.prefs.find(x=>x.id==='subcardSizes')?.sizes;
   const value=Number(sizes?.[tile+':'+key]);
-  return Number.isFinite(value)&&value>=76?value:0;
+  return Number.isFinite(value)&&value>0?value:0;
 }
-function fitSubPreview(list){
+function subCardLimits(list){
+  const card=list.parentElement,style=getComputedStyle(list);
+  const first=list.firstElementChild,last=list.lastElementChild;
+  const firstRect=first.getBoundingClientRect(),lastRect=last.getBoundingClientRect();
+  const startMargin=parseFloat(getComputedStyle(first).marginBlockStart)||0;
+  const endMargin=parseFloat(getComputedStyle(last).marginBlockEnd)||0;
+  const chrome=card.getBoundingClientRect().height-list.clientHeight+(style.borderTopWidth==='0px'?2:0);
+  const min=Math.ceil(chrome+firstRect.height+startMargin);
+  const max=Math.ceil(chrome+lastRect.bottom-firstRect.top+startMargin+endMargin);
+  return [min,Math.max(min,max)];
+}
+function fitSubPreview(list,clamp=true){
   const card=list.parentElement,counter=card.querySelector('.st-n');
   const start=list.getBoundingClientRect().left;
   const edge=card.getBoundingClientRect().right;
   const reserved=Math.max(0,Math.min(edge-counter.getBoundingClientRect().left-10,(edge-start)*.45));
   list.style.marginInlineEnd=reserved+'px';
+  if(clamp&&PHONE.matches&&card.closest('.scroll-subgrid')){
+    const [min,max]=subCardLimits(list);
+    const size=card.offsetHeight;
+    if(size>max||size<min)card.style.setProperty('--sub-card-height',Math.max(min,Math.min(max,size))+'px');
+  }
   list.classList.toggle('scrollable',list.scrollHeight>list.clientHeight+1);
 }
 function fitSubPreviews(){
@@ -2656,23 +2688,14 @@ function fitSubPreviews(){
   const endScroll=()=>{scrolling=null};
   document.addEventListener('touchend',endScroll);
   document.addEventListener('touchcancel',endScroll);
-  function minSize(card){
-    const style=getComputedStyle(card),n=key=>parseFloat(style[key])||0;
-    const header=card.querySelector('.st-h').offsetHeight;
-    const row=card.querySelector('.pv')?.offsetHeight||20;
-    return Math.max(76,header+row+n('paddingTop')+n('paddingBottom')+n('borderTopWidth')+n('borderBottomWidth')+n('rowGap')+3);
-  }
+  let suppressClickUntil=0;
   document.addEventListener('pointerdown',e=>{
     const handle=e.target.closest('.sub-resize');
     if(!handle||ui.dragging||e.button!==0)return;
-    const card=handle.parentElement,isTop=handle.dataset.edge==='top';
-    const upper=isTop?card.previousElementSibling:card;
-    const lower=isTop?card:card.nextElementSibling;
-    if(!upper?.matches('.stile[data-key]')||!lower?.matches('.stile[data-key]'))return;
-    const panel=card.closest('.tile-b');
-    const top=upper.offsetHeight,bottom=lower.offsetHeight;
-    resize={handle,upper,lower,top,bottom,panel,scrollTop:panel.scrollTop,id:e.pointerId,x:e.clientX,y:e.clientY,
-      minDelta:Math.min(0,minSize(upper)-top),maxDelta:Math.max(0,bottom-minSize(lower)),delta:0};
+    const card=handle.parentElement,panel=card.closest('.tile-b');
+    const [min,max]=subCardLimits(card.querySelector('.sub-preview'));
+    const height=card.offsetHeight;
+    resize={handle,card,panel,height,min,max,scrollTop:panel.scrollTop,id:e.pointerId,x:e.clientX,y:e.clientY,size:height};
     ui.dragging=true;
     resize.timer=setTimeout(()=>{
       resize.active=true;
@@ -2691,34 +2714,30 @@ function fitSubPreviews(){
       if(resize.panning)resize.panel.scrollTop=resize.scrollTop-dy;
       return;
     }
-    const delta=Math.max(resize.minDelta,Math.min(resize.maxDelta,Math.round(dy)));
-    if(delta===resize.delta)return;
-    const {upper,lower,top,bottom}=resize;
-    resize.delta=delta;
-    // Both cards share one boundary. Moving it conserves their total height.
-    upper.style.setProperty('--sub-card-height',(top+delta)+'px');
-    lower.style.setProperty('--sub-card-height',(bottom-delta)+'px');
-    fitSubPreview(upper.querySelector('.sub-preview'));
-    fitSubPreview(lower.querySelector('.sub-preview'));
+    const size=Math.max(resize.min,Math.min(resize.max,Math.round(resize.height-dy)));
+    if(size===resize.size)return;
+    resize.size=size;
+    resize.card.style.setProperty('--sub-card-height',size+'px');
+    fitSubPreview(resize.card.querySelector('.sub-preview'),false);
   });
   function finish(e,save){
     if(resize?.id!==e.pointerId)return;
-    const {handle,timer,upper,lower,delta}=resize;
+    const {handle,timer,card,height,size,active,panning}=resize;
     resize=null;clearTimeout(timer);
     handle.classList.remove('resizing');ui.dragging=false;
-    if(save&&delta){
+    if(active||panning)suppressClickUntil=Date.now()+450;
+    if(save&&size!==height){
       const prefs=S.prefs.find(x=>x.id==='subcardSizes');
-      const sizes={...prefs?.sizes};
-      for(const card of [upper,lower])sizes[card.dataset.tile+':'+card.dataset.key]=card.offsetHeight;
+      const sizes={...prefs?.sizes,[card.dataset.tile+':'+card.dataset.key]:size};
       store.put('prefs',{id:'subcardSizes',sizes});
-    }else if(delta||pendingRender)scheduleRender();
+    }else if(size!==height||pendingRender)scheduleRender();
     pendingRender=false;
   }
   document.addEventListener('pointerup',e=>finish(e,true));
   document.addEventListener('pointercancel',e=>finish(e,false));
   document.addEventListener('lostpointercapture',e=>finish(e,false));
   document.addEventListener('click',e=>{
-    if(e.target.closest('.sub-resize')){e.preventDefault();e.stopImmediatePropagation()}
+    if(e.target.closest('.sub-resize')||Date.now()<suppressClickUntil&&e.target.closest('.scroll-subgrid .stile')){e.preventDefault();e.stopImmediatePropagation()}
   },true);
   document.addEventListener('contextmenu',e=>{
     if(e.target.closest('.sub-resize,[data-sphere-sort],[data-press],[data-tph],[data-hdrag],.hdiv,.bub'))e.preventDefault();
@@ -2731,8 +2750,7 @@ function subTile(tile,s,m){
   const scrollable=SCROLLABLE_TILES.has(tile);
   const size=scrollable&&m==='f'?subCardSize(tile,s.key):0;
   const handles=scrollable&&m==='f'&&PHONE.matches?
-    '<button type="button" tabindex="-1" class="sub-resize" data-edge="top" aria-label="Изменить верхнюю границу карточки"></button>'+
-    '<button type="button" tabindex="-1" class="sub-resize" data-edge="bottom" aria-label="Изменить нижнюю границу карточки"></button>':'';
+    '<button type="button" tabindex="-1" class="sub-resize" data-edge="top" aria-label="Изменить высоту карточки"></button>':'';
   return `<div class="stile" role="button" tabindex="0" style="--c:${s.color}${size?';--sub-card-height:'+size+'px':''}" data-act="${m==='c'?'subJump':'subOpen'}" data-tile="${tile}" data-key="${esc(s.key)}" ${tile==='dela'&&m==='f'&&!s.special?'data-sphere-sort':''}>
     <div class="st-h"><i></i><b>${esc(s.name)}</b><span class="st-n${blurOn(bk)?' blur':''}">${esc(d.badge(s.key))}</span>${blurBtn(bk)}</div>
     <div class="st-b${scrollable?' sub-preview':''}${blurOn(bk)?' blur':''}" ${scrollable?`data-scroll="preview-${tile}-${m}-${esc(s.key)}"`:''}>${pv.map(x=>x.divider?'<hr class="dela-divider">':`<div class="pv${x.done?' done':''}${x.imp?' imp':''}">${esc(x.t)}</div>`).join('')||'<div class="pv hint">пусто</div>'}</div>${handles}</div>`;
@@ -2970,7 +2988,7 @@ function deloRow(t){
   return `<div class="delo${t.done?' done':''}${t.imp?' imp':''}" style="--c:${c}">
     <button class="chk ${t.done?'on':''}" style="--c:${c}" data-act="toggleTask" data-id="${t.id}" aria-label="Выполнено">${ic('check',11,2.4)}</button>
     <div class="delo-name">${taskSphereButton(t,true)}<button class="t" data-act="editTask" data-id="${t.id}"><span class="delo-title" title="${esc(t.title)}">${esc(t.title)}</span>${t.place?`<span class="place" title="${esc(t.place)}">${esc(t.place)}</span>`:''}</button></div>
-    <span class="r">${subs.length?`<span class="pill">${sd}/${subs.length}</span>`:''}${t.date?`<span class="pill warn">${fmtShort(t.date)}${t.time?' '+esc(t.time):''}</span>`:''}</span>
+    <span class="r">${subs.length?`<span class="pill">${sd}/${subs.length}</span>`:''}${(t.date||(t.done&&t.doneDate))?`<span class="pill warn">${fmtShort(t.date||t.doneDate)}${t.time?' '+esc(t.time):''}</span>`:''}</span>
     ${t.done?'':`<button class="ic sm bang${t.imp?' on':''}" data-act="toggleImp" data-id="${t.id}" aria-label="Суперважное" title="Суперважное">!</button>`}</div>`;
 }
 function deloForm(fid,key){
@@ -3689,8 +3707,8 @@ function subscrRender(m){
   const total=list.reduce((a,x)=>a+(num(x.amount)||0),0);
   const unpaid=list.filter(x=>!subPaid(x,ym)).reduce((a,x)=>a+(num(x.amount)||0),0);
   if(!list.length)return `<div class="empty"><b>Подписок пока нет.</b><br>Нажми «+» в заголовке: название, число месяца и сумма. Каждый месяц в этот день в календаре появится «Оплата …».</div>`;
-  return `<div>${list.map(x=>{const paid=subPaid(x,ym);return `<div class="shop${paid?' done':''}"><button class="chk ${paid?'on':''}" data-act="subPay" data-id="${x.id}" data-ym="${ym}" aria-label="Оплачено в этом месяце">${ic('check',11,2.4)}</button>
-    <span class="nm">${esc(x.name)} <span class="pill">${subDate(x,ym).slice(8)} числа</span></span><span class="pr">${x.amount?rub(x.amount):''}</span>
+  return `<div>${list.map(x=>{const paid=subPaid(x,ym);return `<div class="shop subscription-row${paid?' done':''}"><button class="chk ${paid?'on':''}" data-act="subPay" data-id="${x.id}" data-ym="${ym}" aria-label="Оплачено в этом месяце">${ic('check',11,2.4)}</button>
+    <span class="nm" title="${esc(x.name)}">${esc(x.name)}</span><span class="pill subscription-date">${subDate(x,ym).slice(8)} числа</span><span class="pr">${x.amount?rub(x.amount):''}</span>
     <span class="acts"><button class="ic sm" data-act="subscrEdit" data-id="${x.id}" aria-label="Изменить" title="Изменить">${ic('edit',13)}</button></span></div>`}).join('')}</div>
     <div class="total sticky-b"><span>В месяц: ${rub(total)}</span><b>${unpaid?'не оплачено '+rub(unpaid):'всё оплачено'}</b></div>`;
 }
@@ -4308,6 +4326,7 @@ MODALS.settings=()=>{
     <button class="setrow" data-act="setPage" data-p="layout"><span>Расположение плиток</span><small>перестановка плиток</small>${ic('r',14,2)}</button>
     <button class="setrow" data-act="setPage" data-p="navigation"><span>Навигация по планеру</span>${ic('r',14,2)}</button>
     <button class="setrow" data-act="setPage" data-p="skin"><span>Дизайн</span><small>${SKINS.find(k=>k.id===curSkin()).name}</small>${ic('r',14,2)}</button>
+    <button class="setrow" data-act="friendsOpen"><span>Друзья</span><small>заявки и общие записи</small></button>
     <button class="setrow" data-act="syncOpen"><span>Синхронизация</span><small>${SYNC.label()}</small>${ic('r',14,2)}</button>
     <button class="setrow" data-act="reloadApp"><span>Обновить приложение</span><small>загрузить свежую версию</small>${ic('r',14,2)}</button>
     <button class="setrow" data-act="backupSave"><span>Сохранить копию</span><small>данные и фото в файл</small></button>
@@ -5247,8 +5266,8 @@ function modalHasDraft(m){
     return Object.hasOwn(m.swipeBaseline||{},key)?value!==m.swipeBaseline[key]:Boolean(value);
   });
 }
-function swipeCloseStrip(){
-  return `<div class="modal-swipe-row"><span data-task-swipe aria-hidden="true"></span></div>`;
+function swipeCloseStrip(top=false){
+  return `<div class="modal-swipe-row"${top?' data-edge="top"':''}><span data-task-swipe aria-hidden="true"></span></div>`;
 }
 function discardPrompt(){
   return `<div class="task-discard" role="alert"><b>Закрыть без сохранения?</b><div class="fr">
@@ -5260,7 +5279,8 @@ acts.taskKeep=()=>{if(ui.modal){ui.modal.discard=false;$('#modal .task-discard')
 acts.taskDiscard=()=>{if(ui.modal)closeModal()};
 function swipeCloseTask(){
   const m=ui.modal;
-  if(!m||m.discard||ui.tpick)return;
+  if(!m||m.discard)return;
+  if(ui.tpick){ui.tpick=null;scheduleRender();return}
   if(!modalHasDraft(m)){closeModal();return}
   m.discard=true;
   const modal=$('#modal .modal');
@@ -5270,7 +5290,7 @@ function swipeCloseTask(){
 
 let taskSwipe=null;
 document.addEventListener('pointerdown',e=>{
-  if(!PHONE.matches||!e.target.closest('[data-task-swipe]'))return;
+  if(!PHONE.matches||!e.target.closest('[data-task-swipe],.docview .dv-img')||e.target.closest('a,button'))return;
   taskSwipe={id:e.pointerId,x:e.clientX,y:e.clientY};
   e.target.setPointerCapture(e.pointerId);
 });
@@ -5347,6 +5367,221 @@ function orderedDelaSpheres(items){
     if(Date.now()<blockClickUntil&&e.target.closest('[data-sphere-sort]')){e.preventDefault();e.stopImmediatePropagation()}
   },true);
 })();
+
+const SHARE_LABELS=Object.freeze({
+  tasks:'Задачи',docs:'Документы',trips:'Списки вещей',shop:'Траты',subs:'Подписки',
+  goals:'Цели',mand:'Планы целей',programs:'Тренировки',sessions:'Дневник тренировок',body:'Замеры тела',
+  notes:'Заметки',ideas:'Идеи',insights:'Инсайды',bdays:'Дни рождения',sched:'График',
+  cyc:'Записи цикла',cycn:'Заметки цикла',recipes:'Рецепты',foodProducts:'Продукты',
+  foodLog:'Дневник питания',waterLog:'Записи воды',foodPlans:'План питания',
+  spheres:'Сферы дел',cats:'Категории трат',dcats:'Категории документов',tcats:'Категории тренировок',notecats:'Папки заметок'
+});
+function shareTitle(record){
+  return String(record.title||record.name||record.text||record.date||record.at||record.id).slice(0,160);
+}
+function shareBundle(kind,id){
+  if(!Object.hasOwn(SHARE_LABELS,kind))return null;
+  const item=S[kind]?.find(x=>x.id===id);
+  if(!item)return null;
+  const records={[kind]:[item]};
+  if(kind==='trips'){
+    records.tgroups=S.tgroups.filter(x=>x.trip===id);
+    const groups=new Set(records.tgroups.map(x=>x.id));
+    records.tripitems=S.tripitems.filter(x=>groups.has(x.grp));
+  }
+  if(kind==='spheres')records.tasks=S.tasks.filter(x=>taskSphere(x)===id);
+  const children={cats:'shop',dcats:'docs',tcats:'programs',notecats:'notes'}[kind];
+  if(children)records[children]=S[children].filter(x=>x.cat===id);
+  return {title:shareTitle(item),records};
+}
+const shareValue=x=>typeof x==='boolean'?{booleanValue:x}:{stringValue:String(x)};
+const shareFields=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,shareValue(v)]));
+const shareRead=d=>({...Object.fromEntries(Object.entries(d.fields||{}).map(([k,v])=>[k,v.stringValue??v.booleanValue])),id:d.name.split('/').pop()});
+const friendWrite=(path,fields)=>({update:{name:FSDOC+'/'+path,fields:shareFields(fields)}});
+function friendError(e){
+  if(/PERMISSION_DENIED|insufficient permissions/i.test(e.message))return 'Доступ к друзьям и общим записям закрыт правилами Firestore.';
+  return e.message||'Не удалось выполнить действие';
+}
+async function friendDocument(path){
+  const token=await SYNC.token();
+  const r=await fetch(FSURL+'/'+path,{headers:{Authorization:'Bearer '+token}});
+  if(r.status===404)return null;
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error?.status||'HTTP '+r.status);
+  return shareRead(j);
+}
+async function friendQuery(collection,field,user){
+  const r=await SYNC.api(FSURL+':runQuery',{structuredQuery:{
+    from:[{collectionId:collection}],where:{fieldFilter:{field:{fieldPath:field},op:'EQUAL',value:shareValue(user)}}
+  }});
+  return r.filter(x=>x.document).map(x=>shareRead(x.document));
+}
+function friendCommit(...writes){return SYNC.api(FSURL+':commit',{writes})}
+const friendshipPeer=(x,user)=>x.from===user?x.to:x.from;
+function friendsRefresh(m){
+  return friendAction(m,async()=>{
+    const user=m.user;
+    const config=await friendDocument('plannerSocialConfig/v1');
+    if(config?.enabled!==true)throw new Error('Раздел заработает после подключения правил Firestore.');
+    if(!await friendDocument('plannerProfiles/'+user))await friendCommit(friendWrite('plannerProfiles/'+user,{active:true}));
+    const [sent,received,outbox,inbox]=await Promise.all([
+      friendQuery('plannerLinks','from',user),friendQuery('plannerLinks','to',user),
+      friendQuery('plannerShares','from',user),friendQuery('plannerShares','to',user)
+    ]);
+    Object.assign(m,{ready:true,links:[...sent,...received],shared:[...outbox,...inbox]});
+  });
+}
+async function friendAction(m,fn){
+  if(!m||ui.modal!==m||m.busy||!SYNC.rt||!m.user||m.user!==SYNC.uid)return;
+  m.busy=true;m.error='';scheduleRender();
+  try{await fn()}
+  catch(e){m.error=friendError(e)}
+  finally{m.busy=false;if(ui.modal===m)scheduleRender()}
+}
+function friendsControl(label,action,id=''){
+  return `<button class="btn sm" type="button" data-act="${action}" data-id="${esc(id)}">${label}</button>`;
+}
+acts.friendsOpen=()=>{
+  const m={type:'friends',user:SYNC.uid,links:[],shared:[],kind:'tasks'};
+  openModal(m);
+  void friendsRefresh(m);
+};
+MODALS.friends=m=>{
+  if(!SYNC.rt||!m.user||m.user!==SYNC.uid)return '<h3>Друзья</h3><p>Войди в аккаунт планера, чтобы добавлять друзей.</p>'+friendsControl('Войти','syncOpen');
+  if(!m.ready)return `<h3>Друзья</h3><p role="status">${esc(m.error||'Загрузка…')}</p>${m.busy?'':friendsControl('Обновить','friendsRefresh')}`;
+  const active=m.links.filter(x=>x.state==='accepted');
+  const targets=new Map(active.map(x=>[friendshipPeer(x,m.user),x]));
+  const records=S[m.kind]||[];
+  const invites=m.links.map(x=>`<div class="food-row"><span style="overflow-wrap:anywhere">${esc(friendshipPeer(x,m.user))}</span>
+    <span>${x.state==='accepted'?'В друзьях':x.to===m.user?'Входящая заявка':'Заявка отправлена'}</span>
+    <div class="fr">${x.to===m.user&&x.state==='pending'?friendsControl('Принять','friendAccept',x.id):''}
+    ${friendsControl(ui.confirm==='friend-'+x.id?'Подтвердить':x.state==='accepted'?'Удалить из друзей':'Убрать заявку','friendRemove',x.id)}</div></div>`).join('');
+  const shared=m.shared.filter(x=>x.from===m.user||targets.has(x.from)).map(x=>`<div class="food-row"><span>${esc(SHARE_LABELS[x.kind]||'Запись')} · ${esc(x.at.slice(0,10))}</span><div class="fr">
+    ${friendsControl('Открыть','friendView',x.id)}${x.from===m.user?friendsControl(ui.confirm==='share-'+x.id?'Подтвердить':'Отозвать','friendRevoke',x.id):''}</div></div>`).join('');
+  return `<h3>Друзья</h3>
+    <label class="l">Твой код<input readonly value="${esc(m.user)}"></label>
+    <form class="fr" data-submit="friendInvite"><input name="code" placeholder="Код друга" aria-label="Код друга" required><button class="btn primary">Добавить</button></form>
+    ${invites}
+    ${active.length?`<div class="sec"><b>Поделиться записью</b><form class="fr" data-submit="friendShare">
+      <select aria-label="Друг" name="friend">${[...targets].map(([peer,x])=>`<option value="${esc(x.id)}">${esc(peer)}</option>`).join('')}</select>
+      <select aria-label="Раздел" data-chg="friendKind">${Object.entries(SHARE_LABELS).map(([kind,label])=>`<option value="${kind}" ${kind===m.kind?'selected':''}>${label}</option>`).join('')}</select>
+      <select aria-label="Запись" name="record" required><option value="">Выбери запись</option>${records.map(x=>`<option value="${esc(x.id)}">${esc(shareTitle(x))}</option>`).join('')}</select>
+      <button class="btn primary">Поделиться</button></form></div>`:''}
+    ${shared?`<div class="sec"><b>Общие записи</b>${shared}</div>`:''}
+    ${m.busy?'<span class="hint" role="status">Загрузка…</span>':friendsControl('Обновить','friendsRefresh')}
+    ${m.error?`<span role="alert" class="hint">${esc(m.error)}</span>`:''}`;
+};
+acts.friendsRefresh=()=>friendsRefresh(ui.modal);
+chg.friendKind=el=>{if(Object.hasOwn(SHARE_LABELS,el.value)){ui.modal.kind=el.value;scheduleRender()}};
+forms.friendInvite=(form,fd)=>{
+  const m=ui.modal,peer=fd.code.trim();
+  void friendAction(m,async()=>{
+    if(!/^[a-zA-Z0-9_-]{1,128}$/.test(peer)||peer===m.user)throw new Error('Проверь код друга');
+    if(m.links.some(x=>friendshipPeer(x,m.user)===peer))throw new Error('Заявка или дружба уже есть');
+    if(!await friendDocument('plannerProfiles/'+peer))throw new Error('Попроси друга открыть раздел «Друзья» и прислать свой код');
+    const fields={from:m.user,to:peer,state:'pending',generation:crypto.randomUUID()};
+    const id=m.user+'~'+peer;
+    const write=friendWrite('plannerLinks/'+id,fields);
+    await friendCommit({...write,currentDocument:{exists:false}});
+    m.links.push({...fields,id});
+  });
+};
+acts.friendAccept=el=>{
+  const m=ui.modal,x=m.links.find(x=>x.id===el.dataset.id&&x.to===m.user&&x.state==='pending');
+  if(!x)return;
+  void friendAction(m,async()=>{
+    const {id,...fields}=x;
+    await friendCommit(friendWrite('plannerLinks/'+id,{...fields,state:'accepted'}));
+    x.state='accepted';
+  });
+};
+acts.friendRemove=el=>{
+  const m=ui.modal,x=m.links.find(x=>x.id===el.dataset.id);
+  if(!x)return;
+  ask('friend-'+x.id,()=>friendAction(m,async()=>{
+    const peer=friendshipPeer(x,m.user);
+    const links=m.links.filter(y=>friendshipPeer(y,m.user)===peer);
+    await friendCommit(...links.map(y=>({delete:FSDOC+'/plannerLinks/'+y.id})));
+    m.links=m.links.filter(y=>!links.includes(y));
+  }));
+};
+function sharedFiles(records){
+  const files=new Map();
+  Object.values(records).flat().forEach(x=>{
+    for(const file of [...(Array.isArray(x.files)?x.files:[]),x.photo].filter(Boolean)){
+      if(typeof file.id==='string'&&/^[a-zA-Z0-9_-]+$/.test(file.id))files.set(file.id,file);
+    }
+  });
+  return [...files.values()];
+}
+forms.friendShare=(form,fd)=>{
+  const m=ui.modal,kind=m.kind,link=m.links.find(x=>x.id===fd.friend&&x.state==='accepted');
+  const bundle=shareBundle(kind,fd.record);
+  if(!link||!bundle)return;
+  void friendAction(m,async()=>{
+    const id=crypto.randomUUID(),to=friendshipPeer(link,m.user);
+    const fields={from:m.user,to,kind,link:link.id,generation:link.generation,at:new Date().toISOString()};
+    const path='plannerShares/'+id;
+    const files=sharedFiles(bundle.records);
+    const writes=[friendWrite(path,fields),friendWrite(path+'/content/record',{json:JSON.stringify(bundle)})];
+    for(const file of files){
+      const json=await SYNC.fileDoc(file.id);
+      if(!json)throw new Error('Вложение недоступно или превышает 700 КБ: '+file.name);
+      writes.push(friendWrite(path+'/content/'+file.id,{json}));
+    }
+    if(writes.some(x=>new Blob([x.update.fields.json?.stringValue||'']).size>960000)||
+      new Blob([JSON.stringify(writes)]).size>8500000||writes.length>500)throw new Error('Выбранные записи и файлы слишком велики для отправки вместе');
+    await friendCommit(...writes);
+    m.shared.unshift({...fields,id});
+    toast('Запись отправлена');
+  });
+};
+acts.friendView=el=>{
+  const m=ui.modal,id=el.dataset.id,x=m.shared.find(x=>x.id===id);
+  if(!x)return;
+  void friendAction(m,async()=>{
+    const doc=await friendDocument('plannerShares/'+id+'/content/record');
+    if(!doc)throw new Error('Запись больше недоступна');
+    const bundle=JSON.parse(doc.json);
+    if(ui.modal===m)openModal({type:'friendShared',id,bundle,wide:true});
+  });
+};
+MODALS.friendShared=m=>{
+  const files=sharedFiles(m.bundle.records);
+  return `<h3>${esc(m.bundle.title)}</h3>${Object.entries(m.bundle.records).map(([kind,items])=>`<div class="sec">
+    <b>${esc(SHARE_LABELS[kind]||({tgroups:'Разделы списка',tripitems:'Вещи'}[kind])||'Записи')}</b>
+    ${items.map(x=>`<div><b>${esc(shareTitle(x))}</b>${['date','time','place','note','where','text','amount','price'].filter(k=>x[k]!=null&&x[k]!==''&&String(x[k])!==shareTitle(x)).map(k=>`<div class="hint" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(x[k])}</div>`).join('')}</div>`).join('')}</div>`).join('')}
+    <div class="fr">${files.map(f=>friendsControl('Скачать '+esc(f.name),'friendFile',f.id)).join('')}
+      ${friendsControl('Скачать данные','friendData')}${friendsControl('Назад','friendsOpen')}</div>`;
+};
+function downloadShared(blob,name){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=name;
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+acts.friendFile=async el=>{
+  const m=ui.modal;
+  try{
+    const file=await friendDocument('plannerShares/'+m.id+'/content/'+el.dataset.id);
+    if(!file)throw new Error('Вложение больше недоступно');
+    const data=JSON.parse(file.json);
+    if(!/^data:[^,]*;base64,/i.test(data.data))throw new Error('Неверный формат вложения');
+    const bytes=Uint8Array.from(atob(data.data.split(',')[1]),x=>x.charCodeAt(0));
+    downloadShared(new Blob([bytes],{type:'application/octet-stream'}),data.name);
+  }catch(e){toast(friendError(e),1)}
+};
+acts.friendData=()=>downloadShared(new Blob([JSON.stringify(ui.modal.bundle,null,2)],{type:'application/json'}),'planer-shared.json');
+acts.friendRevoke=el=>{
+  const m=ui.modal,id=el.dataset.id;
+  ask('share-'+id,()=>friendAction(m,async()=>{
+    const path='plannerShares/'+id;
+    const record=await friendDocument(path+'/content/record');
+    const files=record?sharedFiles(JSON.parse(record.json).records):[];
+    await friendCommit(...files.map(f=>({delete:FSDOC+'/'+path+'/content/'+f.id})),
+      {delete:FSDOC+'/'+path+'/content/record'},{delete:FSDOC+'/'+path});
+    m.shared=m.shared.filter(x=>x.id!==id);
+  }));
+};
 
 /* ===== запуск ===== */
 (function boot(){
