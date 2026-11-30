@@ -1034,7 +1034,7 @@ body.phone{--row-control:40px}
 }
 .tabs .tab:is([data-act=trTab],[data-act=bodySel],[data-act=rationTab]).on{border-color:var(--accent);color:var(--accent)}
 .tabs.training-tabs,.tabs.ration-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-.tabs.ration-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tabs.ration-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
 .tabs.training-tabs .tab,.tabs.ration-tabs .tab{min-width:0;padding-inline:4px}
 .sphere-field{position:relative;display:block}
 .sphere-field input[data-combo]{background-image:none;padding-inline-end:calc(var(--sq) + var(--field-gap))!important}
@@ -1064,7 +1064,7 @@ body.phone{--row-control:40px}
 .delo-name .t{min-width:0;flex:1}
 .delo-name .delo-sphere{display:grid;place-items:center;flex:none;width:var(--bhs);min-height:var(--bhs);
   padding:0;background:transparent!important;border:0!important;box-shadow:none!important}
-.shop-edit-actions{align-items:center}
+.shop-edit-actions{--sq:var(--row-control);align-items:center}
 .delo .t,.crow .task-line{display:flex;align-items:baseline;gap:8px;min-width:0}
 .delo .delo-title,.delo .place,.crow .task-line .t,.crow .task-line .place{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .delo .place,.crow .task-line .place{flex:0 1 auto;max-width:46%;margin:0}
@@ -1116,6 +1116,13 @@ body.phone{--row-control:40px}
 .phone .delo>.r{grid-column:2;grid-row:2}
 .phone .delo>.r:empty{display:none}
 .phone .delo>.bang{grid-column:3;grid-row:1}
+.phone .delo.imp{
+  grid-template-columns:auto minmax(0,1fr);grid-auto-columns:max-content;grid-auto-flow:column;
+  column-gap:var(--field-gap)
+}
+.phone .delo.imp>.r,.phone .delo.imp>.bang{grid-area:auto}
+.phone .delo.imp :is(.t,.r){gap:var(--field-gap)}
+.phone .delo.imp .r>.pill{padding-inline:var(--field-gap);font-size:var(--text-detail)}
 .phone .subgrid.dela-spheres{grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(92px,auto)}
 .phone [data-sphere-sort]{user-select:none;-webkit-touch-callout:none}
 .sphere-dragging{outline:2px solid var(--accent);opacity:.8}
@@ -1143,10 +1150,18 @@ body.phone{--row-control:40px}
 .phone .tabs.body-icon-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--field-gap)}
 .phone .tabs.body-icon-tabs .tab{width:100%;min-width:0;padding:0}
 .body-icon-tabs .tab svg{flex:none;width:24px;height:24px}
-.recipe-ingredient-editor{display:flex;flex-direction:column;gap:var(--control-gap);min-width:0}
-.recipe-ingredient-editor:has(option[value]:not([value=""]):checked) .recipe-manual{display:none}
-.recipe-manual{display:flex;flex-direction:column;gap:var(--control-gap)}
-.recipe-ingredient-editor .recipe-weight{width:min(100%,140px)}
+.recipe-ingredient-editor,.modal .fr.food-portion-fields:has(>select){display:flex;align-items:center!important;gap:var(--control-gap)}
+.recipe-ingredients-list:empty{display:none}
+.recipe-ingredient-editor>.ingredient-name{min-width:0;flex:1 1 100px}
+.recipe-ingredient-editor>.ingredient-add{flex:0 0 var(--row-control);width:var(--row-control);padding:0}
+.recipe-ingredient-editor>.compact-grams,.food-portion-fields>input.compact-grams{
+  flex:0 0 76px;width:76px;min-width:0;max-width:100%;
+}
+.ingredient-add svg{flex:none}
+.modal .recipe-ingredients-list input.recipe-existing-grams{width:76px;flex:0 0 76px}
+.recipe-ingredients-list .food-row .hint:empty{display:none}
+.recipe-nutrition>summary{cursor:pointer;padding-block:var(--control-gap)}
+.recipe-nutrition .food-row{border-top:1px solid var(--line2)}
 .body-chart .body-date-tick{font-size:9px}
 .body-date-action{font-size:11px}
 .body-history{margin:4px 0 0;font-size:14px}
@@ -1206,6 +1221,81 @@ body.phone{--row-control:40px}
 [data-skin=graphite] .phone .tile[data-tile=day] :is(.daybox,.daylist){flex:none;overflow:visible}
 [data-skin=graphite] .phone .monthbar .month-nav .ic{min-width:32px}
 
+.phone .tile[data-tile=day] .tile-h{display:grid;grid-template-columns:auto minmax(0,1fr) var(--row-control) var(--row-control);gap:var(--control-gap);align-items:center}
+.phone .tile[data-tile=day] .tile-h .meta{display:none}
+:root[data-skin=apple]{--calendar-heading-size:15px}
+:root[data-skin=paper]{--calendar-heading-size:16px}
+.phone .tile[data-tile=day] .tile-h :is(h2,.calendar-header-month){
+  font-size:var(--calendar-heading-size,var(--text-control))
+}
+.phone .crow{grid-template-columns:auto minmax(0,1fr) minmax(0,43%)}
+.phone .crow.nt{grid-template-columns:minmax(0,1fr) minmax(0,43%)}
+.phone .crow .r{min-width:0}
+body:not(.phone) .crow .r{max-width:36%;min-width:0}
+.crow .task-sphere .sphere-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.calendar-header-month{
+  min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  text-align:center;color:var(--fg2);font-weight:400;text-transform:uppercase
+}
+.phone .tile[data-tile=day] .calendar-header-add{width:var(--row-control);color:var(--accent)}
+.phone .navbar.calendar-fixed-nav{
+  display:grid;grid-template-columns:26px minmax(0,1fr) 26px var(--calendar-action-width) var(--calendar-action-width);
+  gap:var(--control-gap);align-items:center
+}
+.phone .calendar-fixed-nav b{
+  min-width:0;margin-inline:calc(var(--field-gap) - var(--control-gap));padding:0;text-align:center;
+  font-size:clamp(var(--text-control),3.75vw,16px);overflow:hidden;text-overflow:ellipsis
+}
+.phone .calendar-fixed-nav .ic{width:26px;min-width:26px}
+.phone .calendar-fixed-nav .btn{width:100%;padding-inline:var(--field-gap)}
+.datebtn{display:inline-flex;align-items:center;justify-content:center;gap:var(--control-gap)}
+.datebtn .date-chevron{display:grid;place-items:center;margin:0;flex:none;transform:rotate(90deg)}
+.wdot .calendar-dot.subscription,.cal-c.mini .calendar-dot.subscription{background:#f7de57}
+.wdot .calendar-dot.mixed,.cal-c.mini .calendar-dot.mixed{background:#eb9e44;box-shadow:0 0 0 1px #f7de57}
+.cal-c.mini .calendar-dot{left:auto!important;right:12%!important;transform:translateY(-50%)!important}
+.cal-c.mini.bd .dn,.cal-c.mini.bd .dn.sch{box-shadow:none!important}
+.cal-c.mini.bd::before{content:'';position:absolute;inset:0 0 auto;height:2px;background:#e86fa8;pointer-events:none}
+.hab-month{border:0;padding:0;background:transparent;font-weight:600;white-space:nowrap}
+.delo .delo-title{font-size:1.25rem}
+.phone .delo .delo-title{font-size:1rem}
+.body-mobile-date{grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--control-gap)}
+.body-mobile-date>input{grid-column:1/span 2;width:144px}
+.body-mobile-date>.btn{grid-column:5/span 2;justify-self:end}
+@media(max-width:400px){
+ .phone .navbar.calendar-fixed-nav{grid-template-columns:23px minmax(0,1fr) 23px calc(2 * var(--bhs)) calc(2 * var(--bhs))}
+ .phone .calendar-fixed-nav .btn{min-width:0;max-width:none;width:100%!important}
+ .phone .calendar-fixed-nav .ic{width:23px;min-width:23px}
+ .phone .tile[data-tile=day] .tile-h{
+  --calendar-heading-size:var(--text-control);gap:var(--field-gap);
+  padding-inline:var(--control-gap) var(--field-gap)
+ }
+ .phone .tile[data-tile=day] .tile-h h2{letter-spacing:.015em}
+}
+
+.sub-preview{margin-inline-end:34px;mask-image:none;-webkit-mask-image:none}
+.sub-preview.scrollable{overflow-y:auto;overscroll-behavior-y:auto;scrollbar-width:thin;border:1px solid var(--line);border-radius:var(--r)}
+.phone .sub-preview.scrollable{touch-action:pan-y}
+.scroll-subgrid .stile{height:var(--sub-card-height,150px)}
+.scroll-subgrid .stile.add{height:150px}
+.phone .scroll-subgrid{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto;row-gap:var(--field-gap);overflow-anchor:none}
+.phone .scroll-subgrid .stile{height:var(--sub-card-height,112px)}
+.phone .scroll-subgrid>.stile[data-key]{position:relative;overflow:visible}
+.phone .scroll-subgrid .stile.add{height:112px}
+.sub-resize{
+  display:none;position:absolute;z-index:1;inset-inline:0;height:12px;
+  padding:0;border:0;border-radius:var(--r);background:transparent;
+  cursor:ns-resize;touch-action:none;
+}
+.sub-resize[data-edge=top]{top:-3px}
+.sub-resize[data-edge=bottom]{bottom:-1px}
+.scroll-subgrid>.stile[data-key]+.stile[data-key]>.sub-resize[data-edge=top],
+.scroll-subgrid>.stile[data-key]:has(+.stile[data-key])>.sub-resize[data-edge=bottom]{display:block}
+.sub-resize.resizing{background:color-mix(in srgb,var(--accent) 45%,transparent)}
+.phone :is(.scroll-subgrid,.sub-resize,[data-press],[data-tph],[data-hdrag],.hdiv,.bub){
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none
+}
+.stile[data-tile=dela] .pv{font-size:1rem}
+body:not(.phone) .stile[data-tile=dela] .pv{font-size:1.0625rem}
 </style>
 <div class="app">
   <header class="top">
@@ -1444,7 +1534,7 @@ function migrate(){
       if(!S.dcats.some(x=>x.id==='dc-docs'))store.put('dcats',{id:'dc-docs',name:'Документы',color:PALETTE[3],created:1});
       nd.forEach(x=>store.upd('docs',x.id,n=>{n.cat='dc-docs'}));
     }
-    S.tasks.filter(t=>t.done&&t.doneDate&&t.date!==t.doneDate).forEach(t=>store.upd('tasks',t.id,n=>{if(!n.prev)n.prev={date:n.date||null,time:n.time||''};n.date=n.doneDate;n.time=''}));
+
     const tcols={};
     S.programs.filter(p=>!p.cat).forEach(p=>{
       const nm=(p.place||'Зал').trim()||'Зал';const id='tc-'+hash(norm(nm));
@@ -1493,7 +1583,7 @@ function tileShell(t,m){
   const full=m==='f';
   return `<section class="tile${full?' full':''}" data-tile="${t.id}" data-m="${m}">
     <header class="tile-h" ${full?'':`data-act="open" data-id="${t.id}"`}>
-      <h2>${t.title}</h2><span class="meta${blurOn('t:'+t.id)?' blur':''}">${t.meta?t.meta(m):''}</span>${blurBtn('t:'+t.id,full)}${t.headExtra?t.headExtra(m):''}
+      <h2>${t.title}</h2>${t.id==='day'&&PHONE.matches?`<span class="calendar-header-month">${esc(monthTitle(activeCalendarMonth()))}</span><button class="ic calendar-header-add" data-act="taskNew" data-date="${ui.selDay||today()}" aria-label="Новая задача">${ic('plus',16,2)}</button>`:''}<span class="meta${blurOn('t:'+t.id)?' blur':''}">${t.meta?t.meta(m):''}</span>${blurBtn('t:'+t.id,full)}${t.headExtra?t.headExtra(m):''}
       <button class="ic" data-act="${full?'close':'open'}" data-id="${t.id}" aria-label="${full?'Закрыть':'Развернуть'}" title="${full?'Закрыть (Esc)':'Развернуть'}">${ic(full?'x':'expand',15)}</button>
     </header>
     <div class="tile-b${blurOn('t:'+t.id)?' blur':''}" data-scroll="${t.id}-${m}">${t.render(m)}</div></section>`;
@@ -1568,7 +1658,7 @@ function renderModal(mount){
   const markup=modalHtml()+(ui.tpick?tpickHtml():'');
   mount.hidden=!ui.modal&&!ui.tpick;
   if(ui.modal===renderedModal&&markup===renderedModalMarkup)return;
-  if(ui.modal===renderedModal&&['task','taskNew'].includes(ui.modal?.type)){
+  if(ui.modal===renderedModal&&['task','taskNew','recipeEdit'].includes(ui.modal?.type)){
     const next=mount.cloneNode(false);
     next.innerHTML=markup;
     applyFieldHints(next);
@@ -1584,7 +1674,7 @@ function render(){
   const scr={};$$('[data-scroll]').forEach(el=>scr[el.dataset.scroll]=[el.scrollLeft,el.scrollTop]);
   const t0=today();
   $('#clock').textContent=fmtDow(t0);
-  const left=entriesOn(t0).filter(e=>!e.done&&(e.kind==='task'||e.kind==='sub'||e.kind==='workout')).length;
+  const left=entriesOn(t0).filter(e=>!e.done&&!e.overdue&&(e.kind==='task'||e.kind==='sub'||e.kind==='workout')).length;
   const over=overdueList(t0).filter(e=>e.kind==='task'||e.kind==='sub').length;
   $('#cnt').innerHTML=(left?'На сегодня осталось: '+left:over?'На сегодня всё':'На сегодня всё сделано')+(over?`<i class="sep"></i><b class="over">просрочено: ${over}</b>`:'');
   $('#cnt').className=left||over?'':'zero';
@@ -1690,7 +1780,7 @@ acts.tpBack=()=>{ui.tpick=null;scheduleRender()};
 acts.goCal=()=>{ui.selDay=today();ui.month=ymOf(today());ui.hc={};ui.open=PHONE.matches?'day':null;scheduleRender()};
 acts.tab=el=>{ui.more=false;ui.hc={};ui.sub[el.dataset.id]=null;ui.open=el.dataset.id;scheduleRender()};
 acts.rowMore=el=>{const was=!!ui.rowOpen[el.dataset.id];ui.rowOpen=was?{}:{[el.dataset.id]:true};scheduleRender()};
-acts.calFull=()=>{ui.open='day';ui.hc={};if(curSkin()!=='graphite')ui.calFull=!ui.calFull;scheduleRender()};
+acts.calFull=()=>{ui.open='day';ui.hc={};ui.calFull=!ui.calFull;scheduleRender()};
 acts.close=()=>{ui.open=null;scheduleRender()};
 acts.mclose=()=>closeModal();
 acts.noop=()=>{};
@@ -1699,7 +1789,15 @@ acts.noop=()=>{};
 function addHist(r){store.put('history',{...r,date:r.date||today(),at:new Date().toISOString()})}
 const histDel=id=>store.del('history',id);
 
-function taskEntry(t){return{kind:'task',id:t.id,title:t.title,time:t.time||'',date:t.date,sphere:t.sphere,done:!!t.done,imp:!!t.imp,place:t.place||'',contact:t.contact||'',subs:t.subs||[]}}
+function linkedShop(t){return t.link?.kind==='shop'?S.shop.find(s=>s.id===t.link.id):null}
+function taskSphere(t){const shop=linkedShop(t);return shop?shop.sphere||null:t.sphere}
+function setTaskSphere(id,sphere){
+  const task=S.tasks.find(t=>t.id===id);if(!task)return;
+  const shop=linkedShop(task);
+  if(shop)store.upd('shop',shop.id,n=>{n.sphere=sphere});
+  store.upd('tasks',id,n=>{n.sphere=sphere});
+}
+function taskEntry(t){return{kind:'task',id:t.id,title:t.title,time:t.time||'',date:t.date,sphere:taskSphere(t),done:!!t.done,imp:!!t.imp,place:t.place||'',contact:t.contact||'',subs:t.subs||[]}}
 function subEntry(g,s){return{kind:'gsub',id:g.id,sid:s.id,title:s.t,time:s.time||'',date:s.date,sphere:g.sphere,done:!!s.done,goal:g.title}}
 function progDayFor(p,date){
   const i=(p.weekdays||[]).indexOf(wdOf(date));
@@ -1714,11 +1812,27 @@ function wkEntry(p,day,date){
 function docEntry(d){return{kind:'doc',id:d.id,title:'Срок: '+d.title,time:'',date:d.expires,sphere:d.sphere,done:false}}
 function entriesOn(date){
   const out=[];
-  const ids=new Set(S.tasks.map(t=>t.id));
+  const ids=new Set(S.tasks.map(t=>t.id)),seriesOnDay=new Set(),carriedSeries=new Map();
   for(const t of S.tasks){
-    if(t.date===date)out.push(taskEntry(t));
-    if(repeatsOn(t,date)&&!ids.has(repeatId(t.id,date)))out.push(taskEntry(repeatOccurrence(t,date)));
+    const series=t.repeatParent||(t.repeat?t.id:null);
+    const doneDay=t.doneDate||(t.done?t.date:null);
+    if(t.done){
+      if(doneDay===date&&(!linkedShop(t)||t.date))out.push({...taskEntry(t),date});
+    }else if(t.date===date){
+      out.push(taskEntry(t));
+      if(series)seriesOnDay.add(series);
+    }else if(t.date&&t.date<date&&date<=today()&&!t.hidden){
+      const item={...taskEntry(t),overdue:true};
+      if(!series)out.push(item);
+      else if(!carriedSeries.has(series)||carriedSeries.get(series).date<item.date)carriedSeries.set(series,item);
+    }
+    if(t.done&&doneDay===date&&series)seriesOnDay.add(series);
+    if(repeatsOn(t,date)&&!ids.has(repeatId(t.id,date))){
+      out.push(taskEntry(repeatOccurrence(t,date)));
+      seriesOnDay.add(t.id);
+    }
   }
+  for(const [id,item] of carriedSeries)if(!seriesOnDay.has(id))out.push(item);
   for(const p of S.programs){if(!p.enabled)continue;const d=progDayFor(p,date);if(d)out.push(wkEntry(p,d,date))}
   for(const d of S.docs)if(d.expires===date)out.push(docEntry(d));
   for(const s of S.subs)if(subOn(s,date))out.push(subEntry2(s,date));
@@ -1727,31 +1841,29 @@ function entriesOn(date){
 }
 const byTime=(a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99')||a.title.localeCompare(b.title);
 
-function setTaskDone(id,on,skipLink){
+function setTaskDone(id,on,skipLink,completionDay=today()){
   const t=S.tasks.find(x=>x.id===id);if(!t)return;
   store.upd('tasks',id,n=>{
-    n.done=on;n.doneDate=on?today():null;
-    if(n.repeat||n.repeatParent)return;
-    if(on){if(!n.prev)n.prev={date:n.date||null,time:n.time||''};n.date=today();n.time=''}
-    else if(n.prev){n.date=n.prev.date||null;n.time=n.prev.time||'';n.prev=null}
+    n.done=on;n.doneDate=on?completionDay:null;
+    if(!on&&n.prev){n.date=n.prev.date||null;n.time=n.prev.time||'';delete n.prev}
   });
   if(!t.link){
-    if(on)addHist({id:'h-t-'+id,kind:'task',title:t.title,sphere:t.sphere});else histDel('h-t-'+id);
+    if(on)addHist({id:'h-t-'+id,kind:'task',title:t.title,sphere:taskSphere(t),date:completionDay});else histDel('h-t-'+id);
   }else if(!skipLink){
-    if(t.link.kind==='idea')setIdeaDone(t.link.id,on,true);
-    if(t.link.kind==='shop')setShopDone(t.link.id,on,true);
+    if(t.link.kind==='idea')setIdeaDone(t.link.id,on,true,completionDay);
+    if(t.link.kind==='shop')setShopDone(t.link.id,on,true,completionDay);
   }
 }
-function setIdeaDone(id,on,fromTask){
+function setIdeaDone(id,on,fromTask,completionDay=today()){
   const i=S.ideas.find(x=>x.id===id);if(!i)return;
   store.upd('ideas',id,n=>{n.done=on});
-  if(on)addHist({id:'h-i-'+id,kind:'idea',title:i.text,sphere:i.sphere});else histDel('h-i-'+id);
+  if(on)addHist({id:'h-i-'+id,kind:'idea',title:i.text,sphere:i.sphere,date:completionDay});else histDel('h-i-'+id);
   if(!fromTask&&i.taskId){const t=S.tasks.find(x=>x.id===i.taskId);if(t&&!!t.done!==on)setTaskDone(t.id,on,true)}
 }
-function setShopDone(id,on,fromTask){
+function setShopDone(id,on,fromTask,completionDay=today()){
   const s=S.shop.find(x=>x.id===id);if(!s)return;
-  store.upd('shop',id,n=>{n.done=on;n.doneDate=on?today():null;n.doneAt=on?Date.now():null});
-  if(on)addHist({id:'h-s-'+id,kind:'shop',title:s.title,detail:s.price?rub(s.price):''});else histDel('h-s-'+id);
+  store.upd('shop',id,n=>{n.done=on;n.doneDate=on?completionDay:null;n.doneAt=on?Date.now():null});
+  if(on)addHist({id:'h-s-'+id,kind:'shop',title:s.title,date:completionDay,detail:s.price?rub(s.price):''});else histDel('h-s-'+id);
   if(!fromTask&&s.taskId){const t=S.tasks.find(x=>x.id===s.taskId);if(t&&!!t.done!==on)setTaskDone(t.id,on,true)}
 }
 function setSubDone(gid,sid,on){
@@ -1763,7 +1875,7 @@ function setSubDone(gid,sid,on){
 function linkTask(kind,item,title,date,time){
   // создаёт (или обновляет) задачу, связанную с идеей/покупкой
   const existing=item.taskId&&S.tasks.find(t=>t.id===item.taskId);
-  if(existing){store.upd('tasks',existing.id,n=>{n.date=date||null;n.time=time||''});return existing.id}
+  if(existing){store.upd('tasks',existing.id,n=>{n.date=date||null;n.time=time||'';n.sphere=item.sphere||null;n.title=title;if(n.prev)n.prev={date:n.date,time:n.time}});return existing.id}
   const t={id:uid(),title,date:date||null,time:time||'',sphere:item.sphere||null,subs:[],done:false,link:{kind,id:item.id}};
   store.put('tasks',t);
   store.upd(kind==='idea'?'ideas':'shop',item.id,n=>{n.taskId=t.id});
@@ -1803,7 +1915,7 @@ function calTaskRow(e,o,c){
   const frag=(e.subs||[]).length?e.subs[0].t:'';
   const when=o.showDate&&e.date&&e.date<today()?`<span class="when">${fmtShort(e.date)}</span>`:'';
   const buf=ui.buf&&ui.buf.id===e.id;
-  const btns=`<div class="tbtns"><button class="btn sm primary" data-act="calDone" data-id="${e.id}" title="${e.done?'Вернуть':'Сделано'}" aria-label="${e.done?'Вернуть':'Сделано'}">${ic(e.done?'undo':'check',17,2)}<span>${e.done?'Вернуть':'Сделано'}</span></button><button class="btn sm" data-act="postTomorrow" data-id="${e.id}" title="Завтра" aria-label="Завтра">${ic('arr',17,2)}<span>Завтра</span></button><button class="btn sm" data-act="calRemove" data-id="${e.id}" title="Убрать" aria-label="Убрать">${ic('out',17,2)}<span>Убрать</span></button><button class="btn sm" data-act="editTask" data-id="${e.id}" title="Изменить" aria-label="Изменить">${ic('edit',17,2)}<span>Изменить</span></button>${e.contact?`<button class="btn sm" data-act="contactOpen" data-id="${e.id}" title="Связаться" aria-label="Связаться">${ic('chat',17,2)}<span>Связаться</span></button>`:''}</div>`;
+  const btns=`<div class="tbtns"><button class="btn sm primary" data-act="calDone" data-day="${o.viewDate||ui.selDay||today()}" data-id="${e.id}" title="${e.done?'Вернуть':'Сделано'}" aria-label="${e.done?'Вернуть':'Сделано'}">${ic(e.done?'undo':'check',17,2)}<span>${e.done?'Вернуть':'Сделано'}</span></button><button class="btn sm" data-act="postTomorrow" data-id="${e.id}" title="Завтра" aria-label="Завтра">${ic('arr',17,2)}<span>Завтра</span></button><button class="btn sm" data-act="calRemove" data-id="${e.id}" title="Убрать" aria-label="Убрать">${ic('out',17,2)}<span>Убрать</span></button><button class="btn sm" data-act="editTask" data-day="${o.viewDate||ui.selDay||today()}" data-id="${e.id}" title="Изменить" aria-label="Изменить">${ic('edit',17,2)}<span>Изменить</span></button>${e.contact?`<button class="btn sm" data-act="contactOpen" data-id="${e.id}" title="Связаться" aria-label="Связаться">${ic('chat',17,2)}<span>Связаться</span></button>`:''}</div>`;
   const exp=open?`<div class="subs">${(e.subs||[]).map(s=>`<div class="sub ${s.done?'done':''}"><button class="chk sm ${s.done?'on':''}" style="--c:${c}" data-act="toggleSubtask" data-id="${e.id}" data-sid="${s.id}" aria-label="Подзадача">${ic('check',9,2.4)}</button><span class="subt">${esc(s.t)}</span></div>`).join('')}</div>${o.always?'':btns}`:'';
   return `<div class="item crow${e.time?'':' nt'}${e.done?' done':''}${o.over?' over':''}${e.imp?' imp':''}${open?' open':''}${buf?' buf':''}" style="--c:${c}" data-act="taskTap" data-id="${e.id}" data-press="${e.id}">
     <span class="time">${e.time?esc(e.time):''}</span>
@@ -1814,7 +1926,7 @@ acts.taskTap=el=>{
   if(ui.suppressTap){ui.suppressTap=false;return}
   const was=!!ui.rowOpen[el.dataset.id];ui.rowOpen=was?{}:{[el.dataset.id]:true};scheduleRender();
 };
-acts.calDone=el=>{const t=S.tasks.find(x=>x.id===el.dataset.id);if(t)setTaskDone(t.id,!t.done)};
+acts.calDone=el=>{const t=S.tasks.find(x=>x.id===el.dataset.id);if(t)setTaskDone(t.id,!t.done,false,el.dataset.day||today())};
 acts.calRemove=el=>{store.upd('tasks',el.dataset.id,n=>{n.date=null;n.time=''});delete ui.rowOpen[el.dataset.id];toast('Вернул в «Дела»')};
 acts.bufCancel=()=>{ui.buf=null;scheduleRender()};
 function entryRow(e,o={}){
@@ -1922,7 +2034,7 @@ document.addEventListener('change',e=>{const b=e.target.closest&&e.target.closes
   acts.taskSphere=el=>{
     if(anchor===el){close();return}
     document.activeElement?.blur();
-    open(el,'',b=>store.upd('tasks',el.dataset.id,n=>{n.sphere=b.dataset.id||null}),'row');
+    open(el,'',b=>setTaskSphere(el.dataset.id,b.dataset.id||null),'row');
   };
   const isInput=t=>t.matches?.('input[data-combo=sph]');
   document.addEventListener('focusin',e=>{
@@ -2017,12 +2129,11 @@ function dayPanel(sel,t,taskInToolbar=false){
   const top=[];
   const sr=schedRows(sel);if(sr)top.push(sr);
   if(sel<=t){const hp=habitPlate(sel);if(hp)top.push(hp)}
-  let ents=entriesOn(sel);
-  const early=isToday?S.tasks.filter(x=>x.done&&x.doneDate===t&&x.date&&x.date<t).map(taskEntry):[];
-  const over=isToday?overdueList(t):[];
+  const ents=entriesOn(sel);
+  const over=ents.filter(e=>e.overdue).concat(isToday?overdueList(t).filter(e=>e.kind!=='task'):[]);
   const dl=a=>a.sort((x,y)=>(x.done?1:0)-(y.done?1:0)||byTime(x,y));
-  const rw=a=>dl(a).map(e=>entryRow(e,{cal:1,always:!PHONE.matches}));
-  const all=ents.concat(early);
+  const rw=a=>dl(a).map(e=>entryRow(e,{cal:1,viewDate:sel,always:!PHONE.matches}));
+  const all=ents.filter(e=>!e.overdue);
   const isT=e=>e.kind==='task';
   const soon=isToday?S.docs.filter(d=>d.expires&&d.expires>t&&diffDays(t,d.expires)<=(d.remind??30)&&!d.hideRem):[];
   const soonRows=soon.sort((a,b)=>a.expires.localeCompare(b.expires)).map(d=>`<div class="item" style="--c:${sphereColor(d.sphere)}"><span class="chk sm" style="border-color:var(--accent)"></span><span class="time"></span><span class="t">${esc(d.title)}</span><span class="r"><span class="pill warn">через ${diffDays(t,d.expires)} дн.</span><button class="btn sm" data-act="docHide" data-id="${d.id}">Скрыть</button></span></div>`);
@@ -2038,7 +2149,7 @@ function dayPanel(sel,t,taskInToolbar=false){
   add('Документы',rw(all.filter(e=>e.kind==='doc')).concat(soonRows));
   if(sel<=t){const ex=dayExtras(sel);if(ex)groups.push(ex)}
   add('Выполнено',rw(all.filter(e=>isT(e)&&e.done)));
-  const overRows=dl(over).map(e=>entryRow(e,{over:1,showDate:1,cal:1,always:!PHONE.matches}));
+  const overRows=dl(over).map(e=>entryRow(e,{over:1,showDate:1,cal:1,viewDate:sel,always:!PHONE.matches}));
   const overHtml=overRows.length?secHtml('Просрочено',overRows,'over'):'';
   const topAll=top.concat(overHtml?[overHtml]:[]);
   h+=topAll.slice(0,top.length).join(DV);
@@ -2051,32 +2162,30 @@ function dayPanel(sel,t,taskInToolbar=false){
   return h;
 }
 
+function calendarDot(entries,date,t){
+  const tasks=entries.filter(e=>e.kind==='task'&&!e.done);
+  const subscription=entries.some(e=>e.kind==='sub'&&!e.done);
+  const birthday=entries.some(e=>e.kind==='bday');
+  const state=tasks.length?(subscription?'mixed':date<t||tasks.some(e=>e.overdue)?'red':'yel'):subscription?'subscription':
+    entries.some(e=>e.kind!=='bday')||S.foodPlans.some(x=>x.date===date)?'gry':'';
+  return {dot:state?`<i class="calendar-dot ${state}"></i>`:'',birthday};
+}
 function miniCell(date,dn,sel,t,outside=false){
-  const ents=entriesOn(date);
-  const main=ents.filter(e=>e.kind==='task'||e.kind==='sub');
-  let dot='';
-  if(main.length){
-    const open=main.some(e=>!e.done);
-    dot=`<i class="${!open?'gry':date<t?'red':'yel'}"></i>`;
-  }else if(ents.some(e=>e.kind!=='bday')||S.foodPlans.some(x=>x.date===date))dot='<i class="gry"></i>';
-  if(!dot&&S.foodPlans.some(x=>x.date===date))dot='<i class="gry"></i>';
-  const bd=ents.some(e=>e.kind==='bday');
+  const ents=entriesOn(date),{dot,birthday}=calendarDot(ents,date,t);
   const sc=schedStyle(date);
-  return `<button class="cal-c mini${outside?' outside-month':''}${bd?' bd':''}${date===t?' today':''}${date===sel?' sel':''}" data-act="pickDay" data-date="${date}" aria-label="${fmtLong(date)}${ents.length?', есть дела':''}"><span class="dn${sc.c}"${sc.s}>${dn}</span>${dot}</button>`;
+  return `<button class="cal-c mini${outside?' outside-month':''}${birthday?' bd':''}${date===t?' today':''}${date===sel?' sel':''}" data-act="pickDay" data-date="${date}" aria-label="${fmtLong(date)}${ents.length?', есть дела':''}"><span class="dn${sc.c}"${sc.s}>${dn}</span>${dot}</button>`;
 }
 function weekCell(date,sel,t,i){
-  const ents=entriesOn(date);
-  const main=ents.filter(e=>e.kind==='task'||e.kind==='sub');
-  let dot='';
-  if(main.length){const open=main.some(e=>!e.done);dot=`<i class="${!open?'gry':date<t?'red':'yel'}"></i>`}
-  else if(ents.some(e=>e.kind!=='bday'))dot='<i class="gry"></i>';
-  const bd=ents.some(e=>e.kind==='bday');
-  return `<button class="wk${bd?' bd':''}${date===t?' today':''}${date===sel?' sel':''}${i>=5?' we':''}" data-act="pickDay" data-date="${date}"><small>${WD[i]}</small><b class="dn${schedStyle(date).c}"${schedStyle(date).s}>${+date.slice(8)}</b><span class="wdot">${dot}</span></button>`;
+  const {dot,birthday}=calendarDot(entriesOn(date),date,t);
+  const sc=schedStyle(date);
+  return `<button class="wk${birthday?' bd':''}${date===t?' today':''}${date===sel?' sel':''}${i>=5?' we':''}" data-act="pickDay" data-date="${date}"><small>${WD[i]}</small><b class="dn${sc.c}"${sc.s}>${+date.slice(8)}</b><span class="wdot">${dot}</span></button>`;
 }
 function dateBtn(sel){
-  const p={};new Intl.DateTimeFormat('ru',{day:'numeric',month:'long',weekday:'long',year:'numeric'}).formatToParts(pdate(sel)).forEach(x=>{p[x.type]=x.value});
-  return `<button class="datebtn" data-act="calFull" aria-label="Показать весь календарь">${p.day} ${p.month}, ${p.weekday} ${p.year} <span>${ui.calFull?'▴':'▾'}</span></button>`;
+  const date = `${WD[wdOf(sel)]} ${fmtDMY(sel).slice(0,6)}${sel.slice(2,4)}`;
+  return `<button class="datebtn" data-act="calFull" aria-label="Показать весь календарь: ${date}" aria-expanded="${ui.calFull}">${date}<span class="date-chevron" aria-hidden="true">${ic('r',12,2.5)}</span></button>`;
 }
+const activeCalendarMonth=()=>ui.month||ymOf(ui.selDay||today());
+const calendarMonthName=month=>MON[Number(month.slice(5))-1];
 function dayTaskButton(date){
   return `<button class="btn sm primary" data-act="taskNew" data-date="${date}" aria-label="Новая задача" title="Новая задача">${ic('plus',13,2.4)} Задача</button>`;
 }
@@ -2090,9 +2199,9 @@ function dayRender(m){
   const t=today();
   const sel=ui.selDay||t;
   const v=ui.month||ymOf(sel);
-  const nav=`<div class="navbar"><button class="ic sm" data-act="monthNav" data-d="-1" aria-label="Назад">${ic('l',13,2)}</button><b>${monthTitle(v)}</b><button class="ic sm" data-act="monthNav" data-d="1" aria-label="Вперёд">${ic('r',13,2)}</button><span class="sp"></span>${PHONE.matches?`<button class="btn sm eqb" data-act="calFull">Свернуть</button>`:''}<button class="btn sm primary eqb" data-act="monthToday">Сегодня</button></div>`;
+  const nav=`<div class="navbar ${PHONE.matches?'calendar-fixed-nav':''}"><button class="ic sm" data-act="monthNav" data-d="-1" aria-label="Назад">${ic('l',13,2)}</button><b>${PHONE.matches?calendarMonthName(v):monthTitle(v)}</b><button class="ic sm" data-act="monthNav" data-d="1" aria-label="Вперёд">${ic('r',13,2)}</button>${PHONE.matches?`<button class="btn sm" data-act="calFull">Свернуть</button>`:'<span class="sp"></span>'}<button class="btn sm primary eqb" data-act="monthToday">Сегодня</button></div>`;
   const banner=ui.buf?`<div class="bufbar"><span>Выбрано: «${esc(ui.buf.title)}». Нажми на дату, чтобы перенести.</span><button class="btn xs" data-act="bufCancel">Отмена</button></div>`:'';
-  if(curSkin()==='graphite'){
+  if(curSkin()==='graphite'&&!PHONE.matches){
     const cal=calGrid(v,(d,dn,outside)=>miniCell(d,dn,sel,t,outside),true);
     return `<div class="grow daytile">${banner}<div class="calbox">${graphiteCalendarToolbar(v,sel)}${cal}</div><div class="daybox" data-scroll="daybox-${m}">${dayPanel(sel,t,true)}</div></div>`;
   }
@@ -2102,10 +2211,10 @@ function dayRender(m){
     const dow=(pdate(anc).getDay()+6)%7,mon=addDays(anc,-dow);
     const page=off=>`<div class="wkpage">${Array.from({length:7},(_,i)=>weekCell(addDays(mon,off+i),sel,t,i)).join('')}</div>`;
     const nv=`<div class="navbar">${dateBtn(sel)}<span class="sp"></span><button class="btn sm primary eqb" data-act="monthToday">Сегодня</button></div>`;
-    return `<div class="grow daytile">${banner}<div class="calbox" data-swipe="week">${nv}<div class="weekcar" data-weekcar>${page(-7)}${page(0)}${page(7)}</div></div><div class="daybox" data-scroll="daybox-${m}">${dayPanel(sel,t)}</div></div>`;
+    return `<div class="grow daytile">${banner}<div class="calbox" data-swipe="week">${nv}<div class="weekcar" data-weekcar>${page(-7)}${page(0)}${page(7)}</div></div><div class="daybox" data-scroll="daybox-${m}">${dayPanel(sel,t,true)}</div></div>`;
   }
-  const cal=calGrid(v,(d,dn)=>miniCell(d,dn,sel,t));
-  return `<div class="grow daytile">${banner}<div class="calbox">${nav}${cal}</div><div class="daybox" data-scroll="daybox-${m}">${dayPanel(sel,t)}</div></div>`;
+  const cal=calGrid(v,(d,dn,outside)=>miniCell(d,dn,sel,t,outside),curSkin()==='graphite');
+  return `<div class="grow daytile">${banner}<div class="calbox">${nav}${cal}</div><div class="daybox" data-scroll="daybox-${m}">${dayPanel(sel,t,PHONE.matches)}</div></div>`;
 }
 TILES.push({id:'day',title:'Календарь',meta:()=>{const s=ui.selDay||today();const tx=s===today()?fmtDow(s):'выбрано: '+fmtDow(s);return PHONE.matches?'':tx},render:dayRender});
 acts.monthNav=el=>{ui.month=ymAdd(ui.month||ymOf(ui.selDay||today()),+el.dataset.d);scheduleRender()};
@@ -2160,7 +2269,7 @@ forms.addTask=(f,fd)=>{
 };
 
 /* ---------- окно задачи ---------- */
-acts.editTask=el=>openModal({type:'task',id:el.dataset.id});
+acts.editTask=el=>openModal({type:'task',id:el.dataset.id,calendarDay:el.dataset.day});
 acts.toggleImp=el=>store.upd('tasks',el.dataset.id,n=>{n.imp=!n.imp});
 MODALS.task=m=>{
   const t=S.tasks.find(x=>x.id===m.id);
@@ -2168,7 +2277,7 @@ MODALS.task=m=>{
   const fid='tk-'+t.id;
   return `<h3>Задача</h3>
   <label class="l">Название<input id="${fid}-title" data-chg="taskField" data-id="${t.id}" data-f="title" value="${esc(t.title)}" data-af></label>
-  <div class="fr sphrow"><label class="l">Сфера${sphereField(`<input id="${fid}-sphere" data-combo="sph" autocomplete="off" data-chg="taskField" data-id="${t.id}" data-f="sphere" value="${esc(sphereName(t.sphere))}">`)}</label>
+  <div class="fr sphrow"><label class="l">Сфера${sphereField(`<input id="${fid}-sphere" data-combo="sph" autocomplete="off" data-chg="taskField" data-id="${t.id}" data-f="sphere" value="${esc(sphereName(taskSphere(t)))}">`)}</label>
     ${impBox(`id="${fid}-imp" data-chg="taskField" data-id="${t.id}" data-f="imp"`,!!t.imp)}</div>
   <label class="l">Место<input id="${fid}-place" data-chg="taskField" data-id="${t.id}" data-f="place" value="${esc(t.place||'')}" placeholder="Адрес или название"></label>
   ${t.contact||ui.drafts[fid+'-cton']?`<label class="l">Связаться: номер телефона или ссылка<input id="${fid}-contact" data-chg="taskField" data-id="${t.id}" data-f="contact" value="${esc(t.contact||'')}" placeholder="+7 900 000-00-00 или t.me/ник" inputmode="url"></label>`:`<button type="button" class="btn sm" data-act="contactEditOn" data-fid="${fid}" style="align-self:flex-start">Нужно ли связаться?</button>`}
@@ -2191,7 +2300,7 @@ chg.taskField=el=>{
   if(f==='sphere'){
     const id=resolveSphere(v);
     if(v.trim()&&!id){scheduleRender();return}
-    store.upd('tasks',el.dataset.id,n=>{n.sphere=id});return;
+    setTaskSphere(el.dataset.id,id);return;
   }
   store.upd('tasks',el.dataset.id,n=>{
     if(f==='title'){if(v.trim())n.title=v.trim()}
@@ -2215,7 +2324,7 @@ forms.schedTask=(f,fd)=>{
   toast('В календаре: '+fmtLong(fd.date)+(fd.time?', '+fd.time:''));
 };
 acts.unschedTask=el=>{store.upd('tasks',el.dataset.id,n=>{n.date=null;n.time=''});toast('Убрано из календаря')};
-acts.taskDone=el=>{const t=S.tasks.find(x=>x.id===el.dataset.id);if(t){setTaskDone(t.id,!t.done);closeModal()}};
+acts.taskDone=el=>{const t=S.tasks.find(x=>x.id===el.dataset.id);if(t){setTaskDone(t.id,!t.done,false,ui.modal.calendarDay||today());closeModal()}};
 forms.addSubtask=(f,fd)=>{
   const v=(fd.t||'').trim();if(!v)return;
   store.upd('tasks',f.dataset.id,n=>{n.subs=n.subs||[];n.subs.push({id:uid(),t:v,done:false})});
@@ -2252,7 +2361,7 @@ forms.postDate=(f,fd)=>{
 /* жесты на телефоне: свайп недели/месяца и «потянуть вниз = добавить» */
 (function(){
   let sx=0,sy=0,mode=null,eligible=false,pull=0;
-  const grid=()=>document.getElementById('grid');
+  const grid=()=>document.querySelector('.app');
   function scrolledAncestor(el){
     for(;el&&el!==document.body;el=el.parentElement){if(el.scrollTop>0)return true}
     return false;
@@ -2261,7 +2370,7 @@ forms.postDate=(f,fd)=>{
     if(!PHONE.matches||ui.modal||e.touches.length!==1){eligible=false;return}
     const t=e.touches[0];sx=t.clientX;sy=t.clientY;mode=null;pull=0;
     const tg=e.target;
-    eligible=!!tg.closest('#grid')&&!tg.closest('input,select,textarea,.hwrap')&&!scrolledAncestor(tg);
+    eligible=!!tg.closest('#grid')&&!tg.closest('input,select,textarea,.hwrap,.st-b.scrollable,.sub-resize')&&!scrolledAncestor(tg);
     ui._swipeBox=tg.closest&&tg.closest('.calbox');
   },{passive:true});
   document.addEventListener('touchmove',e=>{
@@ -2291,11 +2400,15 @@ forms.postDate=(f,fd)=>{
       const dx=e.changedTouches[0].clientX-sx;
       if(Math.abs(dx)>45&&!ui._swipeBox.dataset.swipe){
         const sel=ui.selDay||today();
-        if(ui.calFull||curSkin()==='graphite'){ui.month=ymAdd(ui.month||ymOf(sel),dx<0?1:-1)}
+        if(ui.calFull){ui.month=ymAdd(ui.month||ymOf(sel),dx<0?1:-1)}
         else{const d=addDays(sel,dx<0?7:-7);ui.selDay=d;ui.month=ymOf(d)}
         scheduleRender();
       }
     }
+    mode=null;pull=0;eligible=false;
+  },{passive:true});
+  document.addEventListener('touchcancel',()=>{
+    if(mode==='v'){grid().style.transform='';$('#pullind')?.remove()}
     mode=null;pull=0;eligible=false;
   },{passive:true});
 })();
@@ -2336,12 +2449,13 @@ function textW(txt,font){
   if(!_mc)_mc=document.createElement('canvas').getContext('2d');
   _mc.font=font;return _mc.measureText(txt).width;
 }
+acts.habThisMonth=()=>{ui.hMonth=ymOf(today());scheduleRender()};
 function habitsRender(m){
   const v=ui.hMonth||ymOf(today());
   const [y,mo]=v.split('-').map(Number);
   const n=new Date(y,mo,0).getDate();
   const t=today();
-  const nav=`<div class="navbar"><button class="ic" data-act="habNav" data-d="-1" aria-label="Назад">${ic('l',14,2)}</button><b>${monthTitle(v)}</b><button class="ic" data-act="habNav" data-d="1" aria-label="Вперёд">${ic('r',14,2)}</button><span class="sp"></span><button class="btn sm" data-act="habNew">${ic('plus',12,2.2)} Привычка</button></div>`;
+  const nav=`<div class="navbar"><button class="ic" data-act="habNav" data-d="-1" aria-label="Назад">${ic('l',14,2)}</button><button class="hab-month" data-act="habThisMonth" title="Текущий месяц">${monthTitle(v)}</button><button class="ic" data-act="habNav" data-d="1" aria-label="Вперёд">${ic('r',14,2)}</button><span class="sp"></span><button class="btn sm" data-act="habNew">${ic('plus',12,2.2)} Привычка</button></div>`;
   if(!S.habits.length)return nav+`<div class="empty"><b>Привычек пока нет.</b><br>Добавь первую (вода, зарядка, растяжка), задай дни недели, и здесь появится сетка на месяц: ✓ сделал, ✗ пропустил, пустая клетка в прошлом считается пропуском.</div>`;
   const HB=habitsSorted();
   const plate=habitPlate(t,1);
@@ -2504,12 +2618,124 @@ function subsRecent(tile){
   if(tile!=='spend')return recent;
   return recent.filter(x=>x.key!==SPEND_HISTORY).slice(0,8).concat(l.find(x=>x.key===SPEND_HISTORY));
 }
+const SCROLLABLE_TILES=new Set(['dela','spend','docs','training','notes','trip']);
+function subCardSize(tile,key){
+  const sizes=S.prefs.find(x=>x.id==='subcardSizes')?.sizes;
+  const value=Number(sizes?.[tile+':'+key]);
+  return Number.isFinite(value)&&value>=76?value:0;
+}
+function fitSubPreview(list){
+  const card=list.parentElement,counter=card.querySelector('.st-n');
+  const start=list.getBoundingClientRect().left;
+  const edge=card.getBoundingClientRect().right;
+  const reserved=Math.max(0,Math.min(edge-counter.getBoundingClientRect().left-10,(edge-start)*.45));
+  list.style.marginInlineEnd=reserved+'px';
+  list.classList.toggle('scrollable',list.scrollHeight>list.clientHeight+1);
+}
+function fitSubPreviews(){
+  $$('.sub-preview').forEach(fitSubPreview);
+}
+(function(){
+  let scrolling=null, resize=null;
+  document.addEventListener('touchstart',e=>{
+    const list=e.target.closest('.sub-preview.scrollable');
+    scrolling=list&&e.touches.length===1?{list,y:e.touches[0].clientY,x:e.touches[0].clientX}:null;
+  },{passive:true});
+  document.addEventListener('touchmove',e=>{
+    if(!scrolling||!e.touches.length)return;
+    const touch=e.touches[0],dy=scrolling.y-touch.clientY;
+    if(!scrolling.active&&Math.abs(dy)<=Math.abs(touch.clientX-scrolling.x))return;
+    if(!e.cancelable)return;
+    scrolling.active=true;scrolling.y=touch.clientY;
+    const list=scrolling.list;
+    e.preventDefault();
+    const before=list.scrollTop;list.scrollTop+=dy;
+    const remaining=dy-(list.scrollTop-before);
+    if(remaining)list.closest('.tile-b').scrollTop+=remaining;
+  },{passive:false,capture:true});
+  const endScroll=()=>{scrolling=null};
+  document.addEventListener('touchend',endScroll);
+  document.addEventListener('touchcancel',endScroll);
+  function minSize(card){
+    const style=getComputedStyle(card),n=key=>parseFloat(style[key])||0;
+    const header=card.querySelector('.st-h').offsetHeight;
+    const row=card.querySelector('.pv')?.offsetHeight||20;
+    return Math.max(76,header+row+n('paddingTop')+n('paddingBottom')+n('borderTopWidth')+n('borderBottomWidth')+n('rowGap')+3);
+  }
+  document.addEventListener('pointerdown',e=>{
+    const handle=e.target.closest('.sub-resize');
+    if(!handle||ui.dragging||e.button!==0)return;
+    const card=handle.parentElement,isTop=handle.dataset.edge==='top';
+    const upper=isTop?card.previousElementSibling:card;
+    const lower=isTop?card:card.nextElementSibling;
+    if(!upper?.matches('.stile[data-key]')||!lower?.matches('.stile[data-key]'))return;
+    const panel=card.closest('.tile-b');
+    const top=upper.offsetHeight,bottom=lower.offsetHeight;
+    resize={handle,upper,lower,top,bottom,panel,scrollTop:panel.scrollTop,id:e.pointerId,x:e.clientX,y:e.clientY,
+      minDelta:Math.min(0,minSize(upper)-top),maxDelta:Math.max(0,bottom-minSize(lower)),delta:0};
+    ui.dragging=true;
+    resize.timer=setTimeout(()=>{
+      resize.active=true;
+      handle.classList.add('resizing');
+    },e.pointerType==='mouse'?0:1500);
+    handle.setPointerCapture(e.pointerId);
+  });
+  document.addEventListener('pointermove',e=>{
+    if(resize?.id!==e.pointerId)return;
+    const dy=e.clientY-resize.y;
+    if(!resize.active){
+      if(!resize.panning&&Math.hypot(e.clientX-resize.x,dy)>10){
+        clearTimeout(resize.timer);
+        resize.panning=true;
+      }
+      if(resize.panning)resize.panel.scrollTop=resize.scrollTop-dy;
+      return;
+    }
+    const delta=Math.max(resize.minDelta,Math.min(resize.maxDelta,Math.round(dy)));
+    if(delta===resize.delta)return;
+    const {upper,lower,top,bottom}=resize;
+    resize.delta=delta;
+    // Both cards share one boundary. Moving it conserves their total height.
+    upper.style.setProperty('--sub-card-height',(top+delta)+'px');
+    lower.style.setProperty('--sub-card-height',(bottom-delta)+'px');
+    fitSubPreview(upper.querySelector('.sub-preview'));
+    fitSubPreview(lower.querySelector('.sub-preview'));
+  });
+  function finish(e,save){
+    if(resize?.id!==e.pointerId)return;
+    const {handle,timer,upper,lower,delta}=resize;
+    resize=null;clearTimeout(timer);
+    handle.classList.remove('resizing');ui.dragging=false;
+    if(save&&delta){
+      const prefs=S.prefs.find(x=>x.id==='subcardSizes');
+      const sizes={...prefs?.sizes};
+      for(const card of [upper,lower])sizes[card.dataset.tile+':'+card.dataset.key]=card.offsetHeight;
+      store.put('prefs',{id:'subcardSizes',sizes});
+    }else if(delta||pendingRender)scheduleRender();
+    pendingRender=false;
+  }
+  document.addEventListener('pointerup',e=>finish(e,true));
+  document.addEventListener('pointercancel',e=>finish(e,false));
+  document.addEventListener('lostpointercapture',e=>finish(e,false));
+  document.addEventListener('click',e=>{
+    if(e.target.closest('.sub-resize')){e.preventDefault();e.stopImmediatePropagation()}
+  },true);
+  document.addEventListener('contextmenu',e=>{
+    if(e.target.closest('.sub-resize,[data-sphere-sort],[data-press],[data-tph],[data-hdrag],.hdiv,.bub'))e.preventDefault();
+  });
+})();
+
 function subTile(tile,s,m){
   const d=SUBDEF[tile];
   const pv=d.preview(s.key);const bk='s:'+tile+':'+s.key;
-  return `<div class="stile" role="button" tabindex="0" style="--c:${s.color}" data-act="${m==='c'?'subJump':'subOpen'}" data-tile="${tile}" data-key="${esc(s.key)}" ${tile==='dela'&&m==='f'&&!s.special?'data-sphere-sort':''}>
+  const scrollable=SCROLLABLE_TILES.has(tile);
+  const size=scrollable&&m==='f'?subCardSize(tile,s.key):0;
+  const handles=scrollable&&m==='f'&&PHONE.matches?
+    '<button type="button" tabindex="-1" class="sub-resize" data-edge="top" aria-label="Изменить верхнюю границу карточки"></button>'+
+    '<button type="button" tabindex="-1" class="sub-resize" data-edge="bottom" aria-label="Изменить нижнюю границу карточки"></button>':'';
+  return `<div class="stile" role="button" tabindex="0" style="--c:${s.color}${size?';--sub-card-height:'+size+'px':''}" data-act="${m==='c'?'subJump':'subOpen'}" data-tile="${tile}" data-key="${esc(s.key)}" ${tile==='dela'&&m==='f'&&!s.special?'data-sphere-sort':''}>
     <div class="st-h"><i></i><b>${esc(s.name)}</b><span class="st-n${blurOn(bk)?' blur':''}">${esc(d.badge(s.key))}</span>${blurBtn(bk)}</div>
-    <div class="st-b${blurOn(bk)?' blur':''}">${pv.map(x=>x.divider?'<hr class="dela-divider">':`<div class="pv${x.done?' done':''}${x.imp?' imp':''}">${esc(x.t)}</div>`).join('')||'<div class="pv hint">пусто</div>'}</div></div>`;
+    <div class="st-b${scrollable?' sub-preview':''}${blurOn(bk)?' blur':''}" ${scrollable?`data-scroll="preview-${tile}-${m}-${esc(s.key)}"`:''}>${pv.map(x=>x.divider?'<hr class="dela-divider">':`<div class="pv${x.done?' done':''}${x.imp?' imp':''}">${esc(x.t)}</div>`).join('')||'<div class="pv hint">пусто</div>'}</div>${handles}</div>`;
 }
 function subTilesView(tile,m){
   const d=SUBDEF[tile];
@@ -2525,11 +2751,11 @@ function subTilesView(tile,m){
         return i===lastRegular&&rest?h.replace('<div class="stile"',`<div class="stile" data-span="${cols-rest+1}"`).replace('style="','style="grid-column:span '+(cols-rest+1)+';'):h;
       }).join('')}</div>`;
   }
-  const l=subList(tile);
-  const history=tile==='spend'?l.find(s=>s.key===SPEND_HISTORY):null;
-  return (d.top?d.top():'')+`<div class="subgrid f${tile==='dela'?' dela-spheres':''}">${l.filter(s=>s!==history).map(s=>subTile(tile,s,'f')).join('')}
-    <button class="stile add" data-act="subNew" data-tile="${tile}">${ic('plus',20,2)}<span>${d.addLabel}</span></button>
-    ${history?subTile(tile,history,'f'):''}</div>`;
+  const stack=SCROLLABLE_TILES.has(tile);
+  const cards=subList(tile).map(s=>subTile(tile,s,'f'));
+  const add=`<button class="stile add" data-act="subNew" data-tile="${tile}">${ic('plus',20,2)}<span>${d.addLabel}</span></button>`;
+  cards.push(add);
+  return (d.top?d.top():'')+`<div class="subgrid f${tile==='dela'?' dela-spheres':''}${stack?' scroll-subgrid':''}">${cards.join('')}</div>`;
 }
 function subView(tile,key){
   const d=SUBDEF[tile];
@@ -2725,7 +2951,8 @@ function delaTasks(key){
     if(t.hidden)return false;
     if(key===IMPORTANT)return t.imp&&!t.done;
     if(key===COMPLETED_DELA)return wasCompletedEarlier(t);
-    const inSphere=key===NONE?!t.sphere&&(t.done||!t.date||t.date<=today()):t.sphere===key;
+    const sphere=taskSphere(t);
+    const inSphere=key===NONE?!sphere&&(t.done||!t.date||t.date<=today()):sphere===key;
     return inSphere&&!wasCompletedEarlier(t);
   }).sort((a,b)=>Number(Boolean(a.done))-Number(Boolean(b.done))||Number(Boolean(b.imp))-Number(Boolean(a.imp))||
     (key===COMPLETED_DELA?(b.doneDate||b.date||'').localeCompare(a.doneDate||a.date||''):0));
@@ -2744,7 +2971,7 @@ function deloRow(t){
     <button class="chk ${t.done?'on':''}" style="--c:${c}" data-act="toggleTask" data-id="${t.id}" aria-label="Выполнено">${ic('check',11,2.4)}</button>
     <div class="delo-name">${taskSphereButton(t,true)}<button class="t" data-act="editTask" data-id="${t.id}"><span class="delo-title" title="${esc(t.title)}">${esc(t.title)}</span>${t.place?`<span class="place" title="${esc(t.place)}">${esc(t.place)}</span>`:''}</button></div>
     <span class="r">${subs.length?`<span class="pill">${sd}/${subs.length}</span>`:''}${t.date?`<span class="pill warn">${fmtShort(t.date)}${t.time?' '+esc(t.time):''}</span>`:''}</span>
-    <button class="ic sm bang${t.imp?' on':''}" data-act="toggleImp" data-id="${t.id}" aria-label="Суперважное" title="Суперважное">!</button></div>`;
+    ${t.done?'':`<button class="ic sm bang${t.imp?' on':''}" data-act="toggleImp" data-id="${t.id}" aria-label="Суперважное" title="Суперважное">!</button>`}</div>`;
 }
 function deloForm(fid,key){
   return `<form class="qa-row" id="${fid}" data-submit="addDelo" data-key="${esc(key)}">
@@ -2761,7 +2988,7 @@ SUBDEF.dela={tile:'dela',coll:'spheres',special:{key:NONE,label:'Без сфер
   emptyTitle:'Сфер пока нет.',emptyText:'Нажми «+» в заголовке и создай первую сферу.',
   colorHint:'Цвет сферы меняется везде: в календаре, документах, тратах.',
   badge:k=>String(delaTasks(k).filter(t=>k===COMPLETED_DELA||!t.done).length),
-  preview:k=>delaRows(k,12,t=>({t:t.title,done:t.done,imp:t.imp}),{divider:true}),
+  preview:k=>delaRows(k,Infinity,t=>({t:t.title,done:t.done,imp:t.imp}),{divider:true}),
   content:k=>`${k===IMPORTANT||k===COMPLETED_DELA?'':deloForm('dl-'+k,k)}<div class="sphere-b">${delaRows(k,Infinity,deloRow,'<hr class="dela-divider">').join('')||'<div class="empty">Пока пусто.</div>'}</div>`,
   blockDelete:k=>S.tasks.some(t=>t.sphere===k)||S.docs.some(d=>d.sphere===k)||S.shop.some(s=>s.sphere===k),
   blockMsg:'В этой сфере есть дела, документы или траты. Сначала перенеси их.'};
@@ -2849,7 +3076,7 @@ function centerHabits(){
     const td=el.querySelector('.hd.today');if(td)el.scrollLeft=td.offsetLeft-(el.clientWidth-td.offsetWidth)/2;
   });
 }
-function postRender(){fitInsights();centerHabits();if(typeof centerWeek==='function')centerWeek()}
+function postRender(){fitSubPreviews();fitInsights();centerHabits();if(typeof centerWeek==='function')centerWeek()}
 window.addEventListener('resize',()=>scheduleRender());
 
 /* ===== Плитка «Траты»: подплитки = свои категории; внутри список покупок ===== */
@@ -2876,7 +3103,7 @@ function syncShopTask(id){
   }
 }
 function spendPriorityButton(id,on){
-  return `<button type="button" class="btn shop-priority" data-act="shopImp" data-id="${esc(id)}" aria-label="Первостепенная трата" aria-pressed="${Boolean(on)}" title="Первостепенная трата">!</button>`;
+  return `<button type="button" class="ic sq shop-priority" data-act="shopImp" data-id="${esc(id)}" aria-label="Первостепенная трата" aria-pressed="${Boolean(on)}" title="Первостепенная трата">!</button>`;
 }
 function spendRow(s){
   const link=safeUrl(s.url);
@@ -2922,7 +3149,7 @@ SUBDEF.spend={tile:'spend',coll:'cats',special:()=>S.subs.length?{key:SUBS,label
   emptyTitle:'Категорий трат пока нет.',emptyText:'Нажми «+» в заголовке: например «Машина» или «Долги».',
   colorHint:'',
   badge:k=>{const o=k===SUBS?subsUnpaid():spendItems(k).filter(s=>k===SPEND_HISTORY||!s.done);const sum=o.reduce((a,s)=>a+(num(s.price??s.amount)||0),0);return rub(sum)},
-  preview:k=>k===SUBS?subsUnpaid().map(x=>({t:x.name+(x.amount?' · '+rub(x.amount):'')})):spendItems(k).slice(0,12).map(s=>({t:s.title+(s.price?' · '+rub(s.price):''),done:s.done,imp:s.imp})),
+  preview:k=>k===SUBS?subsUnpaid().map(x=>({t:x.name+(x.amount?' · '+rub(x.amount):'')})):spendItems(k).map(s=>({t:s.title+(s.price?' · '+rub(s.price):''),done:s.done,imp:s.imp})),
   content:spendContent,
   blockDelete:k=>S.shop.some(s=>s.cat===k),blockMsg:'В категории есть покупки. Сначала удали их или перенеси в другую категорию.'};
 TILES.push({id:'spend',title:'Траты',headExtra:subHeadExtra('spend','spendNew','Новая трата'),
@@ -2974,7 +3201,7 @@ MODALS.shop=m=>{
   <div class="fr"><label class="l">Ссылка<input id="${fid}-url" data-chg="shopField" data-id="${s.id}" data-f="url" value="${esc(s.url||'')}"></label>
   <label class="l">Цена, ₽<input id="${fid}-price" inputmode="decimal" data-chg="shopField" data-id="${s.id}" data-f="price" value="${esc(s.price??'')}"></label></div>
   <form class="sec" id="${fid}-sch" data-submit="schedShop" data-id="${s.id}"><div class="sec-h">Поставить дату${t&&t.date?`<b>${fmtLong(t.date)}${t.time?', '+t.time:''}</b>`:''}</div>
-    <div class="fr" style="align-items:flex-end"><label class="l">Дата${fld(fid+'-sch','date',{type:'date',value:t?.date||'',req:1})}</label>
+    <div class="fr" style="align-items:flex-end"><label class="l">Дата${fld(fid+'-sch','date',{type:'date',value:t?.date||'',attrs:'data-chg="shopDate" data-id="'+esc(s.id)+'"'})}</label>
     <label class="l">Время${timeFld(fid+'-sch','time',t?.time||'')}</label>
     <button class="btn">${t&&t.date?'Перенести':'В календарь'}</button>${t&&t.date?`<button type="button" class="btn" data-act="unschedShop" data-id="${s.id}">Убрать дату</button>`:''}</div>
     <span class="hint">С датой покупка появится в календаре. Выполнишь задачу, и покупка отметится купленной.</span></form>
@@ -2995,11 +3222,20 @@ forms.schedShop=(f,fd)=>{
   if(!fd.date){toast('Нужна дата',1);return}
   linkTask('shop',s,'Купить '+s.title,fd.date,fd.time||'');clearDrafts(f.id+'-');toast('В календаре: '+fmtLong(fd.date)+(fd.time?', '+fd.time:''));
 };
-acts.unschedShop=el=>{
-  const s=S.shop.find(x=>x.id===el.dataset.id);if(!s||!s.taskId)return;
-  store.upd('tasks',s.taskId,n=>{n.date=null;n.time=''});
-  syncShopTask(s.id);
-};
+function clearShopDate(id){
+  const shop=S.shop.find(x=>x.id===id);
+  clearDrafts('sh-'+id+'-sch-');
+  if(shop?.taskId){
+    store.upd('tasks',shop.taskId,n=>{n.date=null;n.time='';delete n.prev;delete n.repeat});
+    syncShopTask(id);
+  }
+  scheduleRender();
+}
+acts.unschedShop=el=>clearShopDate(el.dataset.id);
+chg.shopDate=el=>{if(!el.value)clearShopDate(el.dataset.id)};
+document.addEventListener('input',e=>{
+  if(e.target.matches?.('input[data-chg=shopDate]')&&!e.target.value)clearShopDate(e.target.dataset.id);
+});
 
 forms.addShopQ=(f,fd)=>{
   const title=(fd.title||'').trim();if(!title)return;
@@ -3338,7 +3574,7 @@ SUBDEF.docs={tile:'docs',coll:'dcats',noun:'Категория',addLabel:'Нов
   emptyTitle:'Категорий пока нет.',emptyText:'Нажми «+» в заголовке и добавь первый чек или документ, категорию создашь там же.',
   colorHint:'',
   badge:k=>String(S.docs.filter(d=>d.cat===k).length),
-  preview:k=>S.docs.filter(d=>d.cat===k).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,12).map(d=>({t:d.title})),
+  preview:k=>S.docs.filter(d=>d.cat===k).sort((a,b)=>b.date.localeCompare(a.date)).map(d=>({t:d.title})),
   content:docsContent,
   blockDelete:k=>S.docs.some(d=>d.cat===k),blockMsg:'В категории есть документы. Сначала удали их или перенеси.'};
 TILES.push({id:'docs',title:'Чеки и документы',headExtra:subHeadExtra('docs','docNew','Новый чек или документ'),meta:()=>S.docs.length?S.docs.length+' шт.':'',render:m=>subsRender('docs',m)});
@@ -3664,7 +3900,7 @@ SUBDEF.notes={tile:'notes',coll:'notecats',noun:'Категория',addLabel:'�
   emptyTitle:'Мыслей пока нет.',emptyText:'Потяни вниз или нажми «Добавить мысль».',colorHint:'',
   top:()=>`<button class="btn primary block" data-act="noteNew" data-cat="">${ic('plus',13,2.2)} Добавить мысль</button>`,
   badge:k=>String(notesOf(k).length),
-  preview:k=>notesOf(k).slice(0,12).map(n=>({t:noteLines(n).t})),
+  preview:k=>notesOf(k).map(n=>({t:noteLines(n).t})),
   content:notesContent,
   blockDelete:k=>S.notes.some(n=>n.cat===k)||!!(S.notecats.find(c=>c.id===k)||{}).def,blockMsg:'В категории есть мысли или она по умолчанию.'};
 TILES.push({id:'notes',title:'Идеи / Мысли / Заметки',meta:()=>S.notes.length?S.notes.length+' шт.':'',render:m=>subsRender('notes',m)});
@@ -4043,6 +4279,7 @@ MODALS.settings=()=>{
   const p=ui.setPage;
   const back=`<button class="btn sm" data-act="setPage" data-p="">${ic('l',12,2)} Настройки</button>`;
   if(p==='navigation')return `<div class="fr">${back}</div>`+plannerNavigation();
+  const doneLayout='<div class="fr"><button class="btn primary" data-act="mclose">Готово</button></div>';
   if(p==='layout'&&PHONE.matches){
     const {vis,hid}=phoneOrder();
     const row=(id,i,hidden)=>{const t=tileById(id);return `<div class="phrow"><button class="slot${!hidden&&ui.swapSel===i?' sel':''}" data-act="${hidden?'noop':'phSlotPick'}" data-i="${i}"><small>${hidden?'·':i+1}</small>${esc(t?t.title:id)}</button>${id==='day'?'':`<button class="btn sm" data-act="${hidden?'phShow':'phHide'}" data-id="${id}">${hidden?'Вернуть':'Скрыть'}</button>`}</div>`};
@@ -4050,7 +4287,7 @@ MODALS.settings=()=>{
     <div class="hint">Нажми на плитку, потом на другую, и они поменяются местами. Порядок такой же, как в нижней полоске, слева направо. «Скрыть» убирает плитку из меню, данные остаются.</div>
     <div class="phlay">${vis.map((id,i)=>row(id,i,false)).join('')}</div>
     <h3 style="margin-top:14px">Скрытые плитки</h3>
-    ${hid.length?`<div class="phlay">${hid.map(id=>row(id,-1,true)).join('')}</div>`:'<div class="hint">Скрытых плиток нет.</div>'}`;
+    ${hid.length?`<div class="phlay">${hid.map(id=>row(id,-1,true)).join('')}</div>`:'<div class="hint">Скрытых плиток нет.</div>'}${doneLayout}`;
   }
   if(p==='layout'){
     const s=layoutSlots();
@@ -4058,7 +4295,7 @@ MODALS.settings=()=>{
     <div class="hint">Нажми на плитку, потом на другую, и они поменяются местами. Или перетащи одну на другую. «Календарь» стоит на месте.</div>
     <div class="lay"><div class="slot fixed" style="grid-row:span 2">Календарь<small>закреплён</small></div>${s.slice(0,7).map((id,i)=>slotCell(i,id)).join('')}</div>
     <div class="hint" style="margin:4px 0 0">В шапке</div>
-    <div class="layh">${s.slice(7).map((id,k)=>slotCell(7+k,id)).join('')}</div>`;
+    <div class="layh">${s.slice(7).map((id,k)=>slotCell(7+k,id)).join('')}</div>${doneLayout}`;
   }
   if(p==='skin'){
     const cur=curSkin();
@@ -4424,17 +4661,61 @@ const MEALS=['Завтрак','Обед','Ужин','Перекус'];
 const nutritionDay=()=>ui.foodDay||today();
 const nutritionGoal=()=>S.prefs.find(p=>p.id==='nutritionGoal');
 const foodNumber=n=>Number(n.toFixed(1)).toLocaleString('ru');
-const foodScale=(item,factor)=>Object.fromEntries(NUTRIENTS.map(([key])=>[key,(Number(item[key])||0)*factor]));
+const foodScale=(item,factor)=>({
+  ...Object.fromEntries(NUTRIENTS.map(([key])=>[key,(Number(item[key])||0)*factor])),
+  ...(item.nutritionIncomplete?{nutritionIncomplete:true}:{})
+});
 const foodTotal=items=>Object.fromEntries(NUTRIENTS.map(([key])=>[key,items.reduce((sum,item)=>sum+(Number(item[key])||0),0)]));
-const foodSummary=item=>NUTRIENTS.map(([key,label])=>label.split(',')[0]+' '+foodNumber(item[key]||0)).join(' · ');
-const foodField=(name,label,value='',min=0)=>`<input name="${name}" type="number" min="${min}" step="any" required placeholder="${label}" aria-label="${label}" value="${esc(value)}">`;
+const foodSummary=item=>item.nutritionIncomplete?'КБЖУ не заполнено':NUTRIENTS.map(([key,label])=>label.split(',')[0]+' '+foodNumber(item[key]||0)).join(' · ');
+const foodField=(name,label,value='',min=0,options={})=>`<input name="${name}" type="number" min="${min}" step="any" ${options.optional?'':'required'} ${options.compact?'class="compact-grams"':''} placeholder="${options.placeholder||label}" aria-label="${label}" value="${esc(value)}">`;
 const mealSelect=meal=>`<select name="meal" aria-label="Приём пищи">${MEALS.map((label,i)=>`<option value="${i}" ${i===meal?'selected':''}>${label}</option>`).join('')}</select>`;
 const foodButton=(act,label,attrs='')=>`<button type="button" class="btn" data-act="${act}" ${attrs}>${label}</button>`;
 const foodSubmit=label=>`<button class="btn primary">${label}</button>`;
 const foodDate=(name,value)=>`<input type="date" name="${name}" aria-label="Дата" required value="${esc(value)}">`;
 const foodRow=(title,details,actions='')=>`<div class="food-row"><div><b>${esc(title)}</b><div class="hint">${esc(details)}</div></div><div class="fr">${actions}</div></div>`;
-const recipeWeight=r=>r.ingredients.reduce((sum,i)=>sum+i.grams,0);
-const recipeTotal=r=>foodTotal(r.ingredients.map(i=>foodScale(i,i.grams/100)));
+const hasNutrition=item=>NUTRIENTS.every(([key])=>Number.isFinite(item?.[key])&&item[key]>=0);
+const recipeProduct=i=>S.foodProducts.find(p=>p.id===i.productId)||
+  S.foodProducts.find(p=>norm(p.title)===norm(i.title)||p.recipeNames?.includes(norm(i.title)));
+const ingredientNutrition=i=>recipeProduct(i)||i;
+const recipeWeight=r=>r.ingredients.reduce((sum,i)=>sum+(Number(i.grams)||0),0);
+function recipeTotal(r){
+  if(r.ingredients.some(i=>!(i.grams>0)||!hasNutrition(ingredientNutrition(i))))
+    return {...foodTotal([]),nutritionIncomplete:true};
+  return foodTotal(r.ingredients.map(i=>foodScale(ingredientNutrition(i),i.grams/100)));
+}
+function recipeIngredients(){
+  const list=new Map();
+  for(const recipe of S.recipes)for(const item of recipe.ingredients){
+    const key=norm(item.title);
+    if(!list.has(key)||!hasNutrition(ingredientNutrition(list.get(key))))list.set(key,item);
+  }
+  for(const product of S.foodProducts.filter(p=>p.ingredientCatalog)){
+    const key=norm(product.title);
+    if(!list.has(key))list.set(key,{title:product.title,productId:product.id});
+  }
+  return [...list.values()].sort((a,b)=>a.title.localeCompare(b.title,'ru'));
+}
+function ingredientCatalogView(){
+  const ingredients=recipeIngredients();
+  return `<div class="food-stack">
+    <div class="fr">${foodButton('newRecipeIngredient','Новый ингредиент')}</div>
+    ${ingredients.map(i=>{
+      const values=ingredientNutrition(i),filled=hasNutrition(values);
+      return foodRow(i.title,filled?foodSummary(values)+' на 100 г':'КБЖУ не заполнено',
+        foodButton('recipeIngredientNutrition',filled?'Изменить КБЖУ':'Указать КБЖУ',`data-title="${esc(i.title)}"`));
+    }).join('')||'<div class="empty">Добавь ингредиент здесь или в рецепте.</div>'}</div>`;
+}
+acts.newRecipeIngredient=()=>{
+  clearDrafts('fp-');
+  openModal({type:'foodProduct',ingredient:{title:''}});
+};
+acts.recipeIngredientNutrition=el=>{
+  const ingredient=recipeIngredients().find(i=>norm(i.title)===norm(el.dataset.title));
+  if(!ingredient)return;
+  const product=recipeProduct(ingredient);
+  clearDrafts('fp-');
+  openModal({type:'foodProduct',id:product?.id,ingredient,returnMeal:ui.modal?.meal});
+};
 function nutritionView(){
   const date=nutritionDay();
   const records=S.foodLog.filter(x=>x.date===date);
@@ -4448,6 +4729,7 @@ function nutritionView(){
       ${foodButton('foodGoals','Дневная цель')}${foodButton('foodProduct','Новый продукт')}${foodButton('foodWeek','План на неделю')}</div>
     <div class="food-macros">${NUTRIENTS.map(([key,label])=>`<div class="sec"><b>${label}</b><div>${foodNumber(totals[key])}${goal?` / ${foodNumber(goal[key])}`:''}</div>
       ${goal?`<progress aria-label="${label}" max="${goal[key]||1}" value="${totals[key]}"></progress><small>${totals[key]>goal[key]?'Сверх цели '+foodNumber(totals[key]-goal[key]):'Осталось '+foodNumber(goal[key]-totals[key])}</small>`:''}</div>`).join('')}</div>
+    ${records.some(x=>x.nutritionIncomplete)?'<div class="hint">В итог входят записи с заполненным КБЖУ.</div>':''}
     ${MEALS.map((meal,i)=>{
       const items=records.filter(x=>x.meal===i);
       return `<section class="sec"><div class="food-row"><div><h3>${meal}</h3><div class="hint">${foodSummary(foodTotal(items))}</div></div><div class="fr">
@@ -4485,17 +4767,26 @@ forms.foodCalculate=(f,fd)=>{
 };
 acts.foodProduct=el=>openModal({type:'foodProduct',id:el.dataset.id,returnMeal:ui.modal?.meal});
 MODALS.foodProduct=m=>{
-  const product=S.foodProducts.find(x=>x.id===m.id)||{};
-  return `<h3>${m.id?'Изменить продукт':'Новый продукт'}</h3><form class="food-stack" data-submit="foodProduct">
+  const product=S.foodProducts.find(x=>x.id===m.id)||m.ingredient||{};
+  return `<h3>${m.ingredient?(m.ingredient.title?'КБЖУ ингредиента':'Новый ингредиент'):m.id?'Изменить продукт':'Новый продукт'}</h3><form class="food-stack" data-submit="foodProduct">
     ${fld('fp','title',{ph:'Название продукта',req:1,af:1,value:product.title})}
-    <div class="hint">Пищевая ценность на 100 г</div><div class="food-macros">${NUTRIENTS.map(([key,label])=>foodField(key,label,product[key])).join('')}</div>
+    <div class="hint">Пищевая ценность на 100 г</div><div class="food-macros">${NUTRIENTS.map(([key,label])=>foodField(key,label,product[key],0,{optional:Boolean(m.ingredient)})).join('')}</div>
     ${foodSubmit('Сохранить продукт')}</form>`;
 };
 forms.foodProduct=(f,fd)=>{
   const title=fd.title.trim();if(!title)return;
-  const {id,returnMeal}=ui.modal;
+  const {id,returnMeal,ingredient}=ui.modal;
   const old=S.foodProducts.find(x=>x.id===id);
-  store.put('foodProducts',{...old,id:id||uid(),title,...foodScale(fd,1)});
+  const product={...old,id:id||uid(),title};
+  for(const [key] of NUTRIENTS){
+    if(fd[key]?.trim())product[key]=Number(fd[key]);
+    else delete product[key];
+  }
+  if(ingredient){
+    if(!ingredient.title)product.ingredientCatalog=true;
+    if(ingredient.title)product.recipeNames=[...new Set([...(old?.recipeNames||[]),norm(ingredient.title)])];
+  }
+  store.put('foodProducts',product);
   clearDrafts('fp-');
   if(returnMeal!=null)openModal({type:'foodPick',meal:returnMeal});else closeModal();
 };
@@ -4510,7 +4801,7 @@ MODALS.foodPick=m=>{
   return `<h3>${MEALS[m.meal]}</h3><div class="fr">${[['all','Продукты'],['recent','Недавние'],['favorite','Избранное'],['recipes','Рецепты']].map(([id,label])=>foodButton('foodPickTab',label,`data-tab="${id}" aria-pressed="${tab===id}"`)).join('')}</div>
     <input id="food-search" placeholder="Поиск по названию" aria-label="Поиск по названию" value="${esc(m.q||'')}">
     ${recipe?'':foodButton('foodProduct','Новый продукт')}
-    ${catalog.map(x=>foodRow(x.title,foodSummary(recipe?foodScale(recipeTotal(x),1/x.servings):x),foodButton('foodPortion','Добавить',`data-source="${recipe?'recipes':'foodProducts'}" data-id="${esc(x.id)}"`)+(recipe?'':foodButton('foodFavorite',x.favorite?'Из избранного':'В избранное',`data-id="${esc(x.id)}"`)+foodButton('foodProduct','Изменить',`data-id="${esc(x.id)}"`)))).join('')||'<div class="empty">Ничего не найдено</div>'}`;
+    ${catalog.map(x=>foodRow(x.title,foodSummary(recipe?foodScale(recipeTotal(x),1/x.servings):{...x,nutritionIncomplete:!hasNutrition(x)}),foodButton('foodPortion','Добавить',`data-source="${recipe?'recipes':'foodProducts'}" data-id="${esc(x.id)}"`)+(recipe?'':foodButton('foodFavorite',x.favorite?'Из избранного':'В избранное',`data-id="${esc(x.id)}"`)+foodButton('foodProduct','Изменить',`data-id="${esc(x.id)}"`)))).join('')||'<div class="empty">Ничего не найдено</div>'}`;
 };
 acts.foodFavorite=el=>store.upd('foodProducts',el.dataset.id,x=>{x.favorite=!x.favorite});
 acts.foodPortion=el=>{
@@ -4527,13 +4818,14 @@ MODALS.foodPortion=m=>{
   const amount=item.amount||(recipe?1:100);
   return `<h3>${esc(item.title)}</h3>
     <form class="food-stack" data-submit="foodPortion">
-      <div class="fr">${foodField('amount',recipe?'Количество порций':'Вес, г',amount,.01)}${mealSelect(m.meal)}${foodDate('date',m.date)}</div>
+      <div class="fr food-portion-fields">${foodField('amount',recipe?'Количество порций':'Вес, г',amount,.01,{compact:!recipe,placeholder:recipe?'Порции':'Вес, г'})}${mealSelect(m.meal)}${foodDate('date',m.date)}</div>
       <div class="hint" id="food-preview" aria-live="polite"></div>${foodSubmit('Записать в дневник')}
     </form>`;
 };
 function portionValues(m,amount){
   const item=S[m.source||'foodLog'].find(x=>x.id===m.id);
   if(m.source==='recipes')return foodScale(recipeTotal(item),amount/item.servings);
+  if(m.source==='foodProducts'&&!hasNutrition(item))return {...foodTotal([]),nutritionIncomplete:true};
   return foodScale(item.baseline||item,amount/(item.baselineAmount||item.amount||100));
 }
 forms.foodPortion=(f,fd)=>{
@@ -4541,7 +4833,7 @@ forms.foodPortion=(f,fd)=>{
   if(!item)return;
   const amount=Number(fd.amount);
   const baselineAmount=m.source==='recipes'?1:item.baselineAmount||item.amount||100;
-  const baseline=m.source==='recipes'?foodScale(recipeTotal(item),1/item.servings):item.baseline||foodScale(item,1);
+  const baseline=m.source?portionValues(m,baselineAmount):item.baseline||foodScale(item,1);
   store.put('foodLog',{id:m.source?uid():item.id,title:item.title,amount,baseline,baselineAmount,meal:Number(fd.meal),date:fd.date,unit:m.source==='recipes'||item.unit==='recipe'?'recipe':'g',...portionValues(m,amount)});
   if(m.source==='foodProducts')store.upd('foodProducts',m.id,x=>{x.used=Date.now()});
   ui.foodDay=fd.date;closeModal();toast('Записано в дневник');
@@ -4557,15 +4849,15 @@ forms.foodCopy=(f,fd)=>{
 };
 
 /* Рецепты используют снимок состава продукта, чтобы правки базы не меняли старые записи. */
-TILES.push({id:'recipes',title:'Рацион',headExtra:m=>(m==='c'||ui.rationTab!=='nutrition')?foodButton('recipeEdit','Новый рецепт'):'',render:rationView});
+TILES.push({id:'recipes',title:'Рацион',headExtra:m=>(m==='c'||!ui.rationTab||ui.rationTab==='recipes')?foodButton('recipeEdit','Новый рецепт'):'',render:rationView});
 TABIC.recipes='<path d="M4 6h16v13H4zM8 6V3h8v3M8 10h8m-8 4h8"/>';
 acts.rationTab=el=>{ui.rationTab=el.dataset.v;scheduleRender()};
 function rationView(m){
   if(m==='c')return recipesView(m);
   const tab=ui.rationTab||'recipes';
-  const tabs=[['recipes','Рецепты'],['nutrition','КБЖУ']];
+  const tabs=[['recipes','Рецепты'],['nutrition','КБЖУ'],['ingredients','Ингредиенты']];
   const controls=tabs.map(([id,label])=>`<button class="tab ${tab===id?'on':''}" data-act="rationTab" data-v="${id}" aria-pressed="${tab===id}">${label}</button>`).join('');
-  return `<div class="tabs ration-tabs">${controls}</div>`+(tab==='nutrition'?nutritionView():recipesView(m));
+  return `<div class="tabs ration-tabs">${controls}</div>`+(tab==='nutrition'?nutritionView():tab==='ingredients'?ingredientCatalogView():recipesView(m));
 }
 function recipesView(m){
   if(m==='c')return S.recipes.map(r=>foodRow(r.title,foodSummary(foodScale(recipeTotal(r),1/r.servings)))).join('')||'<div class="empty">Рецептов пока нет</div>';
@@ -4580,10 +4872,10 @@ function recipeCard(r){
   return `<article class="sec food-stack" data-record="${esc(r.id)}">
     ${photo}<h3>${esc(r.title)}</h3>
     <div class="hint">${foodNumber(r.servings)} порц. ${r.minutes?' · '+foodNumber(r.minutes)+' мин':''}</div>
-    <div>Весь рецепт · ${esc(foodSummary(total))}</div>
+    ${total.nutritionIncomplete?'<div class="hint">КБЖУ появится после заполнения данных об ингредиентах.</div>':`<div>Весь рецепт · ${esc(foodSummary(total))}</div>
     <div>На порцию · ${esc(foodSummary(perPortion))}</div>
-    <div>На 100 г · ${esc(foodSummary(per100))}</div>
-    <ul>${r.ingredients.map(i=>`<li>${esc(i.title)} · ${foodNumber(i.grams)} г</li>`).join('')}</ul>
+    <div>На 100 г · ${esc(foodSummary(per100))}</div>`}
+    <ul>${r.ingredients.map(i=>`<li>${esc(i.title)}${i.grams>0?' · '+foodNumber(i.grams)+' г':''}</li>`).join('')}</ul>
     ${r.steps?`<div class="recipe-steps">${esc(r.steps)}</div>`:''}
     <div class="fr">${foodButton('foodPortion','Съел',attrs+' data-source="recipes"')}
       ${foodButton('recipePlan','В календарь',attrs)}${foodButton('recipeSpend','В траты',attrs)}${foodButton('recipeEdit','Изменить',attrs)}
@@ -4599,15 +4891,13 @@ MODALS.recipeEdit=m=>{
   return `<h3>${m.id?'Изменить рецепт':'Новый рецепт'}</h3>
     ${fld('re','title',{ph:'Название рецепта',req:1,af:1,value:r.title,attrs:'form="recipe-save" aria-label="Название рецепта"'})}
     <h3>Ингредиенты</h3>
-    ${m.ingredients.map((x,i)=>foodRow(x.title,foodNumber(x.grams)+' г',foodButton('recipeRemoveIngredient','Убрать','data-index="'+i+'"'))).join('')}
-    <form class="recipe-ingredient-editor" data-submit="recipeIngredient">
-      ${S.foodProducts.length?`<select name="product" aria-label="Ингредиент из базы"><option value="">Ввести вручную</option>${S.foodProducts.map(x=>`<option value="${esc(x.id)}">${esc(x.title)}</option>`).join('')}</select>`:''}
-      <div class="recipe-manual">
-        <input name="title" placeholder="Название ингредиента" aria-label="Название ингредиента">
-        <div class="hint">КБЖУ на 100 г</div>
-        <div class="food-macros">${NUTRIENTS.map(([key,label])=>`<input name="${key}" type="number" step="any" inputmode="decimal" placeholder="${label}" aria-label="${label}">`).join('')}</div>
-      </div>
-      <div class="fr"><input class="recipe-weight" name="grams" type="number" inputmode="decimal" min="0.01" step="any" required placeholder="Вес, г" aria-label="Вес ингредиента, г">${foodSubmit('Добавить ингредиент')}</div>
+    <div class="recipe-ingredients-list">${m.ingredients.map((x,i)=>foodRow(x.title,'',
+      `<input class="compact-grams recipe-existing-grams" type="number" min="0.01" step="any" inputmode="decimal" placeholder="Вес, г" aria-label="Вес: ${esc(x.title)}, г" value="${x.grams||''}" data-chg="recipeIngredientWeight" data-index="${i}">`+
+      foodButton('recipeRemoveIngredient',ic('x',13,2),'data-index="'+i+'" aria-label="Убрать ингредиент"'))).join('')}</div>
+    <form class="fr recipe-ingredient-editor" data-submit="recipeIngredient">
+      <input class="ingredient-name" name="title" required placeholder="Название ингредиента" aria-label="Название ингредиента">
+      ${foodField('grams','Вес ингредиента, г','',.01,{optional:true,compact:true,placeholder:'Вес, г'})}
+      <button class="btn primary ingredient-add" type="submit" aria-label="Добавить ингредиент" title="Добавить ингредиент">${ic('plus',15,2)}</button>
     </form>
     <form class="food-stack" id="recipe-save" data-submit="recipeEdit">
       <div class="food-macros">
@@ -4618,21 +4908,24 @@ MODALS.recipeEdit=m=>{
       ${fld('re','steps',{type:'textarea',ph:'Шаги приготовления',value:r.steps})}
       <div class="fr"><input type="file" accept="image/*" data-chg="recipePhoto" aria-label="Фото рецепта">${m.photo?foodButton('recipeClearPhoto','Убрать фото'):''}</div>
       ${m.photo?'<div class="hint">Фото добавлено</div>':''}
+      ${m.ingredients.length?`<div class="sec"><b>КБЖУ всего блюда</b><div>${esc(foodSummary(recipeTotal(m)))}</div></div>`:''}
       ${foodSubmit('Сохранить рецепт')}
     </form>`;
 };
 forms.recipeIngredient=(f,fd)=>{
-  const item=S.foodProducts.find(x=>x.id===fd.product);
-  const title=item?.title||fd.title?.trim();
-  const grams=Number(fd.grams);
-  if(!title){toast('Введи название ингредиента',1);return}
-  if(!Number.isFinite(grams)||grams<=0){toast('Укажи вес ингредиента',1);return}
-  if(!item&&NUTRIENTS.some(([key])=>fd[key]?.trim()===''||!Number.isFinite(Number(fd[key]))||Number(fd[key])<0)){
-    toast('Заполни КБЖУ ингредиента на 100 г',1);return;
-  }
-  ui.modal.ingredients.push({title,grams,...foodScale(item||fd,1)});
+  const title=fd.title.trim();
+  if(!title)return;
+  const grams=fd.grams?Number(fd.grams):null;
+  const product=recipeProduct({title});
+  ui.modal.ingredients.push({title,grams,...(product?{productId:product.id}:{})});
   f.reset();
+  f.elements.title.focus({preventScroll:true});
   scheduleRender();
+};
+chg.recipeIngredientWeight=el=>{
+  if(!el.validity.valid)return;
+  const item=ui.modal?.ingredients?.[Number(el.dataset.index)];
+  if(item){item.grams=el.value?Number(el.value):null;scheduleRender()}
 };
 acts.recipeRemoveIngredient=el=>{ui.modal.ingredients.splice(Number(el.dataset.index),1);scheduleRender()};
 chg.recipePhoto=async el=>{
@@ -4669,8 +4962,11 @@ forms.recipeSpend=(f,fd)=>{
   const name='Продукты';
   const cat=S.cats.find(x=>norm(x.name)===norm(name))||store.put('cats',{id:uid(),name,color:PALETTE[1],created:Date.now()});
   const amounts=new Map();
-  for(const i of r.ingredients)amounts.set(i.title,(amounts.get(i.title)||0)+i.grams*Number(fd.servings)/r.servings);
-  for(const [title,grams] of amounts)store.put('shop',{id:uid(),title:title+' · '+foodNumber(grams)+' г',cat:cat.id,done:false,price:null});
+  for(const i of r.ingredients){
+    const current=amounts.get(i.title);
+    amounts.set(i.title,i.grams>0&&current!==null?(current||0)+i.grams*Number(fd.servings)/r.servings:null);
+  }
+  for(const [title,grams] of amounts)store.put('shop',{id:uid(),title:title+(grams?' · '+foodNumber(grams)+' г':''),cat:cat.id,done:false,price:null});
   closeModal();toast('Ингредиенты добавлены в «Траты → Продукты»');
 };
 document.addEventListener('input',e=>{
@@ -4729,7 +5025,7 @@ function foodPlanRows(date){
   const plans=S.foodPlans.filter(x=>x.date===date).sort((a,b)=>a.meal-b.meal);
   if(!plans.length)return [];
   const totals=foodTotal(plans),goal=nutritionGoal();
-  const summary=`<div class="hint">По плану · ${esc(foodSummary(totals))}${goal?`<br>Баланс до цели · ${esc(foodSummary(Object.fromEntries(NUTRIENTS.map(([k])=>[k,goal[k]-totals[k]]))))}`:''}</div>`;
+  const summary=`<div class="hint">По плану · ${esc(foodSummary(totals))}${plans.some(x=>x.nutritionIncomplete)?'<br>Часть блюд без КБЖУ.':''}${goal?`<br>Баланс до цели · ${esc(foodSummary(Object.fromEntries(NUTRIENTS.map(([k])=>[k,goal[k]-totals[k]]))))}`:''}</div>`;
   return [summary,...plans.map(x=>foodRow(x.title,MEALS[x.meal]+' · '+foodNumber(x.servings)+' порц.',(x.eaten?'':foodButton('foodPlanEat','Съел','data-id="'+esc(x.id)+'"'))+delBtn('food-plan-'+x.id,'foodPlanRemove','data-id="'+esc(x.id)+'"')))];
 }
 
@@ -4753,7 +5049,8 @@ function plannerIndex(){
     ['Тело','training','body','замеры вес'],
     ['Прогресс','training','prog2','история тренировок'],
     ['КБЖУ','training','nutrition','еда продукты питание калории белки жиры углеводы дневник вода'],
-    ['Рецепты','recipes','recipes','блюда приготовление ингредиенты'],
+    ['Рецепты','recipes','recipes','блюда приготовление'],
+    ['Ингредиенты','recipes','ingredients','состав продукты'],
     ['КБЖУ','recipes','nutrition','еда продукты питание калории белки жиры углеводы дневник вода'],
   ].forEach(([title,tile,tab,keywords])=>add(title,tile,[title],{tab},keywords));
   [['Расположение плиток','layout'],['Дизайн','skin'],['Навигация по планеру','navigation']].forEach(([title,page])=>add(title,'',[title],{page},page==='layout'?'скрытые плитки нижнее меню':''));
@@ -4836,8 +5133,8 @@ function sphereDot(id){
   return `<span class="sphere-dot" style="--c:${sphereColor(id)}" title="${esc(sphereName(id)||'Без сферы')}" aria-hidden="true"></span>`;
 }
 function taskSphereButton(t,dotOnly=false){
-  if(dotOnly)return `<button type="button" class="task-sphere delo-sphere" data-act="taskSphere" data-id="${esc(t.id)}" aria-label="Сменить сферу: ${esc(sphereName(t.sphere)||'Без сферы')}" aria-expanded="false">${sphereDot(t.sphere)}</button>`;
-  return `<button type="button" class="sph task-sphere" style="--c:${sphereColor(t.sphere)}" data-act="taskSphere" data-id="${esc(t.id)}" aria-label="Сменить сферу: ${esc(sphereName(t.sphere)||'Без сферы')}" aria-expanded="false"><i></i>${esc(sphereName(t.sphere)||'Без сферы')}</button>`;
+  if(dotOnly)return `<button type="button" class="task-sphere delo-sphere" data-act="taskSphere" data-id="${esc(t.id)}" aria-label="Сменить сферу: ${esc(sphereName(taskSphere(t))||'Без сферы')}" aria-expanded="false">${sphereDot(taskSphere(t))}</button>`;
+  return `<button type="button" class="sph task-sphere" style="--c:${sphereColor(t.sphere)}" data-act="taskSphere" data-id="${esc(t.id)}" aria-label="Сменить сферу: ${esc(sphereName(t.sphere)||'Без сферы')}" aria-expanded="false"><i></i><span class="sphere-name">${esc(sphereName(t.sphere)||'Без сферы')}</span></button>`;
 }
 function sphereField(input){
   return `<span class="sphere-field">${input}<button type="button" class="ic sphere-arrow" data-act="sphereList" aria-label="Список сфер" aria-expanded="false">${ic('r',13,2)}</button></span>`;
