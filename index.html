@@ -409,10 +409,9 @@ select{height:30px}
 /* привычки: две колонки */
 .hwrap{display:flex;align-items:flex-start;min-width:0}
 .hnames{flex:none;display:flex;flex-direction:column}
-.hn-h{height:34px}
+.hn-h{height:34px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-right:8px;font-size:var(--text-small);color:var(--fg2)}
 .hn{height:28px;background:none;border:0;padding:0 8px 0 0;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;font-size:13px;white-space:nowrap;color:var(--fg)}
 .hn .nm{font-weight:500}
-.hn small{font:11px var(--mono);color:var(--fg3)}
 .hscroll{flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;padding-bottom:4px}
 .hdays{display:grid;grid-template-columns:repeat(var(--n),30px);grid-auto-rows:28px;gap:0 2px;width:max-content;align-items:center}
 .hdays .hd{grid-row:1;height:34px;margin-top:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:11px var(--mono);color:var(--fg2)}
@@ -455,8 +454,6 @@ select{height:30px}
 .st-h b{font-size:15px}
 .ins{font-size:17px}
 .hn{height:28px;font-size:13px}
-.hn small{font-size:11px}
-.hn-h{height:34px}
 .hdays{grid-auto-rows:28px;grid-template-rows:34px}
 .hdays .hd{height:34px}
 .hdays .hc{height:22px;width:26px}
@@ -753,8 +750,8 @@ input[data-combo]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://
 .hwrap{align-items:stretch}
 .hnames{flex:none;min-width:0}
 .hn{width:100%;min-width:0;overflow:hidden}
-.hn .nm{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis}
-.hn small{flex:none}
+:is(.hn,.hn-h) .nm{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:is(.hn,.hn-h) small{flex:none;min-width:5ch;text-align:right;font:11px var(--mono);color:var(--fg3)}
 .hdiv{flex:none;width:16px;margin:0 2px;cursor:col-resize;touch-action:none;display:flex;justify-content:center;user-select:none}
 .hdiv i{display:block;width:3px;border-radius:2px;background:var(--fg3);opacity:.85}
 .hdiv:hover i,.hdiv.drag i{background:var(--accent);opacity:1}
@@ -2575,15 +2572,17 @@ function habitsRender(m){
   if(!S.habits.length)return nav+`<div class="empty"><b>Привычек пока нет.</b><br>Добавь первую (вода, зарядка, растяжка), задай дни недели, и здесь появится сетка на месяц: ✓ сделал, ✗ пропустил, пустая клетка в прошлом считается пропуском.</div>`;
   const HB=habitsSorted();
   const sts=HB.map(h=>habitStreak(h));
-  const W=Math.ceil(Math.max(...HB.map((h,i)=>textW(h.name,'500 13px "IBM Plex Sans",sans-serif')+textW('серия '+sts[i],'11px "IBM Plex Mono",monospace')+22)))+8;
-  let names=`<div class="hn-h"></div>`,days=`<div class="hdays" style="--n:${n}">`;
+  const streakFont='11px "IBM Plex Mono",monospace';
+  const streakHeadingWidth=textW('Серия',streakFont);
+  const W=Math.ceil(Math.max(...HB.map((h,i)=>textW(h.name,'500 13px "IBM Plex Sans",sans-serif')+Math.max(streakHeadingWidth,textW(String(sts[i]),streakFont))+22)))+8;
+  let names=`<div class="hn-h"><span class="nm">Привычка</span><small>Серия</small></div>`,days=`<div class="hdays" style="--n:${n}">`;
   for(let d=1;d<=n;d++){
     const date=`${y}-${pad(mo)}-${pad(d)}`;
     days+=`<div class="hd${date===t?' today':''}">${d}<small>${WDS[pdate(date).getDay()]}</small></div>`;
   }
   HB.forEach((h,hi)=>{
     const neg=h.kind==='not',first=neg&&(hi===0||HB[hi-1].kind!=='not');
-    names+=`<button class="hn${neg?' neg':''}${first?' first':''}"${m==='f'?` draggable="true" data-hdrag="${h.id}"`:''} data-act="habEdit" data-id="${h.id}" title="Изменить"><span class="nm">${esc(h.name)}</span><small>серия ${sts[hi]}</small></button>`;
+    names+=`<button class="hn${neg?' neg':''}${first?' first':''}"${m==='f'?` draggable="true" data-hdrag="${h.id}"`:''} data-act="habEdit" data-id="${h.id}" title="Изменить"><span class="nm">${esc(h.name)}</span><small>${sts[hi]}</small></button>`;
     for(let d=1;d<=n;d++){
       const date=`${y}-${pad(mo)}-${pad(d)}`;
       const mk=(h.marks||{})[date];
