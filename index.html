@@ -409,7 +409,7 @@ select{height:30px}
 /* привычки: две колонки */
 .hwrap{display:flex;align-items:flex-start;min-width:0}
 .hnames{flex:none;display:flex;flex-direction:column}
-.hn-h{height:34px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-right:8px;font-size:var(--text-small);color:var(--fg2)}
+.hn-h{height:34px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-right:8px;font-size:var(--type-control);color:var(--fg2)}
 .hn{height:28px;background:none;border:0;padding:0 8px 0 0;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;font-size:13px;white-space:nowrap;color:var(--fg)}
 .hn .nm{font-weight:500}
 .hscroll{flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;padding-bottom:4px}
@@ -752,6 +752,7 @@ input[data-combo]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://
 .hn{width:100%;min-width:0;overflow:hidden}
 :is(.hn,.hn-h) .nm{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 :is(.hn,.hn-h) small{flex:none;min-width:5ch;text-align:right;font:11px var(--mono);color:var(--fg3)}
+.hn-h small{font-size:var(--type-control)}
 .hdiv{flex:none;width:16px;margin:0 2px;cursor:col-resize;touch-action:none;display:flex;justify-content:center;user-select:none}
 .hdiv i{display:block;width:3px;border-radius:2px;background:var(--fg3);opacity:.85}
 .hdiv:hover i,.hdiv.drag i{background:var(--accent);opacity:1}
@@ -1256,9 +1257,12 @@ body:not(.phone) .crow>.r{order:1;max-width:36%;min-width:0;justify-content:flex
 .body-mobile-date>input{grid-column:1/span 2;width:144px}
 .body-mobile-date>.btn{grid-column:5/span 2;justify-self:end}
 @media(max-width:400px){
- .phone .navbar.calendar-fixed-nav{grid-template-columns:23px minmax(0,1fr) 23px calc(2 * var(--bhs)) calc(2 * var(--bhs))}
- .phone .calendar-fixed-nav .btn{min-width:0;max-width:none;width:100%!important}
- .phone .calendar-fixed-nav .ic{width:23px;min-width:23px}
+ .phone .navbar.calendar-fixed-nav{
+  grid-template-columns:16px minmax(0,1fr) 16px max-content var(--calendar-action-width);
+  column-gap:var(--field-gap)
+ }
+ .phone .calendar-fixed-nav .ic{width:16px;min-width:16px}
+ .phone .calendar-fixed-nav [data-act=calFull]{width:auto;padding-inline:calc(var(--field-gap) / 4)}
 }
 
 .sub-preview{margin-inline-end:34px;mask-image:none;-webkit-mask-image:none}
@@ -1311,13 +1315,6 @@ body:not(.phone) .stile[data-tile=dela] .pv{font-size:1.0625rem}
 .calendar-date-nav{gap:var(--control-gap)}
 .calendar-today{gap:var(--field-gap)}
 .calendar-today svg{flex:none}
-@media(max-width:400px){
-  .phone .navbar.calendar-fixed-nav{
-    grid-template-columns:23px minmax(0,1fr) 23px calc(2 * var(--bhs)) calc(2 * var(--bhs) + var(--control-gap));
-    column-gap:var(--field-gap)
-  }
-  .calendar-fixed-nav .calendar-today{gap:calc(var(--field-gap)/2)}
-}
 .calendar-today:disabled{background:var(--panel2);color:var(--fg3);border-color:var(--line);cursor:default}
 .calendar-date-nav .datebtn{flex:1 1 0;min-width:0;height:var(--row-control);padding-inline:var(--control-gap)}
 .datebtn .calendar-date-label{min-width:0;white-space:nowrap;overflow:hidden;font-size:inherit;margin:0}
@@ -2572,9 +2569,13 @@ function habitsRender(m){
   if(!S.habits.length)return nav+`<div class="empty"><b>Привычек пока нет.</b><br>Добавь первую (вода, зарядка, растяжка), задай дни недели, и здесь появится сетка на месяц: ✓ сделал, ✗ пропустил, пустая клетка в прошлом считается пропуском.</div>`;
   const HB=habitsSorted();
   const sts=HB.map(h=>habitStreak(h));
-  const streakFont='11px "IBM Plex Mono",monospace';
-  const streakHeadingWidth=textW('Серия',streakFont);
-  const W=Math.ceil(Math.max(...HB.map((h,i)=>textW(h.name,'500 13px "IBM Plex Sans",sans-serif')+Math.max(streakHeadingWidth,textW(String(sts[i]),streakFont))+22)))+8;
+  const styles=getComputedStyle(document.body);
+  const headingSize=styles.getPropertyValue('--type-control').trim();
+  const headingFont=headingSize+' '+styles.getPropertyValue('--font');
+  const monoFont=styles.getPropertyValue('--mono');
+  const streakHeadingWidth=textW('Серия',headingSize+' '+monoFont);
+  const habitHeadingWidth=textW('Привычка',headingFont);
+  const W=Math.ceil(Math.max(...HB.map((h,i)=>Math.max(habitHeadingWidth,textW(h.name,'500 13px "IBM Plex Sans",sans-serif'))+Math.max(streakHeadingWidth,textW(String(sts[i]),'11px '+monoFont))+22)))+8;
   let names=`<div class="hn-h"><span class="nm">Привычка</span><small>Серия</small></div>`,days=`<div class="hdays" style="--n:${n}">`;
   for(let d=1;d<=n;d++){
     const date=`${y}-${pad(mo)}-${pad(d)}`;
