@@ -414,12 +414,13 @@ select{height:30px}
 }
 .hwrap::after{
   content:"";position:absolute;z-index:1;pointer-events:none;
-  inset:calc(var(--habit-heading-height) - 1px) 0 var(--habit-row-height);
-  background:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px var(--habit-row-height))
+  inset:calc(var(--habit-heading-height) - 1px) 0 auto;height:1px;
+  background:var(--line)
 }
 .hnames{flex:none;display:flex;flex-direction:column}
 .hn-h{height:var(--habit-heading-height);display:flex;align-items:center;justify-content:space-between;gap:8px;padding-right:8px;font-size:calc(var(--type-control) + 1px);color:var(--fg2)}
 .hn{height:var(--habit-row-height);background:none;border:0;padding:0 8px 0 0;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;font-size:13px;white-space:nowrap;color:var(--fg)}
+.hn+.hn{box-shadow:inset 0 1px 0 var(--line)}
 .hn .nm{font-weight:500}
 .hscroll{flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;padding-bottom:4px}
 .hdays{display:grid;grid-template-columns:repeat(var(--n),30px);grid-auto-rows:var(--habit-row-height);gap:0 2px;width:max-content;align-items:center}
@@ -725,7 +726,18 @@ body{background-image:var(--bgimg,none);background-attachment:fixed}
 .phone #cnt{font-size:13px;margin:0}
 .phone .daytile .calbox{gap:8px}
 .calendar-weekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;flex:none}
-.phone .daytile{gap:8px}
+.phone .daytile{--calendar-day-height:40px;gap:8px}
+.phone .daytile .wk{height:var(--calendar-day-height);justify-content:center;gap:0;padding:0}
+.phone .daytile.month-expanded .cal{--month-day-height:var(--calendar-day-height);row-gap:3px;flex:none}
+.phone .tile.full[data-tile=day]:has(.month-expanded)>.tile-b{overflow-y:auto}
+.phone .tile-b>.daytile.month-expanded,.phone .tile.full[data-tile=day] .month-expanded :is(.calbox,.daybox,.daylist){flex:none;overflow:visible}
+.wk.outside-month{border-style:dashed}
+@keyframes calendar-week-slide{from{transform:translateY(var(--week-slide-offset))}to{transform:none}}
+@keyframes calendar-days-reveal{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+ .month-expanded .wk.week-slide{animation:calendar-week-slide .24s ease-out both;z-index:2}
+ .month-expanded .wk.week-reveal{animation:calendar-days-reveal .24s ease-out both}
+}
 .phone .daybox{padding-top:8px}
 
 /* ===== формы: единая высота и сетка ===== */
@@ -1232,17 +1244,21 @@ body:not(.phone) .crow>.r{order:1;max-width:36%;min-width:0;justify-content:flex
   height:var(--month-arrow-size,24px);min-height:var(--month-arrow-size,24px);
   border-color:var(--line);background:var(--panel2)
 }
-.month-nav .month-arrow:hover{border-color:var(--fg3);color:var(--fg)}
+.month-nav .ic.month-arrow:is(:hover,:active){border-color:var(--line);background:var(--panel2);color:var(--fg2)}
 .month-nav b{font-size:var(--type-control);font-weight:600;white-space:nowrap;text-transform:capitalize}
 .phone .navbar.calendar-fixed-nav{
   display:grid;grid-template-columns:minmax(0,1fr) max-content var(--calendar-action-width);
 }
 .phone .calendar-fixed-nav .month-nav{
-  --month-arrow-size:24px;
-  display:grid;grid-template-columns:var(--month-arrow-size) minmax(0,5em) var(--month-arrow-size);
-  justify-content:end;gap:var(--field-gap)
+  --month-arrow-size:var(--row-control);
+  display:grid;grid-template-columns:var(--month-arrow-size) minmax(0,1fr) var(--month-arrow-size);
+  gap:var(--field-gap)
 }
-.phone .calendar-fixed-nav .month-nav b{padding:0;text-align:center;overflow:hidden;text-overflow:ellipsis}
+.phone .calendar-fixed-nav .month-nav b{font-size:var(--type-control)!important;padding:0;text-align:center;overflow:hidden;text-overflow:ellipsis}
+.phone .calendar-fixed-nav .month-nav .month-arrow{height:var(--row-control);min-height:var(--row-control)}
+@media(min-width:390px){
+ .phone .calendar-fixed-nav .month-nav b{font-size:calc(var(--type-control) + 1px)!important}
+}
 .phone .calendar-fixed-nav [data-act=calFull]{padding-inline:var(--field-gap)}
 .datebtn{display:inline-flex;align-items:center;justify-content:center;gap:var(--control-gap)}
 .datebtn .date-chevron{display:grid;place-items:center;margin:0;flex:none;transform:rotate(90deg)}
@@ -1264,11 +1280,13 @@ body:not(.phone) .crow>.r{order:1;max-width:36%;min-width:0;justify-content:flex
 .body-mobile-date{grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--control-gap)}
 .body-mobile-date>input{grid-column:1/span 2;width:144px}
 .body-mobile-date>.btn{grid-column:5/span 2;justify-self:end}
-@media(max-width:360px){
+@media(max-width:400px){
  .phone .navbar:is(.calendar-fixed-nav,.calendar-date-nav){
   margin-inline:calc(var(--field-gap) / 4 - var(--tile-body-inset))
  }
- .phone .calendar-fixed-nav .month-nav{--month-arrow-size:16px}
+ .phone .calendar-fixed-nav .month-nav{--month-arrow-size:clamp(16px,calc((100vw - 292px) / 2),40px)}
+}
+@media(max-width:365px){
  .phone .calendar-fixed-nav [data-act=calFull]{padding-inline:1px}
 }
 
@@ -1860,7 +1878,17 @@ acts.tpBack=()=>{ui.tpick=null;scheduleRender()};
 acts.goCal=()=>{ui.selDay=today();ui.month=ymOf(today());ui.hc={};ui.open=PHONE.matches?'day':null;scheduleRender()};
 acts.tab=el=>{ui.more=false;ui.hc={};ui.sub[el.dataset.id]=null;ui.open=el.dataset.id;scheduleRender()};
 acts.rowMore=el=>{const was=!!ui.rowOpen[el.dataset.id];ui.rowOpen=was?{}:{[el.dataset.id]:true};scheduleRender()};
-acts.calFull=()=>{ui.open='day';ui.hc={};ui.calFull=!ui.calFull;scheduleRender()};
+acts.calFull=()=>{
+  ui.open='day';ui.hc={};
+  if(ui.calFull){
+    const sel=ui.selDay||today();
+    ui.wkFor=sel;ui.wkOff=0;ui.month=ymOf(sel);ui.calendarOpeningWeek=null;
+  }else{
+    const visible=visibleCalendarDate();
+    ui.month=ymOf(visible);ui.calendarOpeningWeek=mondayOf(visible);
+  }
+  ui.calFull=!ui.calFull;scheduleRender();
+};
 acts.close=()=>{ui.open=null;scheduleRender()};
 acts.mclose=()=>swipeCloseTask();
 acts.noop=()=>{};
@@ -2265,10 +2293,10 @@ function miniCell(date,dn,sel,t,outside=false){
   const sc=schedStyle(date);
   return `<button class="cal-c mini${outside?' outside-month':''}${date===t?' today':''}${date===sel?' sel':''}" data-act="pickDay" data-date="${date}" aria-label="${fmtLong(date)}${ents.length?', есть записи':''}${detail}"><span class="dn${sc.c}"${sc.s}>${dn}</span>${dot}${edges}</button>`;
 }
-function weekCell(date,sel,t,i){
+function weekCell(date,sel,t,i,outside=false,transition=""){
   const {dot,edges,detail}=calendarDot(entriesOn(date),date,t);
   const sc=schedStyle(date);
-  return `<button class="wk${date===t?' today':''}${date===sel?' sel':''}${i>=5?' we':''}" data-act="pickDay" data-date="${date}" aria-label="${WD[i]}, ${fmtLong(date)}${detail}"><b class="dn${sc.c}"${sc.s}>${+date.slice(8)}</b><span class="wdot">${dot}</span>${edges}</button>`;
+  return `<button class="wk${date===t?' today':''}${date===sel?' sel':''}${outside?' outside-month':''}${transition?' '+transition:''}" data-act="pickDay" data-date="${date}" aria-label="${WD[i]}, ${fmtLong(date)}${detail}"><b class="dn${sc.c}"${sc.s}>${+date.slice(8)}</b><span class="wdot">${dot}</span>${edges}</button>`;
 }
 const fullWeekday=new Intl.DateTimeFormat('ru-RU',{weekday:'long'});
 function dateBtn(sel){
@@ -2293,7 +2321,14 @@ function fitCalendarDate(label){
   }
   label.textContent=shortDate;
 }
-const activeCalendarMonth=()=>ui.month||ymOf(ui.selDay||today());
+const mondayOf=date=>addDays(date,-wdOf(date));
+function visibleCalendarDate(){
+  const sel=ui.selDay||today();
+  return ui.wkFor===sel?addDays(sel,7*(ui.wkOff||0)):sel;
+}
+function activeCalendarMonth(){
+  return PHONE.matches&&!ui.calFull?ymOf(visibleCalendarDate()):ui.month||ymOf(ui.selDay||today());
+}
 const calendarMonthName=month=>MON[Number(month.slice(5))-1];
 function calendarTodayButton(current){
   return `<button class="btn sm eqb calendar-today${current?'':' primary'}" data-act="monthToday"${current?' disabled':''}>Сегодня${current?'':ic('todayBack',12,2.1)}</button>`;
@@ -2319,14 +2354,24 @@ function dayRender(m){
   }
   if(PHONE.matches&&!ui.calFull){
     if(ui.wkFor!==sel){ui.wkFor=sel;ui.wkOff=0}
-    const anc=addDays(sel,7*(ui.wkOff||0));
-    const dow=(pdate(anc).getDay()+6)%7,mon=addDays(anc,-dow);
+    const visible=visibleCalendarDate(),mon=mondayOf(visible);
     const page=off=>`<div class="wkpage">${Array.from({length:7},(_,i)=>weekCell(addDays(mon,off+i),sel,t,i)).join('')}</div>`;
-    const nv=`<div class="navbar calendar-date-nav">${dateBtn(sel)}${calendarTodayButton(sel===t&&!ui.wkOff)}</div>`;
+    const nv=`<div class="navbar calendar-date-nav">${dateBtn(visible)}${calendarTodayButton(sel===t&&!ui.wkOff)}</div>`;
     return `<div class="grow daytile">${banner}<div class="calbox" data-swipe="week">${nv}${calendarWeekdayRow()}<div class="weekcar" data-weekcar>${page(-7)}${page(0)}${page(7)}</div></div><div class="daybox" data-scroll="daybox-${m}">${dayPanel(sel,t)}</div></div>`;
   }
-  const cal=calGrid(v,(d,dn,outside)=>miniCell(d,dn,sel,t,outside),curSkin()==='graphite',!PHONE.matches);
-  return `<div class="grow daytile">${banner}<div class="calbox">${nav}${PHONE.matches?calendarWeekdayRow():''}${cal}</div><div class="daybox" data-scroll="daybox-${m}">${dayPanel(sel,t)}</div></div>`;
+  if(PHONE.matches){
+    const previousWeek=ui.calendarOpeningWeek;
+    ui.calendarOpeningWeek=null;
+    const weekEnd=previousWeek&&addDays(previousWeek,6);
+    const offset=previousWeek?diffDays(previousWeek,mondayOf(v+'-01'))/7:0;
+    const cal=calGrid(v,(date,_,outside)=>{
+      const transition=previousWeek?(date>=previousWeek&&date<=weekEnd?'week-slide':'week-reveal'):'';
+      return weekCell(date,sel,t,wdOf(date),outside,transition);
+    },true,false);
+    return `<div class="grow daytile month-expanded" style="--week-slide-offset:calc(${offset} * (var(--calendar-day-height) + 3px))">${banner}<div class="calbox">${nav}${calendarWeekdayRow()}${cal}</div><div class="daybox" data-scroll="daybox-${m}">${dayPanel(sel,t)}</div></div>`;
+  }
+  const cal=calGrid(v,(d,dn,outside)=>miniCell(d,dn,sel,t,outside));
+  return `<div class="grow daytile">${banner}<div class="calbox">${nav}${cal}</div><div class="daybox" data-scroll="daybox-${m}">${dayPanel(sel,t)}</div></div>`;
 }
 TILES.push({id:'day',title:'Календарь',add:['taskNew','Новая задача'],meta:()=>monthTitle(activeCalendarMonth()),render:dayRender});
 acts.monthNav=el=>{ui.month=ymAdd(ui.month||ymOf(ui.selDay||today()),+el.dataset.d);scheduleRender()};
