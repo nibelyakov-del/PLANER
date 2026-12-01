@@ -95,7 +95,7 @@ select{padding-right:4px}
 .qa{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
 .qa .qa-t{grid-column:1/2}
 .qa .qa-o{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.qa-row{display:flex;gap:6px}
+.qa-row{display:flex;gap:var(--control-gap)}
 .qa-row>input:first-child{flex:1}
 
 .sec{display:flex;flex-direction:column;gap:2px}
@@ -148,7 +148,7 @@ select{padding-right:4px}
 .gchip small{font:11px var(--mono);color:var(--fg2)}
 
 /* calendar */
-.navbar{display:flex;align-items:center;gap:6px}
+.navbar{display:flex;align-items:center;gap:var(--control-gap)}
 .navbar b{font-weight:600;text-transform:capitalize;min-width:0}
 .navbar .sp{flex:1}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;flex:1;min-height:0}
@@ -200,7 +200,7 @@ button.cal-c:hover{border-color:var(--fg3)}
 .legend{display:flex;gap:12px;font-size:11.5px;color:var(--fg3);flex-wrap:wrap}
 
 /* tabs, switch, chips */
-.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs{display:flex;gap:var(--control-gap);flex-wrap:wrap}
 .tab{height:30px;padding:0 12px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--fg2);font-size:13px}
 .tab.on{background:var(--panel2);color:var(--fg);border-color:var(--fg3)}
 .sw{width:34px;height:20px;border-radius:99px;border:1px solid var(--line);background:var(--bg);position:relative;padding:0;flex:none}
@@ -392,7 +392,7 @@ table.log td.m{font-family:var(--mono)}
 .pv.done{text-decoration:line-through;color:var(--fg3)}
 .stile.add{align-items:center;justify-content:center;border-style:dashed;border-top-style:dashed;background:transparent;color:var(--fg3);gap:6px;font-size:13px}
 .stile.add:hover{color:var(--fg);border-color:var(--fg3)}
-.subhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.subhead{display:flex;align-items:center;gap:var(--control-gap);flex-wrap:wrap}
 .subhead>i{width:10px;height:10px;border-radius:50%;background:var(--c,var(--fg3))}
 .subhead>b{font-size:15px;font-weight:600}
 .subhead .sp{flex:1}
@@ -409,7 +409,7 @@ select{height:30px}
 /* привычки: две колонки */
 .hwrap{display:flex;align-items:flex-start;min-width:0}
 .hnames{flex:none;display:flex;flex-direction:column}
-.hn-h{height:34px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-right:8px;font-size:var(--type-control);color:var(--fg2)}
+.hn-h{height:34px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-right:8px;font-size:calc(var(--type-control) + 1px);color:var(--fg2)}
 .hn{height:28px;background:none;border:0;padding:0 8px 0 0;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;font-size:13px;white-space:nowrap;color:var(--fg)}
 .hn .nm{font-weight:500}
 .hscroll{flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;padding-bottom:4px}
@@ -667,7 +667,7 @@ body{background-image:var(--bgimg,none);background-attachment:fixed}
 .phone .grid>.tile.full{width:100%;height:100%;box-shadow:none;border-radius:var(--r)}
 .phone .tile[data-tile=day]{min-height:0}
 .phone .tile-h [data-act=close]{display:none}
-.phone .tile.full .tile-b{padding:10px}
+.phone .tile.full .tile-b{--tile-body-inset:10px;padding:var(--tile-body-inset)}
 .phone .tile-h h2{font-size:13px}
 .phone .ic{min-width:38px;min-height:38px}
 .phone .modal-wrap{padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);place-items:stretch}
@@ -752,7 +752,7 @@ input[data-combo]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://
 .hn{width:100%;min-width:0;overflow:hidden}
 :is(.hn,.hn-h) .nm{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 :is(.hn,.hn-h) small{flex:none;min-width:5ch;text-align:right;font:11px var(--mono);color:var(--fg3)}
-.hn-h small{font-size:var(--type-control)}
+.hn-h small{font-size:inherit}
 .hdiv{flex:none;width:16px;margin:0 2px;cursor:col-resize;touch-action:none;display:flex;justify-content:center;user-select:none}
 .hdiv i{display:block;width:3px;border-radius:2px;background:var(--fg3);opacity:.85}
 .hdiv:hover i,.hdiv.drag i{background:var(--accent);opacity:1}
@@ -786,7 +786,7 @@ input[data-combo]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://
 .crow.open{background:var(--hov)}
 .crow+.subs,.crow+.subs+.tbtns,.crow+.tbtns{margin-left:50px}
 .crow+.subs .sub span.subt{color:var(--fg3)}
-.tbtns{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin:6px 0 10px 0}
+.tbtns{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--control-gap);margin:6px 0 10px 0}
 .tbtns .btn{padding:6px 2px;font-size:12px;min-width:0;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;line-height:1}.tbtns .btn span{display:block}
 
 .modal input[type=date],.tfield{height:40px!important;min-height:40px;box-sizing:border-box;width:100%;line-height:38px}
@@ -833,7 +833,7 @@ input[data-combo]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://
 .modal .mx,.modal .mx:focus,.modal .mx:focus-visible{outline:none;box-shadow:none;border-color:transparent;background:transparent}
 /* внутри категории */
 .subwrap{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;box-sizing:border-box;border:2px solid var(--c,var(--line));border-radius:14px;padding:10px}
-.subhead{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+.subhead{flex-wrap:nowrap}
 .subhead>b{font-size:15px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .subhead .sp{flex:1}
 .subhead .btn,.subhead .ic{flex:none}
@@ -905,7 +905,7 @@ body:not(.phone) .crow .tbtns .btn{height:28px;padding:0 9px;font-size:12px;widt
 body:not(.phone) .crow.nt .time{display:none}
 body:not(.phone) .crow .tbtns{flex-wrap:wrap;max-width:100%;justify-content:flex-end}
 
-.phrow{display:flex;gap:6px;align-items:stretch}
+.phrow{display:flex;gap:var(--control-gap);align-items:stretch}
 .phrow .slot{flex:1;min-width:0}
 .phrow .btn{flex:none}
 /* прокрутка только окна, не фона */
@@ -983,7 +983,6 @@ body:not(.phone) .crow .tbtns .btn{width:26px;min-width:26px;height:26px;padding
 body:not(.phone) .crow .tbtns .btn span{display:none}
 body:not(.phone) .crow .tbtns .btn svg{width:14px;height:14px}
 /* стрелки месяца: компактные, без фона, название не прячется */
-.navbar{gap:2px}
 .navbar .ic{width:22px;height:22px;min-width:22px;min-height:22px;background:transparent;border-color:transparent}
 .navbar b{flex:none;padding:0 4px}
 .phone .navbar .ic{min-width:30px;min-height:30px}
@@ -1028,8 +1027,7 @@ body.phone{--row-control:40px}
   padding:0 12px;border:1px solid var(--line);border-radius:7px;line-height:1.2;
 }
 .tabs .tab:is([data-act=trTab],[data-act=bodySel],[data-act=rationTab]).on{border-color:var(--accent);color:var(--accent)}
-.tabs.training-tabs,.tabs.ration-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-.tabs.ration-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tabs.training-tabs,.tabs.ration-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(max-content,1fr)}
 .tabs.training-tabs .tab,.tabs.ration-tabs .tab{min-width:0;padding-inline:4px}
 .sphere-field{position:relative;display:block}
 .sphere-field input[data-combo]{background-image:none;padding-inline-end:calc(var(--sq) + var(--field-gap))!important}
@@ -1190,8 +1188,8 @@ body.phone{--row-control:40px}
 [data-skin=graphite] :is(.tile-h h2,.st-h b){letter-spacing:.015em}
 [data-skin=graphite] :is(.btn,.tfield,.dtxt,input:not([type=checkbox],[type=radio]),select,textarea){border-radius:6px}
 [data-skin=graphite] :is(.daylist .item,.delo,.shop,.food-row,.subscr,.bdrow){border-bottom:1px solid var(--line2);border-radius:0}
-[data-skin=graphite] .monthbar{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:space-between}
-[data-skin=graphite] .monthbar :is(.month-nav,.month-actions){display:flex;align-items:center;gap:4px;min-width:0}
+[data-skin=graphite] .monthbar{display:flex;flex-wrap:wrap;gap:var(--control-gap);justify-content:space-between}
+[data-skin=graphite] .month-actions{display:flex;align-items:center;gap:var(--control-gap);min-width:0}
 [data-skin=graphite] .month-nav b{white-space:nowrap}
 [data-skin=graphite] .month-actions{margin-left:auto}
 [data-skin=graphite] .month-actions .btn{padding-inline:8px;width:var(--calendar-action-width);justify-content:center}
@@ -1219,29 +1217,33 @@ body.phone{--row-control:40px}
 [data-skin=graphite] .phone .tile[data-tile=day] .tile-b{overflow:auto}
 [data-skin=graphite] .phone .tile[data-tile=day] .daytile{flex:none;min-height:max-content}
 [data-skin=graphite] .phone .tile[data-tile=day] :is(.daybox,.daylist){flex:none;overflow:visible}
-[data-skin=graphite] .phone .monthbar .month-nav .ic{min-width:32px}
 
 .phone .crow{grid-template-columns:auto minmax(0,1fr) minmax(0,43%)}
 .phone .crow.nt{grid-template-columns:minmax(0,1fr) minmax(0,43%)}
 .phone .crow>.r{min-width:0;justify-content:flex-end}
 body:not(.phone) .crow>.r{order:1;max-width:36%;min-width:0;justify-content:flex-end}
 .crow .task-sphere .sphere-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.month-nav{display:flex;align-items:center;gap:var(--control-gap);min-width:0}
+.month-nav .month-arrow{flex:none;border-color:var(--line);background:var(--panel2)}
+.month-nav .month-arrow:hover{border-color:var(--fg3);color:var(--fg)}
+.month-nav b{font-size:var(--type-control);font-weight:600;white-space:nowrap;text-transform:capitalize}
 .phone .navbar.calendar-fixed-nav{
-  display:grid;grid-template-columns:26px minmax(0,1fr) 26px var(--calendar-action-width) var(--calendar-action-width);
-  gap:var(--control-gap);align-items:center
+  display:grid;grid-template-columns:minmax(0,1fr) max-content var(--calendar-action-width);
 }
-.phone .calendar-fixed-nav b{
-  min-width:0;margin-inline:calc(var(--field-gap) - var(--control-gap));padding:0;text-align:center;
-  font-size:clamp(var(--text-control),3.75vw,16px);overflow:hidden;text-overflow:ellipsis
+.phone .calendar-fixed-nav .month-nav{
+  --month-arrow-width:24px;
+  display:grid;grid-template-columns:var(--month-arrow-width) minmax(0,5em) var(--month-arrow-width);
+  justify-content:center;gap:var(--field-gap)
 }
-.phone .calendar-fixed-nav .ic{width:26px;min-width:26px}
-.phone .calendar-fixed-nav .btn{width:100%;padding-inline:var(--field-gap)}
+.phone .calendar-fixed-nav .month-nav b{padding:0;text-align:center;overflow:hidden;text-overflow:ellipsis}
+.phone .navbar.calendar-fixed-nav .month-arrow{width:var(--month-arrow-width);min-width:var(--month-arrow-width)}
+.phone .calendar-fixed-nav [data-act=calFull]{padding-inline:var(--field-gap)}
 .datebtn{display:inline-flex;align-items:center;justify-content:center;gap:var(--control-gap)}
 .datebtn .date-chevron{display:grid;place-items:center;margin:0;flex:none;transform:rotate(90deg)}
 .wdot .calendar-dot.subscription,.cal-c.mini .calendar-dot.subscription{background:#f7de57}
 .wdot .calendar-dot.mixed,.cal-c.mini .calendar-dot.mixed{background:#eb9e44;box-shadow:0 0 0 1px #f7de57}
 .cal-c.mini .calendar-dot{left:auto!important;right:12%!important;transform:translateY(-50%)!important}
-.habits-month-nav{justify-content:center;gap:var(--control-gap)}
+.habits-month-nav{justify-content:center}
 .hab-month{border:0;padding:0;background:transparent;font-weight:600;white-space:nowrap;display:grid;text-align:center}
 .hab-month>*{grid-area:1/1}
 .hab-month [aria-hidden=true]{visibility:hidden}
@@ -1256,13 +1258,12 @@ body:not(.phone) .crow>.r{order:1;max-width:36%;min-width:0;justify-content:flex
 .body-mobile-date{grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--control-gap)}
 .body-mobile-date>input{grid-column:1/span 2;width:144px}
 .body-mobile-date>.btn{grid-column:5/span 2;justify-self:end}
-@media(max-width:400px){
- .phone .navbar.calendar-fixed-nav{
-  grid-template-columns:16px minmax(0,1fr) 16px max-content var(--calendar-action-width);
-  column-gap:var(--field-gap)
+@media(max-width:360px){
+ .phone .navbar:is(.calendar-fixed-nav,.calendar-date-nav){
+  margin-inline:calc(var(--field-gap) / 4 - var(--tile-body-inset))
  }
- .phone .calendar-fixed-nav .ic{width:16px;min-width:16px}
- .phone .calendar-fixed-nav [data-act=calFull]{width:auto;padding-inline:calc(var(--field-gap) / 4)}
+ .phone .calendar-fixed-nav .month-nav{--month-arrow-width:16px}
+ .phone .calendar-fixed-nav [data-act=calFull]{padding-inline:1px}
 }
 
 .sub-preview{margin-inline-end:34px;mask-image:none;-webkit-mask-image:none}
@@ -1312,7 +1313,6 @@ body:not(.phone) .stile[data-tile=dela] .pv{font-size:1.0625rem}
 .modal h3{font-size:var(--type-heading)!important;line-height:1.15}
 :is(.stile .st-h b,.subhead>b){font-size:var(--type-category)!important;line-height:1.2}
 :is(.tile .tile-h h2,.modal h3){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.calendar-date-nav{gap:var(--control-gap)}
 .calendar-today{gap:var(--field-gap)}
 .calendar-today svg{flex:none}
 .calendar-today:disabled{background:var(--panel2);color:var(--fg3);border-color:var(--line);cursor:default}
@@ -2290,9 +2290,12 @@ const calendarMonthName=month=>MON[Number(month.slice(5))-1];
 function calendarTodayButton(current){
   return `<button class="btn sm eqb calendar-today${current?'':' primary'}" data-act="monthToday"${current?' disabled':''}>Сегодня${current?'':ic('todayBack',12,2.1)}</button>`;
 }
+function calendarMonthControls(month,compact=false){
+  return `<div class="month-nav"><button class="ic sm month-arrow" data-act="monthNav" data-d="-1" aria-label="Назад">${ic('l',13,2)}</button><b>${compact?calendarMonthName(month):monthTitle(month)}</b><button class="ic sm month-arrow" data-act="monthNav" data-d="1" aria-label="Вперёд">${ic('r',13,2)}</button></div>`;
+}
 function graphiteCalendarToolbar(month,date){
   return `<div class="monthbar">
-    <div class="month-nav"><button class="ic sm" data-act="monthNav" data-d="-1" aria-label="Назад">${ic('l',13,2)}</button><b>${monthTitle(month)}</b><button class="ic sm" data-act="monthNav" data-d="1" aria-label="Вперёд">${ic('r',13,2)}</button></div>
+    ${calendarMonthControls(month)}
     <div class="month-actions">${calendarTodayButton(date===today()&&month===ymOf(date))}</div>
   </div>`;
 }
@@ -2300,7 +2303,7 @@ function dayRender(m){
   const t=today();
   const sel=ui.selDay||t;
   const v=ui.month||ymOf(sel);
-  const nav=`<div class="navbar ${PHONE.matches?'calendar-fixed-nav':''}"><button class="ic sm" data-act="monthNav" data-d="-1" aria-label="Назад">${ic('l',13,2)}</button><b>${PHONE.matches?calendarMonthName(v):monthTitle(v)}</b><button class="ic sm" data-act="monthNav" data-d="1" aria-label="Вперёд">${ic('r',13,2)}</button>${PHONE.matches?`<button class="btn sm" data-act="calFull">Свернуть</button>`:'<span class="sp"></span>'}${calendarTodayButton(sel===t&&v===ymOf(t))}</div>`;
+  const nav=`<div class="navbar ${PHONE.matches?'calendar-fixed-nav':''}">${calendarMonthControls(v,PHONE.matches)}${PHONE.matches?`<button class="btn sm" data-act="calFull">Свернуть</button>`:'<span class="sp"></span>'}${calendarTodayButton(sel===t&&v===ymOf(t))}</div>`;
   const banner=ui.buf?`<div class="bufbar"><span>Выбрано: «${esc(ui.buf.title)}». Нажми на дату, чтобы перенести.</span><button class="btn xs" data-act="bufCancel">Отмена</button></div>`:'';
   if(curSkin()==='graphite'&&!PHONE.matches){
     const cal=calGrid(v,(d,dn,outside)=>miniCell(d,dn,sel,t,outside),true);
@@ -2570,7 +2573,7 @@ function habitsRender(m){
   const HB=habitsSorted();
   const sts=HB.map(h=>habitStreak(h));
   const styles=getComputedStyle(document.body);
-  const headingSize=styles.getPropertyValue('--type-control').trim();
+  const headingSize=(parseFloat(styles.getPropertyValue('--type-control'))+1)+'px';
   const headingFont=headingSize+' '+styles.getPropertyValue('--font');
   const monoFont=styles.getPropertyValue('--mono');
   const streakHeadingWidth=textW('Серия',headingSize+' '+monoFont);
