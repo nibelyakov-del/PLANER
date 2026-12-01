@@ -1,4 +1,5 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#0d1015"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Планер"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><style>:root{color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}</style>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#0d1015"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Планер"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><style>:root{color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}
+</style>
 <title>Личный планер</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -650,8 +651,6 @@ body{background-image:var(--bgimg,none);background-attachment:fixed}
 .bdrow.soon .bdw{color:var(--accent)}.bdrow.today{background:color-mix(in srgb,#e86fa8 16%,var(--panel2))}.bdrow.today .bdw{color:#e86fa8;font-weight:600}
 .bdm-row{width:18px;text-align:center;font-size:14px;flex:none}
 
-.cal-c.mini.bd .dn{box-shadow:0 0 0 1.5px #e86fa8;border-radius:99px;padding:2px 6px;min-width:20px;text-align:center}
-.full .cal-c.mini.bd .dn{padding:3px 8px;min-width:26px}
 .cal-c.mini{position:relative}.cal-c.mini>i{position:absolute;right:6px;top:50%;transform:translateY(-50%)}
 
 /* ===== телефонный вид (узкий экран) ===== */
@@ -711,8 +710,6 @@ body{background-image:var(--bgimg,none);background-attachment:fixed}
 .wk .wdot i.red{background:var(--danger)}.wk .wdot i.gry{background:var(--fg3);opacity:.7}
 .wk.today{border-color:var(--accent)}.wk.today b{color:var(--accent)}
 .wk.sel{box-shadow:0 0 0 2px var(--accent) inset}
-.wk.bd{position:relative}
-.wk.bd::before{content:'';position:absolute;top:0;left:20%;right:20%;height:2px;border-radius:2px;background:#e86fa8;pointer-events:none}
 .phone .modal{animation:sheetup .22s ease-out}
 @keyframes sheetup{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.phone .modal{animation:none}}
@@ -919,15 +916,13 @@ body.mo{overflow:hidden;position:relative}
 .phrow .slot,.phlay .slot{flex-direction:row!important;justify-content:flex-start!important;align-items:center;height:auto!important;min-height:44px;padding:8px 12px;text-align:left}
 
 /* шапка календаря */
-.datebtn{background:color-mix(in srgb,var(--accent) 14%,transparent);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);color:var(--accent);border-radius:10px;padding:0 12px;height:34px;font:inherit;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:calc(100% - 110px)}
+.datebtn{background:color-mix(in srgb,var(--accent) 14%,transparent);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);color:var(--accent);border-radius:10px;padding:0 12px;height:34px;font:inherit;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .datebtn span{font-size:11px;margin-left:2px}
 .eqb{width:96px;height:34px;justify-content:center;padding:0}
 .daytile .dayhead .btn.primary{width:96px;height:34px;justify-content:center;padding:0}
 /* метки в клетках месяца не обрезаются */
 .cal-c.mini{overflow:visible}
 .cal-c.mini .dn.sch{height:min(26px,calc(100% - 4px));min-height:0;min-width:0;padding:0 7px!important;border-radius:999px;box-sizing:border-box}
-.cal-c.mini.bd .dn{box-shadow:inset 0 0 0 2px #e86fa8!important;border-radius:999px;padding:0 7px;height:min(26px,calc(100% - 4px));display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
-.cal-c.mini.bd .dn.sch{box-shadow:inset 0 0 0 2px #e86fa8!important}
 /* цикл */
 .cyhead{font-size:17px;font-weight:600;display:flex;flex-direction:column;gap:2px}
 .cyhead small{font-size:12.5px;font-weight:400;color:var(--fg2)}
@@ -1227,7 +1222,7 @@ body.phone{--row-control:40px}
 [data-skin=graphite] .phone .tile[data-tile=day] :is(.daybox,.daylist){flex:none;overflow:visible}
 [data-skin=graphite] .phone .monthbar .month-nav .ic{min-width:32px}
 
-.phone .tile[data-tile=day] .tile-h{display:grid;grid-template-columns:auto minmax(0,1fr) var(--row-control) var(--row-control);gap:var(--control-gap);align-items:center}
+.phone .tile[data-tile=day] .tile-h{display:grid;grid-template-columns:minmax(0,1fr) var(--row-control) var(--row-control);gap:var(--control-gap);align-items:center}
 .phone .tile[data-tile=day] .tile-h .meta{display:none}
 :root[data-skin=apple]{--calendar-heading-size:15px}
 :root[data-skin=paper]{--calendar-heading-size:16px}
@@ -1259,8 +1254,6 @@ body:not(.phone) .crow>.r{order:1;max-width:36%;min-width:0;justify-content:flex
 .wdot .calendar-dot.subscription,.cal-c.mini .calendar-dot.subscription{background:#f7de57}
 .wdot .calendar-dot.mixed,.cal-c.mini .calendar-dot.mixed{background:#eb9e44;box-shadow:0 0 0 1px #f7de57}
 .cal-c.mini .calendar-dot{left:auto!important;right:12%!important;transform:translateY(-50%)!important}
-.cal-c.mini.bd .dn,.cal-c.mini.bd .dn.sch{box-shadow:none!important}
-.cal-c.mini.bd::before{content:'';position:absolute;inset:0 0 auto;height:2px;background:#e86fa8;pointer-events:none}
 .hab-month{border:0;padding:0;background:transparent;font-weight:600;white-space:nowrap;display:grid;text-align:center}
 .hab-month>*{grid-area:1/1}
 .hab-month [aria-hidden=true]{visibility:hidden}
@@ -1308,6 +1301,91 @@ body:not(.phone) .crow>.r{order:1;max-width:36%;min-width:0;justify-content:flex
 }
 .stile[data-tile=dela] .pv{font-size:1rem}
 body:not(.phone) .stile[data-tile=dela] .pv{font-size:1.0625rem}
+/* Отметки по краям даты */
+:is(.cal-c.mini,.wk){position:relative}
+.calendar-edge{display:flex;position:absolute;inset:0 2px auto;height:35%;max-height:12px;pointer-events:none;overflow:hidden;border-radius:3px 3px 0 0}
+.calendar-edge>span{display:block;position:relative;flex:1;background:linear-gradient(var(--edge-color),var(--edge-color)) top/100% 2px no-repeat}
+.calendar-edge>span::before,.calendar-edge>span::after{
+  content:'';position:absolute;inset-block:0;width:2px;background:linear-gradient(to bottom,var(--edge-color),transparent)
+}
+.calendar-edge>span::before{left:0;display:none}
+.calendar-edge>span::after{right:0;display:none}
+.calendar-edge>span:first-child::before,.calendar-edge>span:last-child::after{display:block}
+.calendar-edge.training{inset: auto 2px 0;transform:scaleY(-1)}
+.calendar-edge.birthday{--edge-color:#e86fa8}
+/* Сетка текста и порядок содержимого в строках записей */
+:root{
+  --type-heading:20px;--type-tile:18px;--type-category:17px;--type-record:16px;--type-control:14px;--type-detail:12px;--type-input:14px;
+  --text-control:var(--type-control);--text-small:var(--type-detail);--text-detail:var(--type-detail)
+}
+.phone{
+  --type-heading:18px;--type-tile:17px;--type-category:16px;--type-record:15px;--type-control:13px;--type-input:16px;
+  --calendar-heading-size:var(--type-heading)
+}
+:is(.tile .tile-h h2,.calendar-header-month){
+  font-size:var(--type-tile)!important;line-height:1.15
+}
+.modal h3{font-size:var(--type-heading)!important;line-height:1.15}
+:is(.stile .st-h b,.subhead>b){font-size:var(--type-category)!important;line-height:1.2}
+:is(.tile .tile-h h2,.modal h3,.calendar-header-month){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phone .tile[data-tile=day] .tile-h h2{letter-spacing:0}
+.calendar-header-text{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:var(--field-gap);min-width:0}
+.phone .tile .calendar-header-month{font-size:calc(var(--type-tile) - 2px)!important;margin-inline:0}
+.calendar-date-nav{gap:var(--control-gap)}
+.calendar-today{gap:var(--field-gap)}
+.calendar-today svg{flex:none}
+@media(max-width:400px){
+  .phone .navbar.calendar-fixed-nav{
+    grid-template-columns:23px minmax(0,1fr) 23px calc(2 * var(--bhs)) calc(2 * var(--bhs) + var(--control-gap));
+    column-gap:var(--field-gap)
+  }
+  .calendar-fixed-nav .calendar-today{gap:calc(var(--field-gap)/2)}
+}
+.calendar-today:disabled{background:var(--panel2);color:var(--fg3);border-color:var(--line);cursor:default}
+.calendar-date-nav .datebtn{flex:1 1 0;min-width:0;height:var(--row-control);padding-inline:var(--control-gap)}
+.datebtn .calendar-date-label{min-width:0;white-space:nowrap;overflow:hidden;font-size:inherit;margin:0}
+.phone .tile[data-tile=day] .tile-h{gap:var(--field-gap);padding-inline:12px var(--field-gap)}
+:is(.record-title,.delo .delo-title,.stile .pv,.item .t,.shop .nm,.doc .nm,.dtx .nm,
+.tgh .tgt,.titem .tt,.hname,.hn .fit,.nsname,.insrow .ins,.food-row>div>b,.dayhead .dayh,
+.hrec .v,.bdn>b,.note-row .nt,.prog-h>b){
+  font-size:var(--type-record)!important;line-height:1.25
+}
+:is(.btn,.tab,.tabbar .tab>span,.tfield,.l,.sec-h,.navbar>b,.hab-month,.setrow>span,.stile.add,.slot,.datebtn,.repeat-controls>summary){
+  font-size:var(--type-control)!important
+}
+:is(.hint,.meta,.pill,.sub2,.st-n,.shop .pr,.shop .pricebtn,.record-sphere,.item .time,
+.item .when,.record-extra,.delo .time,.total,.hname small,.cal-wd,.hrec .k,.body-chart .body-date-tick,.bdn small){
+  font-size:var(--type-detail)!important
+}
+:is(input:not([type=hidden],[type=checkbox],[type=radio],[type=color],[type=file],[type=range]),select,textarea,.dtxt,.priceinp){
+  font-size:var(--type-input)!important
+}
+.record-line{display:flex!important;align-items:center;gap:var(--field-gap);min-width:0;white-space:nowrap}
+.record-line .record-title{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.record-line :is(.record-extra,.record-sphere .sphere-name)[hidden]{display:none!important}
+.record-line :is(.record-extra,.record-sphere){flex:0 0 auto!important;max-width:none!important;white-space:nowrap}
+.record-line .record-extra{overflow:visible;text-overflow:clip}
+.record-sphere{
+  display:inline-flex;align-items:center;gap:var(--field-gap);width:auto;min-width:0;padding:4px 0;
+  background:none!important;border:0!important;box-shadow:none!important;line-height:1
+}
+.record-sphere .sphere-name{overflow:visible;text-overflow:clip;white-space:nowrap}
+.record-sphere .sphere-dot{flex:none}
+.record-line>.time{flex:none;white-space:nowrap}
+.record-line>.time:empty{display:none}
+.record-line :is(.r,.tbtns,.acts,.pr){flex:none}
+.record-line .r:empty,.record-line .acts:empty{display:none}
+.record-line .r{display:flex;align-items:center;gap:var(--field-gap);max-width:none!important;margin:0}
+.record-line .tw,.record-line .delo-name,.record-line.shop .nm,.record-line.dtx .nm{flex:1 1 0;min-width:0}
+.record-line .tbtns{margin:0!important}
+.record-line .task-line,.record-line.delo .t{display:flex;align-items:baseline;gap:var(--field-gap);min-width:0}
+.record-line.shop .nm .record-title{font-size:inherit!important}
+.record-line.subscription-row .pr{inline-size:9ch}
+.record-line.subscription-row .subscription-date{inline-size:7.5ch}
+.record-line .priceinp{inline-size:8ch}
+.record-line.dtx{width:100%;text-align:left}
+:is(.tgh .tgt,.titem .tt,.st-h b,.pv,.shop .nm,.dtx .nm){min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabbar .tab>span{white-space:nowrap}
 </style>
 <div class="app">
   <header class="top">
@@ -1592,10 +1670,10 @@ function scheduleRender(){
   requestAnimationFrame(()=>{rq=false;if(ui.dragging){pendingRender=true;return}render()});
 }
 function tileShell(t,m){
-  const full=m==='f';
+  const full=m==='f', heading=`<h2>${t.title}</h2>`;
   return `<section class="tile${full?' full':''}" data-tile="${t.id}" data-m="${m}">
     <header class="tile-h" ${full?'':`data-act="open" data-id="${t.id}"`}>
-      <h2>${t.title}</h2>${t.id==='day'&&PHONE.matches?`<span class="calendar-header-month">${esc(monthTitle(activeCalendarMonth()))}</span><button class="ic calendar-header-add" data-act="taskNew" data-date="${ui.selDay||today()}" aria-label="Новая задача">${ic('plus',16,2)}</button>`:''}<span class="meta${blurOn('t:'+t.id)?' blur':''}">${t.meta?t.meta(m):''}</span>${blurBtn('t:'+t.id,full)}${t.headExtra?t.headExtra(m):''}
+      ${t.id==='day'&&PHONE.matches?`<div class="calendar-header-text">${heading}<span class="calendar-header-month" title="${esc(monthTitle(activeCalendarMonth()))}" data-short="${esc(calendarHeaderShort(activeCalendarMonth()))}" data-numeric="${activeCalendarMonth().slice(5)}.${activeCalendarMonth().slice(2,4)}">${esc(monthTitle(activeCalendarMonth()))}</span></div><button class="ic calendar-header-add" data-act="taskNew" data-date="${ui.selDay||today()}" aria-label="Новая задача">${ic('plus',16,2)}</button>`:heading}<span class="meta${blurOn('t:'+t.id)?' blur':''}">${t.meta?t.meta(m):''}</span>${blurBtn('t:'+t.id,full)}${t.headExtra?t.headExtra(m):''}
       <button class="ic" data-act="${full?'close':'open'}" data-id="${t.id}" aria-label="${full?'Закрыть':'Развернуть'}" title="${full?'Закрыть (Esc)':'Развернуть'}">${ic(full?'x':'expand',15)}</button>
     </header>
     <div class="tile-b${blurOn('t:'+t.id)?' blur':''}" data-scroll="${t.id}-${m}">${t.render(m)}</div></section>`;
@@ -1822,12 +1900,15 @@ function wkEntry(p,day,date){
     done:S.sessions.some(s=>s.progId===p.id&&s.date===date)}
 }
 function docEntry(d){return{kind:'doc',id:d.id,title:'Срок: '+d.title,time:'',date:d.expires,sphere:d.sphere,done:false}}
+function completedCalendarDay(t){
+  return Object.hasOwn(t,'calendarDoneDay')?t.calendarDoneDay:t.doneDate||t.date;
+}
 function entriesOn(date){
   const out=[];
   const ids=new Set(S.tasks.map(t=>t.id)),seriesOnDay=new Set(),carriedSeries=new Map();
   for(const t of S.tasks){
     const series=t.repeatParent||(t.repeat?t.id:null);
-    const doneDay=t.doneDate||(t.done?t.date:null);
+    const doneDay=completedCalendarDay(t);
     if(t.done){
       if(doneDay===date&&(!linkedShop(t)||t.date))out.push({...taskEntry(t),date});
     }else if(t.date===date){
@@ -1856,7 +1937,7 @@ const byTime=(a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99')||a.title.lo
 function setTaskDone(id,on,skipLink,completionDay=today()){
   const t=S.tasks.find(x=>x.id===id);if(!t)return;
   store.upd('tasks',id,n=>{
-    n.done=on;n.doneDate=on?completionDay:null;
+    n.done=on;n.doneDate=on?completionDay:null;delete n.calendarDoneDay;
     if(!on&&n.prev){n.date=n.prev.date||null;n.time=n.prev.time||'';delete n.prev}
   });
   if(!t.link){
@@ -1924,15 +2005,14 @@ function subsHtml(e){
 /* телефон: компактная задача в календаре, по нажатию 4 кнопки, удержание = выбор для переноса */
 function calTaskRow(e,o,c){
   const open=!!o.always||!!ui.rowOpen[e.id];
-  const frag=(e.subs||[]).length?e.subs[0].t:'';
-  const when=o.showDate&&e.date&&e.date<today()?`<span class="when">${fmtShort(e.date)}</span>`:'';
+  const when=o.showDate&&e.date&&e.date<today()?`<span class="when record-extra" hidden>${fmtShort(e.date)}</span>`:'';
   const buf=ui.buf&&ui.buf.id===e.id;
   const btns=`<div class="tbtns"><button class="btn sm primary" data-act="calDone" data-day="${o.viewDate||ui.selDay||today()}" data-id="${e.id}" title="${e.done?'Вернуть':'Сделано'}" aria-label="${e.done?'Вернуть':'Сделано'}">${ic(e.done?'undo':'check',17,2)}<span>${e.done?'Вернуть':'Сделано'}</span></button><button class="btn sm" data-act="postTomorrow" data-id="${e.id}" title="Завтра" aria-label="Завтра">${ic('arr',17,2)}<span>Завтра</span></button><button class="btn sm" data-act="calRemove" data-id="${e.id}" title="Убрать" aria-label="Убрать">${ic('out',17,2)}<span>Убрать</span></button><button class="btn sm" data-act="editTask" data-day="${o.viewDate||ui.selDay||today()}" data-id="${e.id}" title="Изменить" aria-label="Изменить">${ic('edit',17,2)}<span>Изменить</span></button>${e.contact?`<button class="btn sm" data-act="contactOpen" data-id="${e.id}" title="Связаться" aria-label="Связаться">${ic('chat',17,2)}<span>Связаться</span></button>`:''}</div>`;
   const exp=open?`<div class="subs">${(e.subs||[]).map(s=>`<div class="sub ${s.done?'done':''}"><button class="chk sm ${s.done?'on':''}" style="--c:${c}" data-act="toggleSubtask" data-id="${e.id}" data-sid="${s.id}" aria-label="Подзадача">${ic('check',9,2.4)}</button><span class="subt">${esc(s.t)}</span></div>`).join('')}</div>${o.always?'':btns}`:'';
-  return `<div class="item crow${e.time?'':' nt'}${e.done?' done':''}${o.over?' over':''}${e.imp?' imp':''}${open?' open':''}${buf?' buf':''}" style="--c:${c}" data-act="taskTap" data-id="${e.id}" data-press="${e.id}">
+  return `<div class="item crow record-line${e.time?'':' nt'}${e.done?' done':''}${o.over?' over':''}${e.imp?' imp':''}${open?' open':''}${buf?' buf':''}" style="--c:${c}" data-act="taskTap" data-id="${e.id}" data-press="${e.id}">
     <span class="time">${e.time?esc(e.time):''}</span>
-    <span class="tw"><span class="task-line"><span class="t">${esc(e.title)}</span>${e.place?`<span class="place" title="${esc(e.place)}">${esc(e.place)}</span>`:''}</span>${!open&&frag?`<span class="frag">${esc(frag)}</span>`:''}</span>
-    <span class="r">${when}${o.noSphere?'':taskSphereButton(e)}</span>${o.always?btns:''}</div>${(e.subs||[]).length||!o.always?exp:''}`;
+    <span class="tw"><span class="task-line"><span class="t record-title" title="${esc(e.title)}">${esc(e.title)}</span>${recordExtra(e.place,'place')}</span></span>
+    ${o.always?btns:''}<span class="r">${when}${o.noSphere?'':taskSphereButton(e)}</span></div>${(e.subs||[]).length||!o.always?exp:''}`;
 }
 acts.taskTap=el=>{
   if(ui.suppressTap){ui.suppressTap=false;return}
@@ -1947,34 +2027,34 @@ function entryRow(e,o={}){
   if(e.kind==='task'&&o.cal)return calTaskRow(e,o,c);
   if(e.kind==='task'){
     left=`<button class="chk ${e.done?'on':''}" style="--c:${c}" data-act="toggleTask" data-id="${e.id}" aria-label="Выполнено">${ic('check',11,2.4)}</button>`;
-    title=`<button class="t" data-act="editTask" data-id="${e.id}">${esc(e.title)}</button>`;
+    title=`<button class="t record-title" data-act="editTask" data-id="${e.id}">${esc(e.title)}</button>`;
     if(!e.done&&e.date)right=`<button class="ic sm rowmore" data-act="rowMore" data-id="${e.id}" aria-label="Перенести" title="Перенести">⋯</button><span class="mv"><button class="btn xs" data-act="postTomorrow" data-id="${e.id}">На завтра</button><button class="btn xs" data-act="postPick" data-id="${e.id}">На дату</button></span>`;
   }else if(e.kind==='gsub'){
     left=`<button class="chk ${e.done?'on':''}" style="--c:${c}" data-act="toggleGsub" data-id="${e.id}" data-sid="${e.sid}" aria-label="Выполнено">${ic('check',11,2.4)}</button>`;
-    title=`<span class="t">${esc(e.title)} <span class="hint">· цель «${esc(e.goal)}»</span></span>`;
+    title=`<span class="t record-title">${esc(e.title)} <span class="hint record-extra" hidden>· цель «${esc(e.goal)}»</span></span>`;
   }else if(e.kind==='workout'){
     left=`<span class="chk sm" style="--c:${c};border-color:${c};visibility:visible;color:${c}" aria-hidden="true"></span>`;
-    title=`<span class="t">${esc(e.title)}</span>`;
+    title=`<span class="t record-title">${esc(e.title)}</span>`;
     right=e.done?`<span class="pill ok">записана</span><button class="btn sm" data-act="undoWorkout" data-id="${e.id}" data-date="${e.date}">Отменить</button>`
       :`<button class="btn sm primary" data-act="startWorkout" data-prog="${e.id}" data-day="${e.dayId}" data-date="${e.date}">Начать</button>`;
   }else if(e.kind==='sub'){
     left=`<button class="chk ${e.done?'on':''}" style="--c:${c}" data-act="subPay" data-id="${e.id}" data-ym="${e.ym}" aria-label="Оплачено">${ic('check',11,2.4)}</button>`;
-    title=`<span class="t">${esc(e.title)}</span>`;
-    right=e.amount?`<span class="mono">${rub(e.amount)}</span>`:'';
+    title=`<span class="t record-title">${esc(e.title)}</span>`;
+    right=recordExtra(e.amount?rub(e.amount):'','mono');
   }else if(e.kind==='bday'){
     left=`<span class="chk sm" style="--c:${c};border-color:${c};background:${c};border-radius:50%" aria-hidden="true"></span>`;
-    title=`<button class="t" data-act="bdEdit" data-id="${e.id}">${esc(e.title)}</button>`;
-    right=e.note?`<span class="hint" style="max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.note)}</span>`:'';
+    title=`<button class="t record-title" data-act="bdEdit" data-id="${e.id}">${esc(e.title)}</button>`;
+    right=recordExtra(e.note,'hint');
   }else if(e.kind==='doc'){
     left=`<span class="chk sm" style="--c:${c};border-color:${c};color:${c}" aria-hidden="true"></span>`;
-    title=`<button class="t" data-act="docView" data-id="${e.id}">${esc(e.title)}</button>`;
+    title=`<button class="t record-title" data-act="docView" data-id="${e.id}">${esc(e.title)}</button>`;
     right=`<button class="btn sm" data-act="docHide" data-id="${e.id}">Скрыть</button>`;
   }
-  const when=o.showDate&&e.date&&e.date<today()?`<span class="when">${fmtShort(e.date)}</span>`:'';
+  const when=o.showDate&&e.date&&e.date<today()?`<span class="when record-extra" hidden>${fmtShort(e.date)}</span>`:'';
   const doneCls=e.done?' done':'';
-  return `<div class="item${doneCls}${o.over?' over':''}${e.imp?' imp':''}${ui.rowOpen[e.id]?' mvopen':''}" style="--c:${c}">
-    ${left}<span class="time">${e.time?esc(e.time):''}</span><span class="tw">${title}${e.place?`<span class="place">${esc(e.place)}</span>`:''}</span>
-    <span class="r">${when}${right}${o.noSphere?'':e.kind==='task'?taskSphereButton(e):sphChip(e.sphere)}</span></div>${subsHtml(e)}`;
+  return `<div class="item record-line${doneCls}${o.over?' over':''}${e.imp?' imp':''}${ui.rowOpen[e.id]?' mvopen':''}" style="--c:${c}">
+    ${left}<span class="time">${e.time?esc(e.time):''}</span><span class="tw"><span class="task-line">${title}${recordExtra(e.place,'place')}</span></span>
+    <span class="r">${when}${right}${o.noSphere?'':e.kind==='task'?taskSphereButton(e):recordSphere(e.sphere)}</span></div>${subsHtml(e)}`;
 }
 acts.toggleTask=el=>{const t=S.tasks.find(x=>x.id===el.dataset.id);if(t)setTaskDone(t.id,!t.done)};
 acts.toggleGsub=el=>{
@@ -2159,8 +2239,8 @@ function dayPanel(sel,t,taskInToolbar=false){
   add('Подписки',rw(all.filter(e=>e.kind==='sub')));
   add('День рождения',rw(all.filter(e=>e.kind==='bday')));
   add('Документы',rw(all.filter(e=>e.kind==='doc')).concat(soonRows));
-  if(sel<=t){const ex=dayExtras(sel);if(ex)groups.push(ex)}
   add('Выполнено',rw(all.filter(e=>isT(e)&&e.done)));
+  if(sel<=t){const ex=dayExtras(sel);if(ex)groups.push(ex)}
   const overRows=dl(over).map(e=>entryRow(e,{over:1,showDate:1,cal:1,viewDate:sel,always:!PHONE.matches}));
   const overHtml=overRows.length?secHtml('Просрочено',overRows,'over'):'';
   const topAll=top.concat(overHtml?[overHtml]:[]);
@@ -2179,39 +2259,70 @@ function calendarDot(entries,date,t){
   const subscription=entries.some(e=>e.kind==='sub'&&!e.done);
   const birthday=entries.some(e=>e.kind==='bday');
   const state=tasks.length?(subscription?'mixed':date<t||tasks.some(e=>e.overdue)?'red':'yel'):subscription?'subscription':
-    entries.some(e=>e.kind!=='bday')||S.foodPlans.some(x=>x.date===date)?'gry':'';
-  return {dot:state?`<i class="calendar-dot ${state}"></i>`:'',birthday};
+    entries.some(e=>e.kind!=='bday'&&e.kind!=='workout')||S.foodPlans.some(x=>x.date===date)?'gry':'';
+  const workoutColors=[...new Set(entries.filter(e=>e.kind==='workout').map(e=>
+    /^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(e.color)?e.color:'var(--fg3)'))];
+  const birthdayEdge=birthday?'<span class="calendar-edge birthday" aria-hidden="true"><span></span></span>':'';
+  const trainingEdge=workoutColors.length?`<span class="calendar-edge training" aria-hidden="true">${workoutColors.map(color=>`<span style="--edge-color:${color}"></span>`).join('')}</span>`:'';
+  return {dot:state?`<i class="calendar-dot ${state}"></i>`:'',edges:birthdayEdge+trainingEdge,
+    detail:(birthday?', день рождения':'')+(workoutColors.length?', тренировка':'')};
 }
 function miniCell(date,dn,sel,t,outside=false){
-  const ents=entriesOn(date),{dot,birthday}=calendarDot(ents,date,t);
+  const ents=entriesOn(date),{dot,edges,detail}=calendarDot(ents,date,t);
   const sc=schedStyle(date);
-  return `<button class="cal-c mini${outside?' outside-month':''}${birthday?' bd':''}${date===t?' today':''}${date===sel?' sel':''}" data-act="pickDay" data-date="${date}" aria-label="${fmtLong(date)}${ents.length?', есть дела':''}"><span class="dn${sc.c}"${sc.s}>${dn}</span>${dot}</button>`;
+  return `<button class="cal-c mini${outside?' outside-month':''}${date===t?' today':''}${date===sel?' sel':''}" data-act="pickDay" data-date="${date}" aria-label="${fmtLong(date)}${ents.length?', есть записи':''}${detail}"><span class="dn${sc.c}"${sc.s}>${dn}</span>${dot}${edges}</button>`;
 }
 function weekCell(date,sel,t,i){
-  const {dot,birthday}=calendarDot(entriesOn(date),date,t);
+  const {dot,edges,detail}=calendarDot(entriesOn(date),date,t);
   const sc=schedStyle(date);
-  return `<button class="wk${birthday?' bd':''}${date===t?' today':''}${date===sel?' sel':''}${i>=5?' we':''}" data-act="pickDay" data-date="${date}"><small>${WD[i]}</small><b class="dn${sc.c}"${sc.s}>${+date.slice(8)}</b><span class="wdot">${dot}</span></button>`;
+  return `<button class="wk${date===t?' today':''}${date===sel?' sel':''}${i>=5?' we':''}" data-act="pickDay" data-date="${date}" aria-label="${WD[i]}, ${fmtLong(date)}${detail}"><small>${WD[i]}</small><b class="dn${sc.c}"${sc.s}>${+date.slice(8)}</b><span class="wdot">${dot}</span>${edges}</button>`;
 }
+function calendarHeaderShort(month){
+  const name=calendarMonthName(month);
+  return (name.length<=4?name:name.slice(0,3)+'.')+' '+month.slice(0,4);
+}
+const fullWeekday=new Intl.DateTimeFormat('ru-RU',{weekday:'long'});
 function dateBtn(sel){
-  const date = `${WD[wdOf(sel)]} ${fmtDMY(sel).slice(0,6)}${sel.slice(2,4)}`;
-  return `<button class="datebtn" data-act="calFull" aria-label="Показать весь календарь: ${date}" aria-expanded="${ui.calFull}">${date}<span class="date-chevron" aria-hidden="true">${ic('r',12,2.5)}</span></button>`;
+  const day=fullWeekday.format(pdate(sel));
+  const weekday=day[0].toUpperCase()+day.slice(1);
+  const date=fmtDMY(sel);
+  return `<button class="datebtn" data-act="calFull" aria-label="Показать весь календарь: ${weekday}, ${date}" aria-expanded="${ui.calFull}">
+    <span class="calendar-date-label" data-weekday="${weekday}" data-date="${date}">${weekday}, ${date}</span><span class="date-chevron" aria-hidden="true">${ic('r',12,2.5)}</span></button>`;
+}
+function fitCalendarDate(label){
+  const {weekday,date}=label.dataset;
+  label.textContent=weekday+', '+date;
+  if(label.scrollWidth<=label.clientWidth)return;
+
+  const shortDate=date.slice(0,6)+date.slice(-2);
+  label.textContent=weekday+', '+shortDate;
+  if(label.scrollWidth<=label.clientWidth)return;
+
+  for(let length=weekday.length-1;length>0;length--){
+    label.textContent=weekday.slice(0,length)+'., '+shortDate;
+    if(label.scrollWidth<=label.clientWidth)return;
+  }
+  label.textContent=shortDate;
 }
 const activeCalendarMonth=()=>ui.month||ymOf(ui.selDay||today());
 const calendarMonthName=month=>MON[Number(month.slice(5))-1];
 function dayTaskButton(date){
   return `<button class="btn sm primary" data-act="taskNew" data-date="${date}" aria-label="Новая задача" title="Новая задача">${ic('plus',13,2.4)} Задача</button>`;
 }
+function calendarTodayButton(current){
+  return `<button class="btn sm eqb calendar-today${current?'':' primary'}" data-act="monthToday"${current?' disabled':''}>Сегодня${current?'':ic('undo',12,2.1)}</button>`;
+}
 function graphiteCalendarToolbar(month,date){
   return `<div class="monthbar">
     <div class="month-nav"><button class="ic sm" data-act="monthNav" data-d="-1" aria-label="Назад">${ic('l',13,2)}</button><b>${monthTitle(month)}</b><button class="ic sm" data-act="monthNav" data-d="1" aria-label="Вперёд">${ic('r',13,2)}</button></div>
-    <div class="month-actions"><button class="btn sm" data-act="monthToday">Сегодня</button>${dayTaskButton(date)}</div>
+    <div class="month-actions">${calendarTodayButton(date===today()&&month===ymOf(date))}${dayTaskButton(date)}</div>
   </div>`;
 }
 function dayRender(m){
   const t=today();
   const sel=ui.selDay||t;
   const v=ui.month||ymOf(sel);
-  const nav=`<div class="navbar ${PHONE.matches?'calendar-fixed-nav':''}"><button class="ic sm" data-act="monthNav" data-d="-1" aria-label="Назад">${ic('l',13,2)}</button><b>${PHONE.matches?calendarMonthName(v):monthTitle(v)}</b><button class="ic sm" data-act="monthNav" data-d="1" aria-label="Вперёд">${ic('r',13,2)}</button>${PHONE.matches?`<button class="btn sm" data-act="calFull">Свернуть</button>`:'<span class="sp"></span>'}<button class="btn sm primary eqb" data-act="monthToday">Сегодня</button></div>`;
+  const nav=`<div class="navbar ${PHONE.matches?'calendar-fixed-nav':''}"><button class="ic sm" data-act="monthNav" data-d="-1" aria-label="Назад">${ic('l',13,2)}</button><b>${PHONE.matches?calendarMonthName(v):monthTitle(v)}</b><button class="ic sm" data-act="monthNav" data-d="1" aria-label="Вперёд">${ic('r',13,2)}</button>${PHONE.matches?`<button class="btn sm" data-act="calFull">Свернуть</button>`:'<span class="sp"></span>'}${calendarTodayButton(sel===t&&v===ymOf(t))}</div>`;
   const banner=ui.buf?`<div class="bufbar"><span>Выбрано: «${esc(ui.buf.title)}». Нажми на дату, чтобы перенести.</span><button class="btn xs" data-act="bufCancel">Отмена</button></div>`:'';
   if(curSkin()==='graphite'&&!PHONE.matches){
     const cal=calGrid(v,(d,dn,outside)=>miniCell(d,dn,sel,t,outside),true);
@@ -2222,7 +2333,7 @@ function dayRender(m){
     const anc=addDays(sel,7*(ui.wkOff||0));
     const dow=(pdate(anc).getDay()+6)%7,mon=addDays(anc,-dow);
     const page=off=>`<div class="wkpage">${Array.from({length:7},(_,i)=>weekCell(addDays(mon,off+i),sel,t,i)).join('')}</div>`;
-    const nv=`<div class="navbar">${dateBtn(sel)}<span class="sp"></span><button class="btn sm primary eqb" data-act="monthToday">Сегодня</button></div>`;
+    const nv=`<div class="navbar calendar-date-nav">${dateBtn(sel)}${calendarTodayButton(sel===t&&!ui.wkOff)}</div>`;
     return `<div class="grow daytile">${banner}<div class="calbox" data-swipe="week">${nv}<div class="weekcar" data-weekcar>${page(-7)}${page(0)}${page(7)}</div></div><div class="daybox" data-scroll="daybox-${m}">${dayPanel(sel,t,true)}</div></div>`;
   }
   const cal=calGrid(v,(d,dn,outside)=>miniCell(d,dn,sel,t,outside),curSkin()==='graphite');
@@ -2236,7 +2347,7 @@ acts.pickDay=el=>{
   if(ui.buf){
     const b=ui.buf;ui.buf=null;
     const t=S.tasks.find(x=>x.id===b.id);
-    if(t&&t.date!==d){store.upd('tasks',t.id,n=>{n.date=d});toast('«'+b.title+'» перенесено на '+fmtLong(d))}
+    if(t&&(t.done?completedCalendarDay(t):t.date)!==d){setCalendarDate(t.id,d);toast('«'+b.title+'» перенесено на '+fmtLong(d))}
   }
   ui.selDay=d;ui.month=ymOf(d);scheduleRender();
 };
@@ -2321,23 +2432,31 @@ chg.taskField=el=>{
     else if(f==='contact')n.contact=v.trim();
   });
 };
+function setCalendarDate(id,date,time){
+  store.upd('tasks',id,n=>{
+    n.date=date;
+    if(n.done)n.calendarDoneDay=date;
+    if(time!==undefined)n.time=time;
+    if(n.prev)n.prev={date,time:n.time||''};
+  });
+}
 function saveSched(id){
   const fid='tk-'+id+'-sch';const t=S.tasks.find(x=>x.id===id);if(!t)return;
   const date=ui.drafts[fid+'-date']!==undefined?ui.drafts[fid+'-date']:(t.date||'');
   const time=ui.drafts[fid+'-time']!==undefined?ui.drafts[fid+'-time']:(t.time||'');
   if(!date)return;
-  store.upd('tasks',id,n=>{n.date=date;n.time=time||''});
+  setCalendarDate(id,date,time||'');
 }
 chg.taskSched=el=>saveSched(el.dataset.id);
 forms.schedTask=(f,fd)=>{
   if(!fd.date){toast('Нужна дата',1);return}
-  store.upd('tasks',f.dataset.id,n=>{n.date=fd.date;n.time=fd.time||''});
+  setCalendarDate(f.dataset.id,fd.date,fd.time||'');
   clearDrafts(f.id+'-');
   toast('В календаре: '+fmtLong(fd.date)+(fd.time?', '+fd.time:''));
 };
 function clearTaskDate(id){
   clearDrafts('tk-'+id+'-sch-');
-  store.upd('tasks',id,n=>{n.date=null;n.time=''});
+  setCalendarDate(id,null,'');
 }
 acts.unschedTask=el=>{clearTaskDate(el.dataset.id);toast('Убрано из календаря')};
 acts.taskDone=el=>{const t=S.tasks.find(x=>x.id===el.dataset.id);if(t){setTaskDone(t.id,!t.done,false,ui.modal.calendarDay||today());closeModal()}};
@@ -2355,7 +2474,7 @@ acts.taskDel=el=>ask('task-'+el.dataset.id,()=>{
   store.del('tasks',el.dataset.id);closeModal();
 });
 
-acts.postTomorrow=el=>store.upd('tasks',el.dataset.id,n=>{n.date=addDays(today(),1)});
+acts.postTomorrow=el=>setCalendarDate(el.dataset.id,addDays(today(),1));
 acts.postPick=el=>{
   const t=S.tasks.find(x=>x.id===el.dataset.id);if(!t)return;
   ui.drafts['pp-date']=addDays(today(),1);
@@ -2370,7 +2489,7 @@ MODALS.postpone=m=>{
 };
 forms.postDate=(f,fd)=>{
   if(!fd.date)return;
-  store.upd('tasks',f.dataset.id,n=>{n.date=fd.date});
+  setCalendarDate(f.dataset.id,fd.date);
   clearDrafts('pp-');closeModal();toast('Перенесено на '+fmtLong(fd.date));
 };
 
@@ -2985,10 +3104,11 @@ function delaRows(key,limit,make,divider){
 function deloRow(t){
   const subs=t.subs||[];const sd=subs.filter(s=>s.done).length;
   const c=sphereColor(t.sphere);
-  return `<div class="delo${t.done?' done':''}${t.imp?' imp':''}" style="--c:${c}">
+  return `<div class="delo record-line${t.done?' done':''}${t.imp?' imp':''}" style="--c:${c}">
     <button class="chk ${t.done?'on':''}" style="--c:${c}" data-act="toggleTask" data-id="${t.id}" aria-label="Выполнено">${ic('check',11,2.4)}</button>
-    <div class="delo-name">${taskSphereButton(t,true)}<button class="t" data-act="editTask" data-id="${t.id}"><span class="delo-title" title="${esc(t.title)}">${esc(t.title)}</span>${t.place?`<span class="place" title="${esc(t.place)}">${esc(t.place)}</span>`:''}</button></div>
-    <span class="r">${subs.length?`<span class="pill">${sd}/${subs.length}</span>`:''}${(t.date||(t.done&&t.doneDate))?`<span class="pill warn">${fmtShort(t.date||t.doneDate)}${t.time?' '+esc(t.time):''}</span>`:''}</span>
+    ${t.time?`<span class="time">${esc(t.time)}</span>`:''}
+    <div class="delo-name"><button class="t" data-act="editTask" data-id="${t.id}"><span class="delo-title record-title" title="${esc(t.title)}">${esc(t.title)}</span>${recordExtra(t.place,'place')}</button></div>
+    <span class="r">${recordExtra(t.date||(t.done&&t.doneDate)?fmtShort(t.date||t.doneDate):'','pill warn')}${recordExtra(subs.length?sd+'/'+subs.length:'','pill')}${taskSphereButton(t)}</span>
     ${t.done?'':`<button class="ic sm bang${t.imp?' on':''}" data-act="toggleImp" data-id="${t.id}" aria-label="Суперважное" title="Суперважное">!</button>`}</div>`;
 }
 function deloForm(fid,key){
@@ -3094,7 +3214,7 @@ function centerHabits(){
     const td=el.querySelector('.hd.today');if(td)el.scrollLeft=td.offsetLeft-(el.clientWidth-td.offsetWidth)/2;
   });
 }
-function postRender(){fitSubPreviews();fitInsights();centerHabits();if(typeof centerWeek==='function')centerWeek()}
+function postRender(){fitPlannerLines();fitSubPreviews();fitInsights();centerHabits();if(typeof centerWeek==='function')centerWeek()}
 window.addEventListener('resize',()=>scheduleRender());
 
 /* ===== Плитка «Траты»: подплитки = свои категории; внутри список покупок ===== */
@@ -3125,9 +3245,10 @@ function spendPriorityButton(id,on){
 }
 function spendRow(s){
   const link=safeUrl(s.url);
-  return `<div class="shop shop-expense${s.done?' done':''}${s.imp?' imp':''}">
+  return `<div class="shop shop-expense record-line${s.done?' done':''}${s.imp?' imp':''}">
     <button class="chk ${s.done?'on':''}" data-act="shopToggle" data-id="${s.id}" aria-label="Куплено">${ic('check',11,2.4)}</button>
-    <span class="nm">${s.sphere?sphereDot(s.sphere):''}${link?`<a class="expense-title" href="${esc(link)}" target="_blank" rel="noopener noreferrer" title="${esc(s.title)}">${esc(s.title)}</a>`:`<span class="expense-title" title="${esc(s.title)}">${esc(s.title)}</span>`}</span>
+    <span class="nm">${link?`<a class="expense-title record-title" href="${esc(link)}" target="_blank" rel="noopener noreferrer" title="${esc(s.title)}">${esc(s.title)}</a>`:`<span class="expense-title record-title" title="${esc(s.title)}">${esc(s.title)}</span>`}</span>
+    ${recordSphere(s.sphere)}
     <span class="pr">${ui.priceEdit===s.id?`<input class="priceinp" id="pe-${s.id}" inputmode="decimal" data-chg="shopPrice" data-id="${s.id}" value="${esc(s.price??'')}" placeholder="₽">`:`<button class="pricebtn${s.price?'':' none'}" data-act="priceEdit" data-id="${s.id}" aria-label="Цена" title="Изменить цену">${s.price?rub(s.price):'₽'}</button>`}</span>
     <span class="acts"><button class="ic sm" data-act="shopEdit" data-id="${s.id}" aria-label="Изменить" title="Изменить трату">${ic('edit',13)}</button></span></div>`;
 }
@@ -3137,8 +3258,8 @@ function subsContent(){
   const ym=today().slice(0,7);
   const list=subsUnpaid().sort((a,b)=>(+a.day||0)-(+b.day||0));
   const sum=list.reduce((a,x)=>a+(num(x.amount)||0),0);
-  return `${list.map(x=>`<div class="shop"><button class="chk" data-act="subPay" data-id="${x.id}" data-ym="${ym}" aria-label="Оплачено">${ic('check',11,2.4)}</button>
-    <span class="nm">${esc(x.name)} <span class="pill">${subDate(x,ym).slice(8)} числа</span></span><span class="pr">${x.amount?rub(x.amount):''}</span><span class="acts"></span></div>`).join('')||'<div class="empty"><b>В этом месяце всё оплачено.</b></div>'}
+  return `${list.map(x=>`<div class="shop subscription-row record-line"><button class="chk" data-act="subPay" data-id="${x.id}" data-ym="${ym}" aria-label="Оплачено">${ic('check',11,2.4)}</button>
+    <span class="nm record-title" title="${esc(x.name)}">${esc(x.name)}</span>${recordExtra(subDate(x,ym).slice(8)+' числа','pill subscription-date')}<span class="pr">${x.amount?rub(x.amount):''}</span></div>`).join('')||'<div class="empty"><b>В этом месяце всё оплачено.</b></div>'}
     <div class="total sticky-b"><span>Не оплачено: ${list.length} поз.</span><b>${rub(sum)}</b></div>`;
 }
 function spendHistory(){
@@ -3566,10 +3687,9 @@ function docRow(d){
   const f=(d.files||[])[0];
   return `<button class="dcard" data-act="docView" data-id="${d.id}">
     <div class="dimg">${docImg(f)}${(d.files||[]).length>1?`<span class="dcnt">${d.files.length}</span>`:''}</div>
-    <div class="dtx"><div class="nm">${esc(d.title)}</div>
-      <div class="sub2"><span class="d">${fmtShort(d.date)} ${d.date.slice(0,4)}</span>${sphChip(d.sphere)}${d.amount!=null&&d.amount!==''?`<span class="d">${rub(d.amount)}</span>`:''}${expiryPill(d)}</div>
-      ${d.note?`<div class="dn"><small>Заметка</small>${esc(d.note)}</div>`:''}
-      ${d.where?`<div class="dn"><small>Где лежит</small>${esc(d.where)}</div>`:''}</div></button>`;
+    <div class="dtx record-line"><span class="nm record-title" title="${esc(d.title)}">${esc(d.title)}</span>${recordSphere(d.sphere)}
+      ${recordExtra(fmtDMY(d.date),'d')}${recordExtra(d.amount!=null&&d.amount!==''?rub(d.amount):'','d')}
+      ${d.expires?`<span class="record-extra" hidden>${expiryPill(d)}</span>`:''}${recordExtra(d.note,'hint')}${recordExtra(d.where,'hint')}</div></button>`;
 }
 const docsOf=key=>{
   const q=norm(ui.docQ);
@@ -3707,8 +3827,8 @@ function subscrRender(m){
   const total=list.reduce((a,x)=>a+(num(x.amount)||0),0);
   const unpaid=list.filter(x=>!subPaid(x,ym)).reduce((a,x)=>a+(num(x.amount)||0),0);
   if(!list.length)return `<div class="empty"><b>Подписок пока нет.</b><br>Нажми «+» в заголовке: название, число месяца и сумма. Каждый месяц в этот день в календаре появится «Оплата …».</div>`;
-  return `<div>${list.map(x=>{const paid=subPaid(x,ym);return `<div class="shop subscription-row${paid?' done':''}"><button class="chk ${paid?'on':''}" data-act="subPay" data-id="${x.id}" data-ym="${ym}" aria-label="Оплачено в этом месяце">${ic('check',11,2.4)}</button>
-    <span class="nm" title="${esc(x.name)}">${esc(x.name)}</span><span class="pill subscription-date">${subDate(x,ym).slice(8)} числа</span><span class="pr">${x.amount?rub(x.amount):''}</span>
+  return `<div>${list.map(x=>{const paid=subPaid(x,ym);return `<div class="shop subscription-row record-line${paid?' done':''}"><button class="chk ${paid?'on':''}" data-act="subPay" data-id="${x.id}" data-ym="${ym}" aria-label="Оплачено в этом месяце">${ic('check',11,2.4)}</button>
+    <span class="nm record-title" title="${esc(x.name)}">${esc(x.name)}</span>${recordExtra(subDate(x,ym).slice(8)+' числа','pill subscription-date')}<span class="pr">${x.amount?rub(x.amount):''}</span>
     <span class="acts"><button class="ic sm" data-act="subscrEdit" data-id="${x.id}" aria-label="Изменить" title="Изменить">${ic('edit',13)}</button></span></div>`}).join('')}</div>
     <div class="total sticky-b"><span>В месяц: ${rub(total)}</span><b>${unpaid?'не оплачено '+rub(unpaid):'всё оплачено'}</b></div>`;
 }
@@ -5151,10 +5271,46 @@ acts.plannerGo=el=>{
 function sphereDot(id){
   return `<span class="sphere-dot" style="--c:${sphereColor(id)}" title="${esc(sphereName(id)||'Без сферы')}" aria-hidden="true"></span>`;
 }
-function taskSphereButton(t,dotOnly=false){
-  if(dotOnly)return `<button type="button" class="task-sphere delo-sphere" data-act="taskSphere" data-id="${esc(t.id)}" aria-label="Сменить сферу: ${esc(sphereName(taskSphere(t))||'Без сферы')}" aria-expanded="false">${sphereDot(taskSphere(t))}</button>`;
-  return `<button type="button" class="sph task-sphere" style="--c:${sphereColor(t.sphere)}" data-act="taskSphere" data-id="${esc(t.id)}" aria-label="Сменить сферу: ${esc(sphereName(t.sphere)||'Без сферы')}" aria-expanded="false"><i></i><span class="sphere-name">${esc(sphereName(t.sphere)||'Без сферы')}</span></button>`;
+function recordExtra(text,cls){
+  return text?`<span class="record-extra ${cls}" title="${esc(text)}" hidden>${esc(text)}</span>`:'';
 }
+function recordSphere(sphere){
+  if(!sphere)return '';
+  return `<span class="record-sphere" title="${esc(sphereName(sphere))}">${sphereDot(sphere)}<span class="sphere-name" hidden>${esc(sphereName(sphere))}</span></span>`;
+}
+function taskSphereButton(t){
+  const sphere=taskSphere(t),name=sphereName(sphere)||'Без сферы';
+  return `<button type="button" class="sph task-sphere record-sphere" data-act="taskSphere" data-id="${esc(t.id)}" aria-label="Сменить сферу: ${esc(name)}" aria-expanded="false">${sphereDot(sphere)}<span class="sphere-name" hidden>${esc(name)}</span></button>`;
+}
+function fitPlannerLines(){
+  const lines=$$('.record-line').map(row=>({
+    row,title:row.querySelector('.record-title'),sphere:row.querySelector('.record-sphere .sphere-name'),
+    extras:[...row.querySelectorAll('.record-extra')]
+  }));
+  for(const {sphere,extras} of lines){
+    if(sphere)sphere.hidden=true;
+    for(const node of extras)node.hidden=true;
+  }
+  for(const {row,title,sphere,extras} of lines){
+    if(!title||!row.clientWidth)continue;
+    const fits=()=>title.scrollWidth<=title.clientWidth&&row.scrollWidth<=row.clientWidth+1;
+    if(!fits())continue;
+    for(const node of [sphere,...extras]){
+      if(!node)continue;
+      node.hidden=false;
+      if(!fits()||node.scrollWidth>node.clientWidth)node.hidden=true;
+    }
+  }
+  $$('.calendar-date-label').forEach(fitCalendarDate);
+  for(const label of $$('.calendar-header-month[data-short]')){
+    label.textContent=label.title;
+    if(label.scrollWidth>label.clientWidth){
+      label.textContent=label.dataset.short;
+      if(label.scrollWidth>label.clientWidth)label.textContent=label.dataset.numeric;
+    }
+  }
+}
+document.fonts?.ready.then(()=>scheduleRender());
 function sphereField(input){
   return `<span class="sphere-field">${input}<button type="button" class="ic sphere-arrow" data-act="sphereList" aria-label="Список сфер" aria-expanded="false">${ic('r',13,2)}</button></span>`;
 }
@@ -5198,7 +5354,7 @@ function repeatsOn(task,date){
 }
 const repeatId=(id,date)=>'rt~'+id+'~'+date;
 function repeatOccurrence(task,date){
-  const {repeat,link,prev,doneDate,hidden,...fields}=task;
+  const {repeat,link,prev,doneDate,calendarDoneDay,hidden,...fields}=task;
   return {...fields,id:repeatId(task.id,date),date,repeatParent:task.id,repeatDate:date,done:false,
     subs:(task.subs||[]).map(s=>({...s,done:false}))};
 }
