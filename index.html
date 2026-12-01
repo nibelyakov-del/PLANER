@@ -537,7 +537,6 @@ select{height:30px}
 /* ===== версия 9: шапка, настройки, мандала, вещи, мысли ===== */
 .hdr-tiles{display:inline-flex;gap:6px;margin-right:10px;padding-right:10px;border-right:1px solid var(--line)}
 .htile{font-weight:500}
-.gear{font-size:18px;line-height:1}
 .lay{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,64px);gap:8px;max-width:520px}
 .layh{display:flex;gap:8px;max-width:520px}
 .layh .slot{flex:1}
@@ -662,7 +661,7 @@ body{background-image:var(--bgimg,none);background-attachment:fixed}
 .phone #cnt{font-size:12px}
 .phone .top-actions{margin-left:0;flex:none}
 .phone .top-actions .btn,.phone .hdr-tiles,.phone .status{display:none}
-.phone .gear{width:40px;height:40px;font-size:20px}
+.phone .gear{width:40px;height:40px}
 .phone .grid{display:block;flex:1;min-height:0;overflow:hidden}
 .phone .grid>.tile.full{width:100%;height:100%;box-shadow:none;border-radius:var(--r)}
 .phone .tile[data-tile=day]{min-height:0}
@@ -1395,7 +1394,7 @@ body:not(.phone) .stile[data-tile=dela] .pv{font-size:1.0625rem}
       <span class="hdr-tiles" id="hdrtiles"></span>
       <button class="btn sm" data-act="backupSave">Сохранить копию</button>
       <button class="btn sm" data-act="backupLoad">Загрузить копию</button>
-      <button class="ic gear" data-act="openSettings" aria-label="Настройки" title="Настройки: расположение плиток">⚙</button>
+      <button class="ic gear" data-act="openSettings" aria-label="Настройки" title="Настройки: расположение плиток"></button>
       <input type="file" id="restore" accept=".json,application/json" hidden>
     </div>
   </header>
@@ -1453,11 +1452,13 @@ const IC={
   r:'<path d="M6 3l5 5-5 5"/>',
   arr:'<path d="M3 8h9M8.5 4l4 4-4 4"/>',
   chat:'<path d="M2.5 4a1.5 1.5 0 011.5-1.5h8A1.5 1.5 0 0113.5 4v5a1.5 1.5 0 01-1.5 1.5H7L4 13v-2.5H4A1.5 1.5 0 012.5 9z"/>',
-  todayBack:'<path d="M13 4a5 5 0 0 1-5 5H3m3-3L3 9l3 3"/>',
+  gear:'<path d="M6.7 2h2.6l.3 1.6.9.4 1.4-.9 1.8 1.8-.9 1.4.4.9 1.6.3v2.6l-1.6.3-.4.9.9 1.4-1.8 1.8-1.4-.9-.9.4-.3 1.6H6.7l-.3-1.6-.9-.4-1.4.9-1.8-1.8.9-1.4-.4-.9-1.6-.3V7.5l1.6-.3.4-.9-.9-1.4 1.8-1.8 1.4.9.9-.4z" transform="translate(0 -.8)"/><circle cx="8" cy="8" r="2"/>',
+  todayBack:'<path d="M13 12a5 5 0 0 0-5-5H3m3-3L3 7l3 3"/>',
   undo:'<path d="M3 8a5 5 0 105-5H5M5.5 1L3 3.2 5.5 5.5"/>',
   out:'<path d="M2.5 9.5V12a1 1 0 001 1h9a1 1 0 001-1V9.5M8 2.5v7M5 6.5l3 3 3-3"/>'
 };
 const ic=(n,s=14,w=1.8)=>`<svg viewBox="0 0 16 16" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+$('.gear').innerHTML=ic('gear',16,1.5);
 
 const blurOn=k=>{const p=S.prefs.find(x=>x.id==='blur');return !!(p&&p.m&&p.m[k])};
 function blurBtn(k,txt){
