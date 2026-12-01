@@ -1290,7 +1290,7 @@ body:not(.phone) .crow>.r{order:1;max-width:36%;min-width:0;justify-content:flex
 .phone .scroll-subgrid>.stile[data-key]{position:relative;overflow:visible}
 .phone .scroll-subgrid .stile.add{height:112px}
 .sub-resize{
-  display:none;position:absolute;z-index:1;inset-inline:0;top:-3px;height:12px;
+  display:none;position:absolute;z-index:1;inset-inline:0;bottom:-3px;height:12px;
   padding:0;border:0;border-radius:var(--r);background:transparent;
   cursor:ns-resize;touch-action:none;
 }
@@ -1453,6 +1453,7 @@ const IC={
   r:'<path d="M6 3l5 5-5 5"/>',
   arr:'<path d="M3 8h9M8.5 4l4 4-4 4"/>',
   chat:'<path d="M2.5 4a1.5 1.5 0 011.5-1.5h8A1.5 1.5 0 0113.5 4v5a1.5 1.5 0 01-1.5 1.5H7L4 13v-2.5H4A1.5 1.5 0 012.5 9z"/>',
+  todayBack:'<path d="M13 4a5 5 0 0 1-5 5H3m3-3L3 9l3 3"/>',
   undo:'<path d="M3 8a5 5 0 105-5H5M5.5 1L3 3.2 5.5 5.5"/>',
   out:'<path d="M2.5 9.5V12a1 1 0 001 1h9a1 1 0 001-1V9.5M8 2.5v7M5 6.5l3 3 3-3"/>'
 };
@@ -2310,7 +2311,7 @@ function dayTaskButton(date){
   return `<button class="btn sm primary" data-act="taskNew" data-date="${date}" aria-label="Новая задача" title="Новая задача">${ic('plus',13,2.4)} Задача</button>`;
 }
 function calendarTodayButton(current){
-  return `<button class="btn sm eqb calendar-today${current?'':' primary'}" data-act="monthToday"${current?' disabled':''}>Сегодня${current?'':ic('undo',12,2.1)}</button>`;
+  return `<button class="btn sm eqb calendar-today${current?'':' primary'}" data-act="monthToday"${current?' disabled':''}>Сегодня${current?'':ic('todayBack',12,2.1)}</button>`;
 }
 function graphiteCalendarToolbar(month,date){
   return `<div class="monthbar">
@@ -2833,7 +2834,7 @@ function fitSubPreviews(){
       if(resize.panning)resize.panel.scrollTop=resize.scrollTop-dy;
       return;
     }
-    const size=Math.max(resize.min,Math.min(resize.max,Math.round(resize.height-dy)));
+    const size=Math.max(resize.min,Math.min(resize.max,Math.round(resize.height+dy)));
     if(size===resize.size)return;
     resize.size=size;
     resize.card.style.setProperty('--sub-card-height',size+'px');
@@ -2869,7 +2870,7 @@ function subTile(tile,s,m){
   const scrollable=SCROLLABLE_TILES.has(tile);
   const size=scrollable&&m==='f'?subCardSize(tile,s.key):0;
   const handles=scrollable&&m==='f'&&PHONE.matches?
-    '<button type="button" tabindex="-1" class="sub-resize" data-edge="top" aria-label="Изменить высоту карточки"></button>':'';
+    '<button type="button" tabindex="-1" class="sub-resize" data-edge="bottom" aria-label="Изменить высоту карточки"></button>':'';
   return `<div class="stile" role="button" tabindex="0" style="--c:${s.color}${size?';--sub-card-height:'+size+'px':''}" data-act="${m==='c'?'subJump':'subOpen'}" data-tile="${tile}" data-key="${esc(s.key)}" ${tile==='dela'&&m==='f'&&!s.special?'data-sphere-sort':''}>
     <div class="st-h"><i></i><b>${esc(s.name)}</b><span class="st-n${blurOn(bk)?' blur':''}">${esc(d.badge(s.key))}</span>${blurBtn(bk)}</div>
     <div class="st-b${scrollable?' sub-preview':''}${blurOn(bk)?' blur':''}" ${scrollable?`data-scroll="preview-${tile}-${m}-${esc(s.key)}"`:''}>${pv.map(x=>x.divider?'<hr class="dela-divider">':`<div class="pv${x.done?' done':''}${x.imp?' imp':''}">${esc(x.t)}</div>`).join('')||'<div class="pv hint">пусто</div>'}</div>${handles}</div>`;
