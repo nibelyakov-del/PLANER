@@ -113,8 +113,22 @@ select{padding-right:4px}
 .item.over .t{color:var(--danger)}
 .item .when{font:11.5px var(--mono);color:var(--danger)}
 .subs{margin:0 0 4px 34px;display:flex;flex-direction:column;gap:1px}
-.sub{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--fg2);padding:1px 0}
-.sub.done span{text-decoration:line-through;color:var(--fg3)}
+.sub{display:flex;align-items:center;gap:var(--control-gap);font-size:13.5px;color:var(--fg2);padding:1px 0}
+.sub.done :is(span,.subtask-label){text-decoration:line-through;color:var(--fg3)}
+.sub .chk.sm{width:16px;height:16px}
+.subtask-label{flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;overflow-wrap:anywhere}
+.subtask-entry{padding:3px 0}
+.subtask-edit{flex:1;min-width:0;margin:0}
+.subtask-edit input{width:100%;min-width:0;font:inherit}
+.phone .modal .subtask-edit input{font-size:max(16px,1em)!important}
+.subtask-entry .ic{flex:none}
+.task-schedule{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--control-gap)}
+.task-schedule>div{display:grid;grid-template-rows:auto auto;gap:var(--field-gap);min-width:0}
+.task-schedule :is(.tfield,.btn){width:100%;height:var(--row-control);min-height:var(--row-control);min-width:0}
+.task-schedule .btn{padding-inline:var(--field-gap)}
+.task-schedule .btn:disabled{opacity:.5;cursor:default}
+.phone .tile[data-tile=day] .tbtns .btn{height:56px!important;min-height:56px!important}
+.phone .daytile .tbtns svg{width:24px;height:24px;flex:none}
 .sub .when{font:11px var(--mono);color:var(--fg3)}
 
 .chk{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--fg3);background:transparent;display:inline-grid;place-items:center;padding:0;color:transparent;flex:none}
@@ -758,7 +772,7 @@ input[data-combo]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://
 .tp-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .tp-h,.tp-mb{height:40px;border:1px solid var(--line);border-radius:9px;background:var(--panel);font:13px var(--mono);color:var(--fg)}
 .tp-h.on{border-color:var(--accent);color:var(--accent)}
-.tp-m{padding:6px;border-radius:12px;background:color-mix(in srgb,var(--accent) 12%,transparent);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent)}
+.tp-m{padding:6px;border-radius:12px;background:var(--bg)}
 .tp-mb{background:var(--accent);border-color:var(--accent);color:var(--accentink);font-weight:600}
 
 /* привычки: заметная перетаскиваемая черта */
@@ -825,7 +839,7 @@ input[data-combo]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://
 .dfield:focus-within .dtxt{border-color:var(--accent)}
 .tpback{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.28)}
 .tpop{position:fixed;z-index:61;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,92vw);background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 18px 50px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:8px}
-.tpop .tp-h,.tpop .tp-mb{height:38px;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.tpop .tp-h,.tpop .tp-mb{height:38px;padding-inline:0;white-space:nowrap;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .tp-m{grid-template-columns:repeat(5,minmax(0,1fr))}
 .tp-hint{font-size:11.5px;color:var(--fg3);text-align:center}
 .tpop .fr{display:flex;gap:8px;justify-content:center}
@@ -859,8 +873,9 @@ input[data-combo]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://
 #cnt{white-space:nowrap}
 .phone #cnt{font-size:12px;padding:3px 9px}
 /* график */
-.dn.sch{background:var(--sbg);color:var(--sfg)!important;border-radius:50%;display:inline-flex!important;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 3px!important;box-sizing:border-box}
-.wk b.dn.sch{min-width:30px;height:30px}
+.daytile :is(.cal-c.mini,.wk).workday{background:var(--sbg)!important}
+.daytile :is(.cal-c.mini,.wk).workday .dn{color:var(--sfg)!important}
+.daytile :is(.cal-c.mini,.wk).workday.sel{box-shadow:inset 0 0 0 2px var(--sfg)}
 .schrows{display:flex;flex-direction:column;gap:4px}
 .schrow{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:color-mix(in srgb,var(--c) 16%,transparent);font-size:13px}
 .schrow i{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
@@ -935,7 +950,6 @@ body.mo{overflow:hidden;position:relative}
 .eqb{width:96px;height:34px;justify-content:center;padding:0}
 /* метки в клетках месяца не обрезаются */
 .cal-c.mini{overflow:visible}
-.cal-c.mini .dn.sch{height:min(26px,calc(100% - 4px));min-height:0;min-width:0;padding:0 7px!important;border-radius:999px;box-sizing:border-box}
 /* цикл */
 .cyhead{font-size:17px;font-weight:600;display:flex;flex-direction:column;gap:2px}
 .cyhead small{font-size:12.5px;font-weight:400;color:var(--fg2)}
@@ -985,8 +999,16 @@ textarea{min-height:var(--ihl)}
 div.hline{cursor:default}
 /* окно выбора времени: градиент суток по часам */
 .tpop .tp{padding:8px;border-radius:11px}
-.tpop .tp-h,.tpop .tp-mb{background:rgba(8,10,30,.38);border-color:rgba(255,255,255,.22);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)}
-.tpop .tp-h.on{background:rgba(255,255,255,.28);border-color:#fff;color:#fff}
+@media(max-width:360px){
+ .tpop{padding:var(--control-gap)}
+ .tpop .tp{padding-inline:var(--field-gap)}
+ .tpop .tp-row{column-gap:var(--field-gap)}
+}
+.tpop .tp-h,.tpop .tp-mb{
+  background:linear-gradient(to bottom,var(--hour-sky),color-mix(in srgb,var(--hour-sky) 91%,#10152c));
+  border-color:color-mix(in srgb,var(--hour-ink) 35%,transparent);color:var(--hour-ink);
+}
+.tpop .tp-h.on{border-color:var(--hour-ink);box-shadow:inset 0 0 0 1px var(--hour-ink)}
 
 /* ===== правки v35 ===== */
 .navbar .eqb{width:96px;padding:0}
@@ -1012,8 +1034,10 @@ body.phone{--row-control:40px}
 }
 :is(.subhead,.tile-h,.navbar,.prog-h,.dayblk-h,.tgh,.titem) .ic:not(.wt){width:var(--row-control);min-width:var(--row-control)}
 .navbar [data-act=monthToday]{
-  box-sizing:border-box;flex:0 0 var(--calendar-action-width);width:var(--calendar-action-width)!important;
-  min-width:var(--calendar-action-width);max-width:var(--calendar-action-width);padding:0!important;
+  box-sizing:border-box;flex:0 0 var(--calendar-today-width,var(--calendar-action-width));
+  width:var(--calendar-today-width,var(--calendar-action-width))!important;
+  min-width:var(--calendar-today-width,var(--calendar-action-width));
+  max-width:var(--calendar-today-width,var(--calendar-action-width));padding:0!important;
 }
 .fr>.tfield{width:auto;min-width:7rem}
 .prog-new{border-top:2px solid var(--accent);margin-top:14px;padding-top:12px}
@@ -1071,7 +1095,11 @@ body.phone{--row-control:40px}
 .delo-name .t{min-width:0;flex:1}
 .delo-name .delo-sphere{display:grid;place-items:center;flex:none;width:var(--bhs);min-height:var(--bhs);
   padding:0;background:transparent!important;border:0!important;box-shadow:none!important}
-.shop-edit-actions{--sq:var(--row-control);align-items:center}
+.editor-footer{--sq:var(--row-control);display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:end;margin-top:auto}
+.editor-footer>:is(.del,.sq-h){grid-column:1;grid-row:1;justify-self:start;margin:0}
+.editor-footer-actions{grid-column:2;grid-row:1;justify-content:center;min-width:0}
+.editor-footer .editor-done{grid-column:3;grid-row:1;justify-self:end}
+.editor-footer-actions .btn{min-width:0;max-width:100%;padding-inline:var(--control-gap);overflow:hidden;text-overflow:ellipsis}
 .delo .t,.crow .task-line{display:flex;align-items:baseline;gap:8px;min-width:0}
 .delo .delo-title,.delo .place,.crow .task-line .t,.crow .task-line .place{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .delo .place,.crow .task-line .place{flex:0 1 auto;max-width:46%;margin:0}
@@ -1119,7 +1147,16 @@ body.phone{--row-control:40px}
 .stile[data-key="_priority-spend"] .st-h b{color:var(--danger)}
 .stile[data-key="_spend-history"]{grid-column:1/-1}
 .spend-history-date{margin-top:var(--control-gap)}
-.task-discard{padding:8px;border:1px solid var(--line);border-radius:8px}
+.discard-overlay{position:absolute;inset:0;z-index:65;display:grid;place-items:center;padding:var(--section-gap);
+  background:var(--scrim);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.task-discard{box-sizing:border-box;width:min(100%,360px);padding:var(--section-gap);border:1px solid var(--line);
+  border-radius:var(--r);background:var(--panel2);text-align:center;display:grid;gap:var(--section-gap)}
+.task-discard h3{margin:0;font-size:var(--type-heading);font-weight:600}
+.discard-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--control-gap)}
+.discard-actions .btn{width:100%;height:var(--row-control);min-width:0;padding:0 var(--field-gap);color:var(--fg2);
+  font-size:var(--type-tile)!important}
+.discard-actions [data-act=taskKeep]{background:color-mix(in srgb,var(--ok) 15%,var(--panel))}
+.discard-actions [data-act=taskDiscard]{background:color-mix(in srgb,var(--danger) 15%,var(--panel))}
 .subgrid.dela-spheres .stile[data-key="_important"]{grid-column:1/-1}
 .stile[data-key="_important"]{background:color-mix(in srgb,var(--danger) 13%,var(--panel2))}
 .stile[data-key="_important"] .st-h b,.pv.imp,.delo.imp .t{color:var(--danger)}
@@ -1247,7 +1284,7 @@ body:not(.phone) .crow>.r{order:1;max-width:36%;min-width:0;justify-content:flex
 .month-nav .ic.month-arrow:is(:hover,:active){border-color:var(--line);background:var(--panel2);color:var(--fg2)}
 .month-nav b{font-size:var(--type-control);font-weight:600;white-space:nowrap;text-transform:capitalize}
 .phone .navbar.calendar-fixed-nav{
-  display:grid;grid-template-columns:minmax(0,1fr) max-content var(--calendar-action-width);
+  display:grid;grid-template-columns:minmax(0,1fr) max-content var(--calendar-today-width,var(--calendar-action-width));
 }
 .phone .calendar-fixed-nav .month-nav{
   --month-arrow-size:var(--row-control);
@@ -1282,7 +1319,7 @@ body:not(.phone) .crow>.r{order:1;max-width:36%;min-width:0;justify-content:flex
 .body-mobile-date>.btn{grid-column:5/span 2;justify-self:end}
 @media(max-width:400px){
  .phone .navbar:is(.calendar-fixed-nav,.calendar-date-nav){
-  margin-inline-end:calc(var(--field-gap) / 4 - var(--tile-body-inset))
+  --calendar-today-width:calc(var(--calendar-action-width) + var(--field-gap) / 4 - var(--tile-body-inset))
  }
  .phone .calendar-fixed-nav .month-nav{--month-arrow-size:clamp(16px,calc((100vw - 301px) / 2),40px)}
 }
@@ -1557,24 +1594,23 @@ function timeFld(fid,name,value){
   const v=ui.drafts[id]!==undefined?ui.drafts[id]:(value||'');
   return `<input type="hidden" id="${id}" name="${name}" value="${esc(v)}" data-draft><button type="button" class="tfield${v?'':' empty'}" data-act="tpOpen" data-id="${id}">${v?esc(v):'Время'}</button>`;
 }
-function tpGrad(){
-  const d=new Date(),doy=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);
-  const dec=23.44*Math.sin(2*Math.PI*(doy-81)/365)*Math.PI/180,lat=54.2*Math.PI/180;
-  const c=Math.max(-1,Math.min(1,-Math.tan(lat)*Math.tan(dec)));
-  const day=2*Math.acos(c)*180/Math.PI/15;
-  const rise=12-day/2,set=12+day/2,p=h=>(Math.max(0,Math.min(24,h))/24*100).toFixed(1)+'%';
-  const k=(day-7)/10;/* 0 зимой .. 1 летом */
-  const mix=(a,b)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k)).join(',');
-  const sky=mix([120,160,205],[70,170,235]);
-  return `linear-gradient(to bottom right,#0d1236 0%,#0d1236 ${p(rise-1.5)},rgb(224,138,90) ${p(rise)},rgb(${sky}) ${p(rise+2)},rgb(${sky}) ${p(set-2)},rgb(196,82,124) ${p(set)},#0d1236 ${p(set+1.5)},#0d1236 100%)`;
+const nightSky='#10152c';
+const daySky=[
+  nightSky,nightSky,nightSky,nightSky,nightSky,nightSky,nightSky,
+  '#36445a','#4f637a','#6d89a4','#90abc3','#a7c3d8','#bdd8e9','#cae0f0','#cae0f0','#cae0f0',
+  '#a6b9cb','#7d899e','#5c687e','#3e4b65','#202942',nightSky,nightSky,nightSky
+];
+function timeSky(hour){
+  const sky=daySky[hour];
+  return `style="--hour-sky:${sky};--hour-ink:${lumOf(sky)>.49?'#080f1c':'#fff'}"`;
 }
 function tpickHtml(){
   const tp=ui.tpick;const rows=[];
   for(let r=0;r<4;r++){
-    rows.push(`<div class="tp-row">${Array.from({length:6},(_,i)=>{const h=r*6+i;return `<button type="button" class="tp-h${tp.h===h?' on':''}" data-act="tpHour" data-h="${h}" data-tph="${h}">${pad(h)}:00</button>`}).join('')}</div>`);
-    if(tp.h!==null&&Math.floor(tp.h/6)===r)rows.push(`<div class="tp-row tp-m">${[10,20,30,40,50].map(m=>`<button type="button" class="tp-mb" data-act="tpMin" data-v="${pad(tp.h)}:${pad(m)}">${pad(tp.h)}:${pad(m)}</button>`).join('')}</div>`);
+    rows.push(`<div class="tp-row">${Array.from({length:6},(_,i)=>{const h=r*6+i;return `<button type="button" class="tp-h${tp.h===h?' on':''}" data-act="tpHour" data-h="${h}" data-tph="${h}" ${timeSky(h)}>${pad(h)}:00</button>`}).join('')}</div>`);
+    if(tp.h!==null&&Math.floor(tp.h/6)===r)rows.push(`<div class="tp-row tp-m" ${timeSky(tp.h)}>${[10,20,30,40,50].map(m=>`<button type="button" class="tp-mb" data-act="tpMin" data-v="${pad(tp.h)}:${pad(m)}">${pad(tp.h)}:${pad(m)}</button>`).join('')}</div>`);
   }
-  return `<div class="tpback" data-act="tpBack"></div><div class="tpop" role="dialog"><div class="tp" style="background:${tpGrad()}">${rows.join('')}</div>
+  return `<div class="tpback" data-act="tpBack"></div><div class="tpop" role="dialog"><div class="tp">${rows.join('')}</div>
   <div class="tp-hint">Нажми на час — выбрано. Задержи палец — покажу минуты.</div>
   <div class="fr"><button type="button" class="btn sm" data-act="tpClear">Без времени</button><button type="button" class="btn sm" data-act="tpBack">Закрыть</button></div></div>`;
 }
@@ -1595,8 +1631,12 @@ function ask(key,fn){
   setTimeout(()=>{if(ui.confirm===key){ui.confirm=null;scheduleRender()}},4000);
 }
 const delBtn=(key,act,attrs,label='')=>ui.confirm===key
-  ?`<button class="btn danger sq-h" data-act="${act}" ${attrs}>Удалить?</button>`
-  :`<button class="ic sq del" data-act="${act}" ${attrs} aria-label="Удалить" title="Удалить">${ic('trash',14)}</button>`;
+  ?`<button type="button" class="btn danger sq-h" data-act="${act}" ${attrs}>Удалить?</button>`
+  :`<button type="button" class="ic sq del" data-act="${act}" ${attrs} aria-label="Удалить" title="Удалить">${ic('trash',14)}</button>`;
+
+const editorFooter=({remove='',extra='',action='mclose',label='Готово',submit=false,primary=false}={})=>
+  `<div class="fr editor-footer">${remove}${extra?`<div class="fr editor-footer-actions">${extra}</div>`:''}
+    <button type="${submit?'submit':'button'}" class="btn editor-done${primary?' primary':''}"${submit?'':` data-act="${action}"`}>${label}</button></div>`;
 
 const plural=(n,a,b,c)=>{const m=n%100,k=n%10;return m>10&&m<20?c:k===1?a:k>1&&k<5?b:c};
 const daysIn=ym=>{const [y,m]=ym.split('-').map(Number);return new Date(y,m,0).getDate()};
@@ -1691,7 +1731,7 @@ function modalHtml(){
   if(!ui.modal)return '';
   const f=MODALS[ui.modal.type];if(!f)return '';
   const inner=f(ui.modal);
-  return `<div class="backdrop" ${ui.modal.type==='docView'?'data-act="mclose"':''}></div><div class="modal ${ui.modal.wide?'wide':''} ${ui.modal.cls||''}" data-scroll="modal" data-mode="${ui.modal.type}" role="dialog" aria-modal="true">${ui.modal.type!=='taskNew'?swipeCloseStrip(true):''}${inner}${swipeCloseStrip()}${ui.modal.discard?discardPrompt():''}<button class="ic mx" data-act="mclose" aria-label="Закрыть">${ic('x',15)}</button></div>`;
+  return `<div class="backdrop" ${ui.modal.type==='docView'?'data-act="mclose"':''}></div><div class="modal ${ui.modal.wide?'wide':''} ${ui.modal.cls||''}" data-scroll="modal" data-mode="${ui.modal.type}" role="dialog" aria-modal="true"${ui.modal.discard?' inert':''}>${ui.modal.type!=='taskNew'?swipeCloseStrip(true):''}${inner}${swipeCloseStrip()}<button class="ic mx" data-act="mclose" aria-label="Закрыть">${ic('x',15)}</button></div>${ui.modal.discard?discardPrompt():''}`;
 }
 const PHONE=window.matchMedia('(max-width:700px)');
 PHONE.addEventListener('change',()=>scheduleRender());
@@ -1840,7 +1880,7 @@ document.addEventListener('submit',e=>{
 document.addEventListener('keydown',e=>{
   if(e.key!=='Escape')return;
   if(ui.tpick){ui.tpick=null;scheduleRender();e.preventDefault()}
-  else if(ui.modal){swipeCloseTask();e.preventDefault()}
+  else if(ui.modal){if(ui.modal.discard)acts.taskKeep();else swipeCloseTask();e.preventDefault()}
   else if(ui.open){if(ui.sub[ui.open]){ui.sub[ui.open]=null}else if(ui.open==='history'&&ui.histDay){ui.histDay=null}else ui.open=null;scheduleRender()}
 });
 function openModal(m){ui.modal=m;ui.focusModal=true;scheduleRender()}
@@ -2016,18 +2056,18 @@ acts.habCell=el=>{
 };
 
 /* ================= common entry rows ================= */
-function subsHtml(e){
+function subsHtml(e,color=sphereColor(e.sphere)){
   if(e.kind!=='task'||!e.subs.length)return '';
   return `<div class="subs">${e.subs.map(s=>`<div class="sub ${s.done?'done':''}">
-    <button class="chk sm ${s.done?'on':''}" style="--c:${sphereColor(e.sphere)}" data-act="toggleSubtask" data-id="${e.id}" data-sid="${s.id}" aria-label="Подзадача">${ic('check',9,2.4)}</button><span>${esc(s.t)}</span></div>`).join('')}</div>`;
+    <button class="chk sm ${s.done?'on':''}" style="--c:${color}" data-act="toggleSubtask" data-id="${e.id}" data-sid="${s.id}" aria-label="Подзадача">${ic('check',9,2.4)}</button><span class="subt">${esc(s.t)}</span></div>`).join('')}</div>`;
 }
 /* телефон: компактная задача в календаре, по нажатию 4 кнопки, удержание = выбор для переноса */
 function calTaskRow(e,o,c){
   const open=!!o.always||!!ui.rowOpen[e.id];
   const when=o.showDate&&e.date&&e.date<today()?`<span class="when record-extra" hidden>${fmtShort(e.date)}</span>`:'';
   const buf=ui.buf&&ui.buf.id===e.id;
-  const btns=`<div class="tbtns"><button class="btn sm primary" data-act="calDone" data-day="${o.viewDate||ui.selDay||today()}" data-id="${e.id}" title="${e.done?'Вернуть':'Сделано'}" aria-label="${e.done?'Вернуть':'Сделано'}">${ic(e.done?'undo':'check',17,2)}<span>${e.done?'Вернуть':'Сделано'}</span></button><button class="btn sm" data-act="postTomorrow" data-id="${e.id}" title="Завтра" aria-label="Завтра">${ic('arr',17,2)}<span>Завтра</span></button><button class="btn sm" data-act="calRemove" data-id="${e.id}" title="Убрать" aria-label="Убрать">${ic('out',17,2)}<span>Убрать</span></button><button class="btn sm" data-act="editTask" data-day="${o.viewDate||ui.selDay||today()}" data-id="${e.id}" title="Изменить" aria-label="Изменить">${ic('edit',17,2)}<span>Изменить</span></button>${e.contact?`<button class="btn sm" data-act="contactOpen" data-id="${e.id}" title="Связаться" aria-label="Связаться">${ic('chat',17,2)}<span>Связаться</span></button>`:''}</div>`;
-  const exp=open?`<div class="subs">${(e.subs||[]).map(s=>`<div class="sub ${s.done?'done':''}"><button class="chk sm ${s.done?'on':''}" style="--c:${c}" data-act="toggleSubtask" data-id="${e.id}" data-sid="${s.id}" aria-label="Подзадача">${ic('check',9,2.4)}</button><span class="subt">${esc(s.t)}</span></div>`).join('')}</div>${o.always?'':btns}`:'';
+  const btns=`<div class="tbtns"><button class="btn sm primary" data-act="calDone" data-day="${o.viewDate||ui.selDay||today()}" data-id="${e.id}" title="${e.done?'Вернуть':'Сделано'}" aria-label="${e.done?'Вернуть':'Сделано'}">${ic(e.done?'undo':'check',17,2)}</button><button class="btn sm" data-act="postTomorrow" data-id="${e.id}" title="Завтра" aria-label="Завтра">${ic('arr',17,2)}</button><button class="btn sm" data-act="calRemove" data-id="${e.id}" title="Убрать" aria-label="Убрать">${ic('out',17,2)}</button><button class="btn sm" data-act="editTask" data-day="${o.viewDate||ui.selDay||today()}" data-id="${e.id}" title="Изменить" aria-label="Изменить">${ic('edit',17,2)}</button>${e.contact?`<button class="btn sm" data-act="contactOpen" data-id="${e.id}" title="Связаться" aria-label="Связаться">${ic('chat',17,2)}</button>`:''}</div>`;
+  const exp=open?subsHtml(e,c)+(o.always?'':btns):'';
   return `<div class="item crow record-line${e.time?'':' nt'}${e.done?' done':''}${o.over?' over':''}${e.imp?' imp':''}${open?' open':''}${buf?' buf':''}" style="--c:${c}" data-act="taskTap" data-id="${e.id}" data-press="${e.id}">
     <span class="time">${e.time?esc(e.time):''}</span>
     <span class="tw"><span class="task-line"><span class="t record-title" title="${esc(e.title)}">${esc(e.title)}</span>${recordExtra(e.place,'place')}</span></span>
@@ -2292,12 +2332,12 @@ function calendarDot(entries,date,t){
 function miniCell(date,dn,sel,t,outside=false){
   const ents=entriesOn(date),{dot,edges,detail}=calendarDot(ents,date,t);
   const sc=schedStyle(date);
-  return `<button class="cal-c mini${outside?' outside-month':''}${date===t?' today':''}${date===sel?' sel':''}" data-act="pickDay" data-date="${date}" aria-label="${fmtLong(date)}${ents.length?', есть записи':''}${detail}"><span class="dn${sc.c}"${sc.s}>${dn}</span>${dot}${edges}</button>`;
+  return `<button class="cal-c mini${outside?' outside-month':''}${date===t?' today':''}${date===sel?' sel':''}${sc.c}"${sc.s} data-act="pickDay" data-date="${date}" aria-label="${fmtLong(date)}${ents.length?', есть записи':''}${detail}"><span class="dn">${dn}</span>${dot}${edges}</button>`;
 }
 function weekCell(date,sel,t,i,outside=false,transition=""){
   const {dot,edges,detail}=calendarDot(entriesOn(date),date,t);
   const sc=schedStyle(date);
-  return `<button class="wk${date===t?' today':''}${date===sel?' sel':''}${outside?' outside-month':''}${transition?' '+transition:''}" data-act="pickDay" data-date="${date}" aria-label="${WD[i]}, ${fmtLong(date)}${detail}"><b class="dn${sc.c}"${sc.s}>${+date.slice(8)}</b><span class="wdot">${dot}</span>${edges}</button>`;
+  return `<button class="wk${date===t?' today':''}${date===sel?' sel':''}${outside?' outside-month':''}${transition?' '+transition:''}${sc.c}"${sc.s} data-act="pickDay" data-date="${date}" aria-label="${WD[i]}, ${fmtLong(date)}${detail}"><b class="dn">${+date.slice(8)}</b><span class="wdot">${dot}</span>${edges}</button>`;
 }
 const fullWeekday=new Intl.DateTimeFormat('ru-RU',{weekday:'long'});
 function dateBtn(sel){
@@ -2429,6 +2469,18 @@ forms.addTask=(f,fd)=>{
 /* ---------- окно задачи ---------- */
 acts.editTask=el=>openModal({type:'task',id:el.dataset.id,calendarDay:el.dataset.day});
 acts.toggleImp=el=>store.upd('tasks',el.dataset.id,n=>{n.imp=!n.imp});
+const subtaskEditKey=id=>'tk-'+id+'-sub-edit';
+function taskSubtaskHtml(t,s,editing){
+  const attrs=`data-id="${esc(t.id)}" data-sid="${esc(s.id)}"`;
+  const fieldId=subtaskEditKey(t.id);
+  const title=editing?`<form class="subtask-edit" data-submit="editSubtask">
+    <input id="${fieldId}" name="text" data-draft data-subtask-editor ${attrs} aria-label="Текст подзадачи"
+      value="${esc(ui.drafts[fieldId]??s.t)}" required></form>`
+    :`<button type="button" class="subtask-label" data-act="editSubtask" ${attrs}>${esc(s.t)}</button>`;
+  return `<div class="sub subtask-entry${s.done?' done':''}">
+    <button type="button" class="chk sm${s.done?' on':''}" style="--c:${sphereColor(t.sphere)}" data-act="toggleSubtask" ${attrs} aria-label="Подзадача" aria-pressed="${!!s.done}">${ic('check',9,2.4)}</button>
+    ${title}${editing?`<button type="button" class="ic sm" data-act="taskSubDelete" ${attrs} aria-label="Удалить подзадачу">${ic('x',12)}</button>`:''}</div>`;
+}
 MODALS.task=m=>{
   const t=S.tasks.find(x=>x.id===m.id);
   if(!t)return '<h3>Задача не найдена</h3>';
@@ -2437,21 +2489,21 @@ MODALS.task=m=>{
   <label class="l">Название<input id="${fid}-title" data-chg="taskField" data-id="${t.id}" data-f="title" value="${esc(t.title)}" data-af></label>
   <div class="fr sphrow"><label class="l">Сфера${sphereField(`<input id="${fid}-sphere" data-combo="sph" autocomplete="off" data-chg="taskField" data-id="${t.id}" data-f="sphere" value="${esc(sphereName(taskSphere(t)))}">`)}</label>
     ${impBox(`id="${fid}-imp" data-chg="taskField" data-id="${t.id}" data-f="imp"`,!!t.imp)}</div>
+  <div class="sec"><div class="sec-h">Подзадачи<b>${(t.subs||[]).length}</b></div>
+    ${(t.subs||[]).map(s=>taskSubtaskHtml(t,s,m.subtaskEdit===s.id)).join('')}
+    <form class="qa-row" id="${fid}-sf" data-submit="addSubtask" data-id="${t.id}" style="margin-top:6px">${fld(fid+'-sf','t',{ph:'Новая подзадача…'})}<button class="btn" aria-label="Добавить подзадачу">${ic('plus',13,2.2)}</button></form></div>
   <label class="l">Место<input id="${fid}-place" data-chg="taskField" data-id="${t.id}" data-f="place" value="${esc(t.place||'')}" placeholder="Адрес или название"></label>
   ${t.contact||ui.drafts[fid+'-cton']?`<label class="l">Связаться: номер телефона или ссылка<input id="${fid}-contact" data-chg="taskField" data-id="${t.id}" data-f="contact" value="${esc(t.contact||'')}" placeholder="+7 900 000-00-00 или t.me/ник" inputmode="url"></label>`:`<button type="button" class="btn sm" data-act="contactEditOn" data-fid="${fid}" style="align-self:flex-start">Нужно ли связаться?</button>`}
-  <div class="sec"><div class="sec-h">Подзадачи<b>${(t.subs||[]).length}</b></div>
-    ${(t.subs||[]).map(s=>`<div class="sub ${s.done?'done':''}" style="padding:3px 0">
-      <button class="chk sm ${s.done?'on':''}" style="--c:${sphereColor(t.sphere)}" data-act="toggleSubtask" data-id="${t.id}" data-sid="${s.id}">${ic('check',9,2.4)}</button>
-      <span style="flex:1">${esc(s.t)}</span>
-      <button class="ic sm" data-act="subDel" data-id="${t.id}" data-sid="${s.id}" aria-label="Удалить подзадачу">${ic('x',12)}</button></div>`).join('')}
-    <form class="qa-row" id="${fid}-sf" data-submit="addSubtask" data-id="${t.id}" style="margin-top:6px">${fld(fid+'-sf','t',{ph:'Новая подзадача…'})}<button class="btn" aria-label="Добавить подзадачу">${ic('plus',13,2.2)}</button></form></div>
   ${taskRepeatsForm(t)}
   <form class="sec" id="${fid}-sch" data-submit="schedTask" data-id="${t.id}"><div class="sec-h">В календаре${t.date?`<b>${fmtLong(t.date)}${t.time?', '+t.time:''}</b>`:'<b>не стоит</b>'}</div>
-    <div class="fr"><label class="l">Дата${fld(fid+'-sch','date',{type:'date',value:t.date||'',attrs:'data-chg="taskSched" data-id="'+t.id+'"'})}</label>
-      <div class="l">Время${timeFld(fid+'-sch','time',t.time||'')}</div></div>
-    ${t.date?`<div class="fr"><button type="button" class="btn" data-act="unschedTask" data-id="${t.id}">Убрать из календаря</button></div>`:''}
+    <div class="task-schedule">
+      <div><label class="l">Дата${fld(fid+'-sch','date',{type:'date',value:t.date||'',attrs:'data-chg="taskSched" data-id="'+t.id+'"'})}</label>
+        <button type="button" class="btn" data-act="unschedTask" data-id="${t.id}"${t.date?'':' disabled'}>Убрать из календаря</button></div>
+      <div><div class="l">Время${timeFld(fid+'-sch','time',t.time||'')}</div>
+        <button type="button" class="btn" data-act="clearTaskTime" data-id="${t.id}"${t.time?'':' disabled'}>Убрать время</button></div>
+    </div>
     <span class="hint">Дата и время сохраняются сразу. Время можно не указывать, тогда дело ляжет в «Без времени».</span></form>
-  <div class="fr" style="justify-content:space-between"><div class="fr" style="flex:0 0 auto"><button class="btn" data-act="mclose">Готово</button><button class="btn" data-act="taskDone" data-id="${t.id}">${ic('check',13,2.2)} ${t.done?'Вернуть в работу':'Выполнено'}</button></div>${delBtn('task-'+t.id,'taskDel','data-id="'+t.id+'"')}</div>`;
+  ${editorFooter({action:'taskFinish',remove:delBtn('task-'+t.id,'taskDel','data-id="'+t.id+'"'),extra:`<button class="btn" data-act="taskDone" data-id="${t.id}">${ic('check',13,2.2)} ${t.done?'Вернуть в работу':'Выполнено'}</button>`})}`;
 };
 chg.taskField=el=>{
   const f=el.dataset.f,v=el.value;
@@ -2494,13 +2546,49 @@ function clearTaskDate(id){
   setCalendarDate(id,null,'');
 }
 acts.unschedTask=el=>{clearTaskDate(el.dataset.id);toast('Убрано из календаря')};
+acts.clearTaskTime=el=>{
+  const id=el.dataset.id;
+  delete ui.drafts['tk-'+id+'-sch-time'];
+  store.upd('tasks',id,t=>{t.time='';if(t.prev)t.prev.time=''});
+};
 acts.taskDone=el=>{const t=S.tasks.find(x=>x.id===el.dataset.id);if(t){setTaskDone(t.id,!t.done,false,ui.modal.calendarDay||today());closeModal()}};
 forms.addSubtask=(f,fd)=>{
   const v=(fd.t||'').trim();if(!v)return;
   store.upd('tasks',f.dataset.id,n=>{n.subs=n.subs||[];n.subs.push({id:uid(),t:v,done:false})});
   clearDrafts(f.id+'-');
 };
-acts.subDel=el=>store.upd('tasks',el.dataset.id,n=>{n.subs=n.subs.filter(s=>s.id!==el.dataset.sid)});
+function closeSubtaskEditor(m){
+  delete ui.drafts[subtaskEditKey(m.id)];
+  m.subtaskEdit=null;
+}
+function saveTaskSubtask(input){
+  const text=input.value.trim();
+  if(!text){toast('Введи текст подзадачи',1);input.focus();return false}
+  const {id,sid}=input.dataset;
+  closeSubtaskEditor(ui.modal);
+  store.upd('tasks',id,t=>{const sub=t.subs.find(s=>s.id===sid);if(sub)sub.t=text});
+  return true;
+}
+acts.editSubtask=el=>{
+  const previous=$('#modal [data-subtask-editor]');
+  if(previous&&!saveTaskSubtask(previous))return;
+  ui.modal.subtaskEdit=el.dataset.sid;
+  flushRender();
+  const input=$('#modal [data-subtask-editor]');
+  input?.focus();input?.setSelectionRange(input.value.length,input.value.length);
+};
+forms.editSubtask=f=>saveTaskSubtask(f.querySelector('[data-subtask-editor]'));
+acts.taskFinish=()=>{
+  const input=$('#modal [data-subtask-editor]');
+  if(input&&!saveTaskSubtask(input))return;
+  if(input)flushRender();
+  swipeCloseTask();
+};
+acts.taskSubDelete=el=>{
+  const {id,sid}=el.dataset;
+  if(ui.modal?.subtaskEdit===sid)closeSubtaskEditor(ui.modal);
+  store.upd('tasks',id,t=>{t.subs=t.subs.filter(s=>s.id!==sid)});
+};
 acts.taskDel=el=>ask('task-'+el.dataset.id,()=>{
   const t=S.tasks.find(x=>x.id===el.dataset.id);
   histDel('h-t-'+el.dataset.id);
@@ -2706,7 +2794,7 @@ MODALS.habitEdit=m=>{
   <div class="l">Тип<div class="seg">${['do','not'].map(k=>`<label><input type="radio" name="hk-${h.id}" value="${k}" ${((h.kind||'do')===k)?'checked':''} data-chg="habitKind" data-id="${h.id}"><span>${k==='do'?'Делать':'Не делать'}</span></label>`).join('')}</div></div>
   <div class="l">Дни недели ${weekChips(fid,h.days||[],{chg:'habitDays',id:h.id})}
     <span class="hint">Серия: ${habitStreak(h)}. Изменение дней применяется к сетке сразу, отметки сохраняются.</span></div>
-  <div class="fr" style="justify-content:space-between"><button class="btn" data-act="mclose">Готово</button>${delBtn('hab-'+h.id,'habDel','data-id="'+h.id+'"')}</div>`;
+  ${editorFooter({remove:delBtn('hab-'+h.id,'habDel','data-id="'+h.id+'"')})}`;
 };
 chg.habitName=el=>{const v=el.value.trim();if(v)store.upd('habits',el.dataset.id,n=>{n.name=v})};
 chg.habitDays=el=>{
@@ -2991,7 +3079,7 @@ MODALS.subEdit=m=>{
   <label class="l">Название<input id="sbe-${esc(m.key)}" data-chg="subName" ${a} value="${esc(it.name)}" data-af></label>
   <div class="l">Цвет${swatches(it.color,'subColor',a)}
     <span class="hint">${d.colorHint||''}</span></div>
-  <div class="fr" style="justify-content:space-between"><button class="btn" data-act="mclose">Готово</button>${delBtn('sub-'+m.key,'subDel',a)}</div>`;
+  ${editorFooter({remove:delBtn('sub-'+m.key,'subDel',a)})}`;
 };
 chg.subName=el=>{
   const d=SUBDEF[el.dataset.tile];const v=el.value.trim();
@@ -3092,7 +3180,7 @@ MODALS.idea=m=>{
     <div class="fr"><label class="l">Дата<input type="date" id="${fid}-date" data-chg="ideaDate" data-id="${i.id}" data-f="date" value="${esc(t?.date||'')}"></label>
     <label class="l">Время<input type="time" id="${fid}-time" data-chg="ideaDate" data-id="${i.id}" data-f="time" value="${esc(t?.time||'')}"></label></div>
     <span class="hint">С датой идея становится задачей: появляется в «Месяце» и «Сегодня». Облачко остаётся, пока задача не выполнена.</span></div>
-  <div class="fr" style="justify-content:space-between"><div class="fr" style="flex:0 0 auto"><button class="btn" data-act="mclose">Готово</button><button class="btn" data-act="ideaDone" data-id="${i.id}">${ic('check',13,2.2)} Сделано</button></div>${delBtn('idea-'+i.id,'ideaDel','data-id="'+i.id+'"')}</div>`;
+  ${editorFooter({remove:delBtn('idea-'+i.id,'ideaDel','data-id="'+i.id+'"'),extra:`<button class="btn" data-act="ideaDone" data-id="${i.id}">${ic('check',13,2.2)} Сделано</button>`})}`;
 };
 chg.ideaField=el=>{
   const f=el.dataset.f,v=el.value;
@@ -3227,7 +3315,7 @@ MODALS.insight=m=>{
   const i=S.insights.find(x=>x.id===m.id);if(!i)return '<h3>Не найдено</h3>';
   return `<h3>Инсайд</h3>
   <textarea id="in-${i.id}" data-chg="insText" data-id="${i.id}" data-af style="min-height:120px;font-size:15px">${esc(i.text)}</textarea>
-  <div class="fr" style="justify-content:space-between"><div class="fr" style="flex:0 0 auto"><button class="btn" data-act="mclose">Готово</button><button class="btn" data-act="insPin" data-id="${i.id}">${ic('star',13)} ${i.pin?'Из избранного':'В избранное'}</button></div>${delBtn('ins-'+i.id,'insDel','data-id="'+i.id+'"')}</div>`;
+  ${editorFooter({remove:delBtn('ins-'+i.id,'insDel','data-id="'+i.id+'"'),extra:`<button class="btn" data-act="insPin" data-id="${i.id}">${ic('star',13)} ${i.pin?'Из избранного':'В избранное'}</button>`})}`;
 };
 chg.insText=el=>{const v=el.value.trim();if(v)store.upd('insights',el.dataset.id,n=>{n.text=v})};
 acts.insDel=el=>ask('ins-'+el.dataset.id,()=>{store.del('insights',el.dataset.id);closeModal()});
@@ -3378,8 +3466,7 @@ MODALS.shop=m=>{
     <label class="l">Время${timeFld(fid+'-sch','time',t?.time||'')}</label>
     <button class="btn">${t&&t.date?'Перенести':'В календарь'}</button>${t&&t.date?`<button type="button" class="btn" data-act="unschedShop" data-id="${s.id}">Убрать дату</button>`:''}</div>
     <span class="hint">С датой покупка появится в календаре. Выполнишь задачу, и покупка отметится купленной.</span></form>
-  <div class="fr shop-edit-actions"><button class="btn" data-act="mclose">Готово</button>
-    ${spendPriorityButton(s.id,s.imp)}${delBtn('shop-'+s.id,'shopDel','data-id="'+esc(s.id)+'"')}</div>`;
+  ${editorFooter({remove:delBtn('shop-'+s.id,'shopDel','data-id="'+esc(s.id)+'"'),extra:spendPriorityButton(s.id,s.imp)})}`;
 };
 chg.shopField=el=>{
   const f=el.dataset.f,v=el.value.trim();
@@ -3794,8 +3881,7 @@ MODALS.doc=m=>{
     <div class="l">Файлы
       <div class="files">${d.files.map((f,i)=>`<div class="file">${fileThumb(f)}<a href="${blobUrl(f.id)}" target="_blank" rel="noopener noreferrer">${esc(f.name)}</a><button type="button" class="ic sm" data-act="docFileDel" data-i="${i}" aria-label="Убрать файл">${ic('x',12)}</button></div>`).join('')}</div>
       ${(assetsCap||STANDALONE)?`<input type="file" id="dc-file" multiple data-chg="docFiles" accept="image/*,application/pdf,.csv,.json,.md,.txt">`:'<span class="hint">Загрузка файлов недоступна в этом режиме, запись сохранится без вложений.</span>'}</div>
-    <div class="fr" style="justify-content:space-between"><div class="fr" style="flex:0 0 auto"><button class="btn primary">Сохранить</button><button type="button" class="btn" data-act="mclose">Отмена</button></div>
-      ${d.isNew?'':delBtn('doc-'+d.id,'docDel','data-id="'+d.id+'"')}</div></form>`;
+    ${editorFooter({submit:true,primary:true,label:'Сохранить',remove:d.isNew?'':delBtn('doc-'+d.id,'docDel','data-id="'+d.id+'"'),extra:'<button type="button" class="btn" data-act="mclose">Отмена</button>'})}</form>`;
 };
 chg.docFiles=async el=>{const m=ui.modal;if(!m||m.type!=='doc')return;const fs=[...el.files];el.value='';await uploadFiles(fs,m)};
 acts.docFileDel=el=>{const m=ui.modal;m.draft.files.splice(+el.dataset.i,1);scheduleRender()};
@@ -3896,7 +3982,7 @@ MODALS.subscrEdit=m=>{
   <label class="l">Название<input id="se-${x.id}-name" ${a} data-f="name" value="${esc(x.name)}" data-af></label>
   <div class="fr"><label class="l">Число месяца<input id="se-${x.id}-day" ${a} data-f="day" value="${esc(x.day)}" inputmode="numeric"></label>
     <label class="l">Сумма, ₽<input id="se-${x.id}-amount" ${a} data-f="amount" value="${esc(x.amount??'')}" inputmode="decimal"></label></div>
-  <div class="fr" style="justify-content:space-between"><button class="btn" data-act="mclose">Готово</button>${delBtn('subscr-'+x.id,'subscrDel','data-id="'+x.id+'"')}</div>`;
+  ${editorFooter({remove:delBtn('subscr-'+x.id,'subscrDel','data-id="'+x.id+'"')})}`;
 };
 chg.subscrField=el=>{
   const f=el.dataset.f,v=el.value.trim();
@@ -4033,7 +4119,7 @@ acts.tgEdit=el=>openModal({type:'tgEdit',id:el.dataset.id});
 MODALS.tgEdit=m=>{
   const g=S.tgroups.find(x=>x.id===m.id);if(!g)return '<h3>Не найдено</h3>';
   return `<h3>Группа</h3><label class="l">Название<input id="tge-${g.id}" data-chg="tgName" data-id="${g.id}" value="${esc(g.name)}" data-af></label>
-  <div class="fr" style="justify-content:space-between"><button class="btn" data-act="mclose">Готово</button>${delBtn('tg-'+g.id,'tgDel','data-id="'+g.id+'"')}</div>`;
+  ${editorFooter({remove:delBtn('tg-'+g.id,'tgDel','data-id="'+g.id+'"')})}`;
 };
 chg.tgName=el=>{const v=el.value.trim();if(v)store.upd('tgroups',el.dataset.id,n=>{n.name=v})};
 acts.tgDel=el=>ask('tg-'+el.dataset.id,()=>{S.tripitems.filter(i=>i.grp===el.dataset.id).forEach(i=>store.del('tripitems',i.id));store.del('tgroups',el.dataset.id);closeModal()});
@@ -4112,7 +4198,7 @@ MODALS.noteEdit=m=>{
   return `<h3>Мысль</h3>
   <textarea id="ne-${n.id}-x" ${a} data-f="text" data-af style="min-height:180px;font-size:15px" placeholder="Первая строка будет заголовком">${esc(noteFull(n))}</textarea>
   <label class="l">Категория${noteCatSel('ne-'+n.id+'-c',n.cat,`data-chg="noteCat" data-id="${n.id}"`)}</label>
-  <div class="fr" style="justify-content:space-between"><button class="btn" data-act="mclose">Готово</button>${delBtn('note-'+n.id,'noteDel','data-id="'+n.id+'"')}</div>`;
+  ${editorFooter({remove:delBtn('note-'+n.id,'noteDel','data-id="'+n.id+'"')})}`;
 };
 chg.noteField=el=>{const v=el.value.trim();if(!v)return;store.upd('notes',el.dataset.id,n=>{n.text=v;n.one=1;delete n.title})};
 chg.noteCat=el=>{if(S.notecats.some(c=>c.id===el.value))store.upd('notes',el.dataset.id,n=>{n.cat=el.value})};
@@ -4156,7 +4242,7 @@ MODALS.bday=m=>{
       <label class="l">Месяц<select id="bd-mo" name="mo" data-draft>${MONG.map((n,i)=>`<option value="${i+1}"${String(i+1)===mo?' selected':''}>${n}</option>`).join('')}</select></label>
       <label class="l">Год (необяз.)${fld(fid,'year',{type:'number',attrs:'min="1900" max="2100"',ph:'1990',value:b&&b.year?String(b.year):''})}</label></div>
     <label class="l">Подарок${fld(fid,'note',{type:'textarea',ph:'Подарок',value:b?b.note||'':''})}</label>
-    <div class="fr" style="justify-content:space-between"><span class="fr"><button class="btn primary">${b?'Сохранить':'Добавить'}</button><button type="button" class="btn" data-act="mclose">Отмена</button></span>${b?delBtn('bd-'+b.id,'bdDel','data-id="'+b.id+'"'):''}</div></form>`;
+    ${editorFooter({submit:true,primary:true,label:`${b?'Сохранить':'Добавить'}`,remove:b?delBtn('bd-'+b.id,'bdDel','data-id="'+b.id+'"'):'',extra:'<button type="button" class="btn" data-act="mclose">Отмена</button>'})}</form>`;
 };
 forms.saveBday=(f,fd)=>{
   const name=(fd.name||'').trim(),day=+fd.day,mo=+fd.mo,year=fd.year?+fd.year:null;
@@ -4189,9 +4275,9 @@ function lumOf(c){const m=/^#([0-9a-f]{6})$/i.exec(c||'');if(!m)return .3;const 
 function schedStyle(date){
   const ms=schedMarks(date);if(!ms.length)return {c:'',s:''};
   const cols=ms.map(x=>x.g.color||'#888');
-  const bg=cols.length===1?cols[0]:'conic-gradient('+cols.map((c,i)=>`${c} ${i*100/cols.length}% ${(i+1)*100/cols.length}%`).join(',')+')';
+  const bg=cols.length===1?cols[0]:'linear-gradient(to right,'+cols.map((c,i)=>`${c} ${i*100/cols.length}% ${(i+1)*100/cols.length}%`).join(',')+')';
   const fg=cols.reduce((a,c)=>a+lumOf(c),0)/cols.length>0.62?'#1a1a1a':'#fff';
-  return {c:' sch',s:` style="--sbg:${bg};--sfg:${fg}"`};
+  return {c:' workday',s:` style="--sbg:${bg};--sfg:${fg}"`};
 }
 function schedRows(date){
   const ms=schedMarks(date);
@@ -4264,7 +4350,7 @@ MODALS.sched=m=>{
         :`<label class="l">На сколько месяцев<select id="sg-months" name="months" data-draft>${[1,2,3,6,12].map(n=>`<option value="${n}"${String(ui.drafts['sg-months']||3)===String(n)?' selected':''}>${n}</option>`).join('')}</select></label>`}</div>
     <div class="fr"><div class="l">С${timeFld(fid,'from',g?g.from:'')}</div><div class="l">До${timeFld(fid,'to',g?g.to:'')}</div></div>
     <label class="chkrow"><input type="checkbox" id="sg-show" name="show" data-draft ${(ui.drafts['sg-show']!==undefined?ui.drafts['sg-show']:(g?g.show!==false:true))?'checked':''}> Показывать в календаре</label>
-    <div class="fr" style="justify-content:space-between"><span class="fr"><button class="btn primary">${g?'Сохранить':'Создать'}</button><button type="button" class="btn" data-act="mclose">Отмена</button></span>${g?delBtn('sg-'+g.id,'schedDel','data-id="'+g.id+'"'):''}</div></form>`;
+    ${editorFooter({submit:true,primary:true,label:`${g?'Сохранить':'Создать'}`,remove:g?delBtn('sg-'+g.id,'schedDel','data-id="'+g.id+'"'):'',extra:'<button type="button" class="btn" data-act="mclose">Отмена</button>'})}</form>`;
 };
 forms.saveSched=(f,fd)=>{
   const name=(fd.name||'').trim();if(!name)return;
@@ -4453,7 +4539,7 @@ MODALS.settings=()=>{
   const p=ui.setPage;
   const back=`<button class="btn sm" data-act="setPage" data-p="">${ic('l',12,2)} Настройки</button>`;
   if(p==='navigation')return `<div class="fr">${back}</div>`+plannerNavigation();
-  const doneLayout='<div class="fr"><button class="btn primary" data-act="mclose">Готово</button></div>';
+  const doneLayout=editorFooter({primary:true});
   if(p==='layout'&&PHONE.matches){
     const {vis,hid}=phoneOrder();
     const row=(id,i,hidden)=>{const t=tileById(id);return `<div class="phrow"><button class="slot${!hidden&&ui.swapSel===i?' sel':''}" data-act="${hidden?'noop':'phSlotPick'}" data-i="${i}"><small>${hidden?'·':i+1}</small>${esc(t?t.title:id)}</button>${id==='day'?'':`<button class="btn sm" data-act="${hidden?'phShow':'phHide'}" data-id="${id}">${hidden?'Вернуть':'Скрыть'}</button>`}</div>`};
@@ -5444,9 +5530,14 @@ document.addEventListener('planner-render',()=>{
 });
 function modalHasDraft(m){
   if(modalDraftData(m)!==m.swipeData||m.loadingPhoto)return true;
+  const subtask=$('#modal [data-subtask-editor]');
+  if(subtask){
+    const original=S.tasks.find(t=>t.id===m.id)?.subs.find(s=>s.id===m.subtaskEdit);
+    if(subtask.value.trim()!==original?.t)return true;
+  }
   return Object.entries(modalDraftControls()).some(([key,value])=>{
     const el=document.getElementById(key);
-    if(el?.closest('[data-submit=schedTask]'))return false;
+    if(el?.matches('[data-subtask-editor]')||el?.closest('[data-submit=schedTask]'))return false;
     if(el?.hasAttribute('data-chg')&&!el.hasAttribute('data-draft')&&!el.closest('form[data-submit]'))return false;
     return Object.hasOwn(m.swipeBaseline||{},key)?value!==m.swipeBaseline[key]:Boolean(value);
   });
@@ -5455,13 +5546,23 @@ function swipeCloseStrip(top=false){
   return `<div class="modal-swipe-row"${top?' data-edge="top"':''}><span data-task-swipe aria-hidden="true"></span></div>`;
 }
 function discardPrompt(){
-  return `<div class="task-discard" role="alert"><b>Закрыть без сохранения?</b><div class="fr">
-    <button type="button" class="btn" data-act="taskKeep">Продолжить редактирование</button>
-    <button type="button" class="btn danger" data-act="taskDiscard">Закрыть</button>
-  </div></div>`;
+  return `<div class="discard-overlay"><section class="task-discard" role="alertdialog" aria-modal="true" aria-labelledby="discard-title">
+    <h3 id="discard-title">Продолжить без изменений</h3><div class="discard-actions">
+      <button type="button" class="btn" data-act="taskKeep">Продолжить</button>
+      <button type="button" class="btn" data-act="taskDiscard">Закрыть</button>
+    </div></section></div>`;
 }
-acts.taskKeep=()=>{if(ui.modal){ui.modal.discard=false;$('#modal .task-discard')?.remove()}};
-acts.taskDiscard=()=>{if(ui.modal)closeModal()};
+acts.taskKeep=()=>{
+  const m=ui.modal;
+  if(!m?.discard)return;
+  m.discard=false;
+  $('#modal .discard-overlay')?.remove();
+  $('#modal .modal').inert=false;
+  renderedModalMarkup=modalHtml();
+  if(m.discardFocus?.isConnected)m.discardFocus.focus({preventScroll:true});
+  m.discardFocus=null;
+};
+acts.taskDiscard=()=>{if(ui.modal?.discard)closeModal()};
 function swipeCloseTask(){
   const m=ui.modal;
   if(!m||m.discard)return;
@@ -5469,8 +5570,11 @@ function swipeCloseTask(){
   if(!modalHasDraft(m)){closeModal();return}
   m.discard=true;
   const modal=$('#modal .modal');
-  modal.insertAdjacentHTML('beforeend',discardPrompt());
-  modal.querySelector('.task-discard').scrollIntoView({block:'nearest'});
+  m.discardFocus=modal.contains(document.activeElement)?document.activeElement:null;
+  modal.inert=true;
+  $('#modal').insertAdjacentHTML('beforeend',discardPrompt());
+  renderedModalMarkup=modalHtml();
+  $('#modal [data-act=taskKeep]').focus({preventScroll:true});
 }
 
 let taskSwipe=null;
