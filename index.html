@@ -1282,11 +1282,12 @@ body:not(.phone) .crow>.r{order:1;max-width:36%;min-width:0;justify-content:flex
 .body-mobile-date>.btn{grid-column:5/span 2;justify-self:end}
 @media(max-width:400px){
  .phone .navbar:is(.calendar-fixed-nav,.calendar-date-nav){
-  margin-inline:calc(var(--field-gap) / 4 - var(--tile-body-inset))
+  margin-inline-end:calc(var(--field-gap) / 4 - var(--tile-body-inset))
  }
- .phone .calendar-fixed-nav .month-nav{--month-arrow-size:clamp(16px,calc((100vw - 292px) / 2),40px)}
+ .phone .calendar-fixed-nav .month-nav{--month-arrow-size:clamp(16px,calc((100vw - 301px) / 2),40px)}
 }
 @media(max-width:365px){
+ .phone .calendar-fixed-nav .month-nav{gap:1px}
  .phone .calendar-fixed-nav [data-act=calFull]{padding-inline:1px}
 }
 
