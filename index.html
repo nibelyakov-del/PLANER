@@ -127,8 +127,15 @@ select{padding-right:4px}
 .task-schedule :is(.tfield,.btn){width:100%;height:var(--row-control);min-height:var(--row-control);min-width:0}
 .task-schedule .btn{padding-inline:var(--field-gap)}
 .task-schedule .btn:disabled{opacity:.5;cursor:default}
-.phone .tile[data-tile=day] .tbtns .btn{height:56px!important;min-height:56px!important}
-.phone .daytile .tbtns svg{width:24px;height:24px;flex:none}
+.phone .daytile .tbtns svg{width:20px;height:20px;flex:none}
+.phone .task-schedule .dtxt{justify-content:center}
+.phone .task-schedule .tfield{text-align:center}
+.task-schedule-restore{width:100%;height:var(--row-control);margin-block:var(--field-gap)}
+.subtask-toggle{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;
+  padding:0;border:0;border-radius:4px;background:none;color:var(--fg3)}
+.subtask-toggle svg{transform:rotate(90deg)}
+.subtask-toggle[aria-expanded=true] svg{transform:rotate(-90deg)}
+.subtask-toggle:hover{background:var(--hov);color:var(--fg2)}
 .sub .when{font:11px var(--mono);color:var(--fg3)}
 
 .chk{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--fg3);background:transparent;display:inline-grid;place-items:center;padding:0;color:transparent;flex:none}
@@ -325,6 +332,10 @@ table.log td.m{font-family:var(--mono)}
 .toasts{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
 .toast{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font-size:13px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 .toast.bad{border-color:var(--badbd)}
+.toast.undo-toast{padding:0;pointer-events:auto;transition:opacity .24s ease}
+.toast.undo-toast.leaving{opacity:0;pointer-events:none}
+.undo-toast button{display:block;background:none;border:0;border-radius:inherit;padding:5px 12px;color:var(--fg)}
+@media(prefers-reduced-motion:reduce){.toast.undo-toast{transition:none}}
 
 @media (max-width:900px){
   html,body{height:auto}
@@ -1273,8 +1284,26 @@ body.phone{--row-control:40px}
 .phone .crow{grid-template-columns:auto minmax(0,1fr) minmax(0,43%)}
 .phone .crow.nt{grid-template-columns:minmax(0,1fr) minmax(0,43%)}
 .phone .crow>.r{min-width:0;justify-content:flex-end}
-body:not(.phone) .crow>.r{order:1;max-width:36%;min-width:0;justify-content:flex-end}
 .crow .task-sphere .sphere-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body:not(.phone) .daytile{--calendar-action-count:4;--calendar-task-button-size:26px}
+body:not(.phone) .daytile:has(.crow [data-act=contactOpen]){--calendar-action-count:5}
+body:not(.phone) .daytile .crow.record-line{
+  display:grid!important;
+  grid-template-columns:44px minmax(0,1fr) max-content min(var(--calendar-sphere-width,70px),33%);
+  gap:var(--control-gap)
+}
+body:not(.phone) .daytile .crow .tw{grid-column:2;min-width:0}
+body:not(.phone) .daytile .crow.nt .tw{grid-column:1/3}
+body:not(.phone) .daytile .crow>.r{grid-column:4;order:0;min-width:0;justify-content:flex-start}
+body:not(.phone) .daytile .crow .task-sphere{width:100%;min-width:0;max-width:100%!important;justify-content:flex-start}
+body:not(.phone) .daytile .crow .tbtns{
+  grid-column:3;display:grid;grid-template-columns:repeat(var(--calendar-action-count),var(--calendar-task-button-size));
+  gap:var(--field-gap);margin:0
+}
+body:not(.phone) .daytile .crow.record-line .tbtns .btn{
+  width:var(--calendar-task-button-size);min-width:var(--calendar-task-button-size);
+  height:var(--calendar-task-button-size)!important;min-height:var(--calendar-task-button-size)!important;padding:0
+}
 .month-nav{display:flex;align-items:center;gap:var(--control-gap);min-width:0}
 .month-nav .ic.month-arrow{
   flex:none;width:var(--month-arrow-size,24px);min-width:var(--month-arrow-size,24px);
@@ -1506,7 +1535,7 @@ const PALETTE=['#4fc3b0','#e8b04a','#6aa3f0','#a58bf0','#8cc152','#e68ab8','#ef8
 /* ================= state ================= */
 const COLL=['spheres','tasks','habits','programs','sessions','body','ideas','shop','goals','docs','history','insights','cats','tcats','dcats','subs','mand','trips','tgroups','tripitems','notecats','notes','bdays','sched','cyc','cycn','prefs','foodProducts','foodLog','waterLog','recipes','foodPlans'];
 const S={};COLL.forEach(c=>S[c]=[]);
-const ui={buf:null,suppressTap:false,mandBlk:{},tpick:null,open:null,more:false,calFull:false,rowOpen:{},modal:null,drafts:{},confirm:null,loaded:{},slow:false,storeErr:'',
+const ui={buf:null,suppressTap:false,mandBlk:{},tpick:null,open:null,more:false,calFull:false,rowOpen:{},calendarSubtasks:new Set(),modal:null,drafts:{},confirm:null,loaded:{},slow:false,storeErr:'',
   month:null,selDay:null,hMonth:null,histMonth:null,histDay:null,histSphere:'',histQ:'',
   place:'Зал',sub:{dela:null,spend:null,docs:null,training:null},migrated:false,hc:{},tg:{},swapSel:null,selDayLog:null,trTab:'prog',exSel:'',bodySel:'weight',docSphere:'',docQ:'',dragging:false,focusModal:false};
 
@@ -2067,12 +2096,21 @@ function calTaskRow(e,o,c){
   const when=o.showDate&&e.date&&e.date<today()?`<span class="when record-extra" hidden>${fmtShort(e.date)}</span>`:'';
   const buf=ui.buf&&ui.buf.id===e.id;
   const btns=`<div class="tbtns"><button class="btn sm primary" data-act="calDone" data-day="${o.viewDate||ui.selDay||today()}" data-id="${e.id}" title="${e.done?'Вернуть':'Сделано'}" aria-label="${e.done?'Вернуть':'Сделано'}">${ic(e.done?'undo':'check',17,2)}</button><button class="btn sm" data-act="postTomorrow" data-id="${e.id}" title="Завтра" aria-label="Завтра">${ic('arr',17,2)}</button><button class="btn sm" data-act="calRemove" data-id="${e.id}" title="Убрать" aria-label="Убрать">${ic('out',17,2)}</button><button class="btn sm" data-act="editTask" data-day="${o.viewDate||ui.selDay||today()}" data-id="${e.id}" title="Изменить" aria-label="Изменить">${ic('edit',17,2)}</button>${e.contact?`<button class="btn sm" data-act="contactOpen" data-id="${e.id}" title="Связаться" aria-label="Связаться">${ic('chat',17,2)}</button>`:''}</div>`;
-  const exp=open?subsHtml(e,c)+(o.always?'':btns):'';
+  const subsOpen=ui.calendarSubtasks.has(e.id);
+  const subToggle=e.subs.length?`<button type="button" class="subtask-toggle" data-act="calendarSubtasks" data-id="${esc(e.id)}"
+    aria-expanded="${subsOpen}" aria-label="${subsOpen?'Свернуть подзадачи':'Показать подзадачи'}">${ic('r',13,2)}</button>`:'';
+  const exp=(subsOpen?subsHtml(e,c):'')+(!o.always&&open?btns:'');
   return `<div class="item crow record-line${e.time?'':' nt'}${e.done?' done':''}${o.over?' over':''}${e.imp?' imp':''}${open?' open':''}${buf?' buf':''}" style="--c:${c}" data-act="taskTap" data-id="${e.id}" data-press="${e.id}">
     <span class="time">${e.time?esc(e.time):''}</span>
-    <span class="tw"><span class="task-line"><span class="t record-title" title="${esc(e.title)}">${esc(e.title)}</span>${recordExtra(e.place,'place')}</span></span>
-    ${o.always?btns:''}<span class="r">${when}${o.noSphere?'':taskSphereButton(e)}</span></div>${(e.subs||[]).length||!o.always?exp:''}`;
+    <span class="tw"><span class="task-line"><span class="t record-title" title="${esc(e.title)}">${esc(e.title)}</span>${subToggle}${o.always?when:''}${recordExtra(e.place,'place')}</span></span>
+    ${o.always?btns:''}<span class="r">${o.always?'':when}${o.noSphere?'':taskSphereButton(e)}</span></div>${exp}`;
 }
+acts.calendarSubtasks=el=>{
+  const id=el.dataset.id;
+  if(ui.calendarSubtasks.has(id))ui.calendarSubtasks.delete(id);
+  else ui.calendarSubtasks.add(id);
+  scheduleRender();
+};
 acts.taskTap=el=>{
   if(ui.suppressTap){ui.suppressTap=false;return}
   const was=!!ui.rowOpen[el.dataset.id];ui.rowOpen=was?{}:{[el.dataset.id]:true};scheduleRender();
@@ -2367,9 +2405,6 @@ function visibleCalendarDate(){
   const sel=ui.selDay||today();
   return ui.wkFor===sel?addDays(sel,7*(ui.wkOff||0)):sel;
 }
-function activeCalendarMonth(){
-  return PHONE.matches&&!ui.calFull?ymOf(visibleCalendarDate()):ui.month||ymOf(ui.selDay||today());
-}
 const calendarMonthName=month=>MON[Number(month.slice(5))-1];
 function calendarTodayButton(current){
   return `<button class="btn sm eqb calendar-today${current?'':' primary'}" data-act="monthToday"${current?' disabled':''}>Сегодня${current?'':ic('todayBack',12,2.1)}</button>`;
@@ -2414,7 +2449,7 @@ function dayRender(m){
   const cal=calGrid(v,(d,dn,outside)=>miniCell(d,dn,sel,t,outside));
   return `<div class="grow daytile">${banner}<div class="calbox">${nav}${cal}</div><div class="daybox" data-scroll="daybox-${m}">${dayPanel(sel,t)}</div></div>`;
 }
-TILES.push({id:'day',title:'Календарь',add:['taskNew','Новая задача'],meta:()=>monthTitle(activeCalendarMonth()),render:dayRender});
+TILES.push({id:'day',title:'Календарь',add:['taskNew','Новая задача'],meta:()=>{const t=today(),d=pdate(t);return `Сегодня, ${fullWeekday.format(d)}, ${fmtLong(t)} ${d.getFullYear()}`},render:dayRender});
 acts.monthNav=el=>{ui.month=ymAdd(ui.month||ymOf(ui.selDay||today()),+el.dataset.d);scheduleRender()};
 acts.monthToday=()=>{ui.month=ymOf(today());ui.selDay=today();ui.wkOff=0;scheduleRender()};
 acts.pickDay=el=>{
@@ -2474,7 +2509,7 @@ function taskSubtaskHtml(t,s,editing){
   const attrs=`data-id="${esc(t.id)}" data-sid="${esc(s.id)}"`;
   const fieldId=subtaskEditKey(t.id);
   const title=editing?`<form class="subtask-edit" data-submit="editSubtask">
-    <input id="${fieldId}" name="text" data-draft data-subtask-editor ${attrs} aria-label="Текст подзадачи"
+    <input id="${fieldId}" name="text" enterkeyhint="done" data-draft data-subtask-editor ${attrs} aria-label="Текст подзадачи"
       value="${esc(ui.drafts[fieldId]??s.t)}" required></form>`
     :`<button type="button" class="subtask-label" data-act="editSubtask" ${attrs}>${esc(s.t)}</button>`;
   return `<div class="sub subtask-entry${s.done?' done':''}">
@@ -2502,6 +2537,7 @@ MODALS.task=m=>{
       <div><div class="l">Время${timeFld(fid+'-sch','time',t.time||'')}</div>
         <button type="button" class="btn" data-act="clearTaskTime" data-id="${t.id}"${t.time?'':' disabled'}>Убрать время</button></div>
     </div>
+    ${!t.date&&t.calendarRestore?.date?`<button type="button" class="btn primary task-schedule-restore" data-act="restoreTaskCalendar" data-id="${t.id}">Вернуть в календарь</button>`:''}
     <span class="hint">Дата и время сохраняются сразу. Время можно не указывать, тогда дело ляжет в «Без времени».</span></form>
   ${editorFooter({action:'taskFinish',remove:delBtn('task-'+t.id,'taskDel','data-id="'+t.id+'"'),extra:`<button class="btn" data-act="taskDone" data-id="${t.id}">${ic('check',13,2.2)} ${t.done?'Вернуть в работу':'Выполнено'}</button>`})}`;
 };
@@ -2521,6 +2557,8 @@ chg.taskField=el=>{
 };
 function setCalendarDate(id,date,time){
   store.upd('tasks',id,n=>{
+    if(date)delete n.calendarRestore;
+    else if(n.date)n.calendarRestore={date:n.date,time:n.time||''};
     n.date=date;
     if(n.done)n.calendarDoneDay=date;
     if(time!==undefined)n.time=time;
@@ -2546,6 +2584,14 @@ function clearTaskDate(id){
   setCalendarDate(id,null,'');
 }
 acts.unschedTask=el=>{clearTaskDate(el.dataset.id);toast('Убрано из календаря')};
+acts.restoreTaskCalendar=el=>{
+  const id=el.dataset.id,task=S.tasks.find(t=>t.id===id);
+  if(!task||task.date||!task.calendarRestore?.date)return;
+  const {date,time}=task.calendarRestore;
+  clearDrafts('tk-'+id+'-sch-');
+  setCalendarDate(id,date,time||'');
+  toast('Возвращено в календарь');
+};
 acts.clearTaskTime=el=>{
   const id=el.dataset.id;
   delete ui.drafts['tk-'+id+'-sch-time'];
@@ -2586,9 +2632,38 @@ acts.taskFinish=()=>{
 };
 acts.taskSubDelete=el=>{
   const {id,sid}=el.dataset;
+  const subs=S.tasks.find(t=>t.id===id)?.subs;
+  const index=subs?.findIndex(s=>s.id===sid)??-1;
+  if(index<0)return;
+  const sub=subs[index],following=subs[index+1]?.id;
   if(ui.modal?.subtaskEdit===sid)closeSubtaskEditor(ui.modal);
   store.upd('tasks',id,t=>{t.subs=t.subs.filter(s=>s.id!==sid)});
+  showSubtaskUndo(()=>store.upd('tasks',id,t=>{
+    if(t.subs.some(s=>s.id===sid))return;
+    const before=t.subs.findIndex(s=>s.id===following);
+    t.subs.splice(before<0?index:before,0,sub);
+  }));
 };
+function showSubtaskUndo(restore){
+  const box=$('#toasts');if(!box)return;
+  const notice=document.createElement('div');
+  notice.className='toast undo-toast';
+  const button=document.createElement('button');
+  button.type='button';
+  button.textContent='Вернуть';
+  button.setAttribute('aria-label','Вернуть подзадачу');
+  notice.append(button);
+  box.append(notice);
+  const timer=setTimeout(()=>{
+    notice.classList.add('leaving');button.disabled=true;
+    setTimeout(()=>notice.remove(),240);
+  },3000);
+  button.addEventListener('click',()=>{
+    clearTimeout(timer);
+    restore();
+    notice.remove();
+  },{once:true});
+}
 acts.taskDel=el=>ask('task-'+el.dataset.id,()=>{
   const t=S.tasks.find(x=>x.id===el.dataset.id);
   histDel('h-t-'+el.dataset.id);
@@ -5405,19 +5480,29 @@ function taskSphereButton(t){
   return `<button type="button" class="sph task-sphere record-sphere" data-act="taskSphere" data-id="${esc(t.id)}" aria-label="Сменить сферу: ${esc(name)}" aria-expanded="false">${sphereDot(sphere)}<span class="sphere-name" hidden>${esc(name)}</span></button>`;
 }
 function fitPlannerLines(){
+  if(!PHONE.matches){
+    const sample=$('.daytile .crow .sphere-name');
+    if(sample){
+      const style=getComputedStyle(sample);
+      const font=style.fontSize+' '+style.fontFamily;
+      const width=Math.ceil(Math.max(...['Без сферы',...S.spheres.map(s=>s.name)].map(name=>textW(name,font))))+12;
+      $$('.daytile').forEach(tile=>tile.style.setProperty('--calendar-sphere-width',width+'px'));
+    }
+  }
   const lines=$$('.record-line').map(row=>({
     row,title:row.querySelector('.record-title'),sphere:row.querySelector('.record-sphere .sphere-name'),
+    fixedSphere:!PHONE.matches&&row.classList.contains('crow'),
     extras:[...row.querySelectorAll('.record-extra')]
   }));
-  for(const {sphere,extras} of lines){
-    if(sphere)sphere.hidden=true;
+  for(const {sphere,extras,fixedSphere} of lines){
+    if(sphere)sphere.hidden=!fixedSphere;
     for(const node of extras)node.hidden=true;
   }
-  for(const {row,title,sphere,extras} of lines){
+  for(const {row,title,sphere,extras,fixedSphere} of lines){
     if(!title||!row.clientWidth)continue;
     const fits=()=>title.scrollWidth<=title.clientWidth&&row.scrollWidth<=row.clientWidth+1;
     if(!fits())continue;
-    for(const node of [sphere,...extras]){
+    for(const node of [fixedSphere?null:sphere,...extras]){
       if(!node)continue;
       node.hidden=false;
       if(!fits()||node.scrollWidth>node.clientWidth)node.hidden=true;
