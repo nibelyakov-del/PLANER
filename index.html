@@ -335,6 +335,10 @@ table.log td.m{font-family:var(--mono)}
 .toast.undo-toast{padding:0;pointer-events:auto;transition:opacity .24s ease}
 .toast.undo-toast.leaving{opacity:0;pointer-events:none}
 .undo-toast button{display:block;background:none;border:0;border-radius:inherit;padding:5px 12px;color:var(--fg)}
+.toast.calendar-undo{padding:9px 14px;cursor:pointer;pointer-events:auto;color:var(--fg);font:inherit;font-size:13px;transition:opacity .55s ease;width:max-content;max-width:calc(100vw - 32px);text-align:left}
+.toast.calendar-undo.leaving{opacity:0}
+.toast.calendar-undo strong{color:var(--accent);margin-left:.5em}
+@media(prefers-reduced-motion:reduce){.toast.calendar-undo{transition:none}}
 @media(prefers-reduced-motion:reduce){.toast.undo-toast{transition:none}}
 
 @media (max-width:900px){
@@ -1468,7 +1472,7 @@ body:not(.phone) .stile[data-tile=dela] .pv{font-size:1.0625rem}
 </div>
 <div class="overlay" id="overlay" hidden></div>
 <div class="modal-wrap" id="modal" hidden></div>
-<div class="toasts" id="toasts"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
 <datalist id="spheres-dl"></datalist>
 <script>
 'use strict';
@@ -1602,6 +1606,23 @@ function toast(msg,bad){
   const box=$('#toasts');if(!box)return;
   const d=document.createElement('div');d.className='toast'+(bad?' bad':'');d.textContent=msg;box.appendChild(d);
   setTimeout(()=>d.remove(),bad?5000:2600);
+}
+
+function calendarUndoToast(msg,undo){
+  const box=$('#toasts');if(!box)return;
+  const b=document.createElement('button');b.type='button';b.className='toast calendar-undo';
+  const label=document.createElement('strong');label.textContent='Отменить';
+  b.append(msg+' ',label);
+  box.appendChild(b);
+  let stop;
+  const fading=setTimeout(()=>{
+    b.classList.add('leaving');
+    stop=setTimeout(()=>b.remove(),550);
+  },2600);
+  b.addEventListener('click',()=>{
+    clearTimeout(fading);clearTimeout(stop);b.remove();
+    toast(undo()?'Действие отменено':'Не отменено: запись уже изменилась');
+  },{once:true});
 }
 
 /* ================= forms / drafts ================= */
@@ -1897,7 +1918,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.type==='date'&&t.pa
 document.addEventListener('click',e=>{const d=e.target.closest&&e.target.closest('.dfield');if(d){const i=d.querySelector('input');try{i.showPicker&&i.showPicker()}catch(_){}}});
 /* нажатие мимо задачи в календаре убирает кнопки */
 document.addEventListener('click',e=>{
-  if(!PHONE.matches||e.target.closest('.crow,.tbtns,.subs,#modal,.combo'))return;
+  if(!PHONE.matches||e.target.closest('.crow,.tbtns,.subs,#modal,.combo,.calendar-undo'))return;
   if(!Object.values(ui.rowOpen).some(Boolean))return;
   ui.rowOpen={};scheduleRender();
 });
@@ -1976,6 +1997,41 @@ function setTaskSphere(id,sphere){
   store.upd('tasks',id,n=>{n.sphere=sphere});
 }
 function taskEntry(t){return{kind:'task',id:t.id,title:t.title,time:t.time||'',date:t.date,sphere:taskSphere(t),done:!!t.done,imp:!!t.imp,place:t.place||'',contact:t.contact||'',subs:t.subs||[]}}
+// Capture only the task and records that this calendar action can change.
+function changeCalendarTask(id,message,change){
+  const t=S.tasks.find(x=>x.id===id);if(!t)return;
+  const refs=[['tasks',id]];
+  if(!t.link)refs.push(['history','h-t-'+id]);
+  else if(t.link.kind==='idea')refs.push(['ideas',t.link.id],['history','h-i-'+t.link.id]);
+  else if(t.link.kind==='shop')refs.push(['shop',t.link.id],['history','h-s-'+t.link.id]);
+  const read=(col,key)=>S[col].find(x=>x.id===key);
+  const same=(a,b)=>a===b||JSON.stringify(a)===JSON.stringify(b);
+  const edits=refs.map(([col,key])=>({col,key,before:read(col,key)}));
+  change();
+  const changed=edits.filter(e=>!same(e.before,e.after=read(e.col,e.key)));
+  if(!changed.length)return;
+  for(const e of changed){
+    if(e.before&&e.after)e.fields=[...new Set([...Object.keys(e.before),...Object.keys(e.after)])]
+      .filter(k=>!same(e.before[k],e.after[k]));
+  }
+  calendarUndoToast(message,()=>{
+    if(!changed.every(e=>{
+      const current=read(e.col,e.key);
+      return e.fields?current&&e.fields.every(k=>same(current[k],e.after[k])):same(current,e.after);
+    }))return false;
+    for(const e of changed){
+      if(e.fields)store.upd(e.col,e.key,n=>{
+        for(const k of e.fields){
+          if(Object.hasOwn(e.before,k))n[k]=e.before[k];else delete n[k];
+        }
+      });
+      else if(e.before)store.put(e.col,e.before);
+      else store.del(e.col,e.key);
+    }
+    clearDrafts('tk-'+id+'-sch-');
+    scheduleRender();return true;
+  });
+}
 function subEntry(g,s){return{kind:'gsub',id:g.id,sid:s.id,title:s.t,time:s.time||'',date:s.date,sphere:g.sphere,done:!!s.done,goal:g.title}}
 function progDayFor(p,date){
   const i=(p.weekdays||[]).indexOf(wdOf(date));
@@ -2095,7 +2151,7 @@ function calTaskRow(e,o,c){
   const open=!!o.always||!!ui.rowOpen[e.id];
   const when=o.showDate&&e.date&&e.date<today()?`<span class="when record-extra" hidden>${fmtShort(e.date)}</span>`:'';
   const buf=ui.buf&&ui.buf.id===e.id;
-  const btns=`<div class="tbtns"><button class="btn sm primary" data-act="calDone" data-day="${o.viewDate||ui.selDay||today()}" data-id="${e.id}" title="${e.done?'Вернуть':'Сделано'}" aria-label="${e.done?'Вернуть':'Сделано'}">${ic(e.done?'undo':'check',17,2)}</button><button class="btn sm" data-act="postTomorrow" data-id="${e.id}" title="Завтра" aria-label="Завтра">${ic('arr',17,2)}</button><button class="btn sm" data-act="calRemove" data-id="${e.id}" title="Убрать" aria-label="Убрать">${ic('out',17,2)}</button><button class="btn sm" data-act="editTask" data-day="${o.viewDate||ui.selDay||today()}" data-id="${e.id}" title="Изменить" aria-label="Изменить">${ic('edit',17,2)}</button>${e.contact?`<button class="btn sm" data-act="contactOpen" data-id="${e.id}" title="Связаться" aria-label="Связаться">${ic('chat',17,2)}</button>`:''}</div>`;
+  const btns=`<div class="tbtns"><button class="btn sm primary" data-act="calDone" data-day="${o.viewDate||ui.selDay||today()}" data-id="${e.id}" title="${e.done?'Вернуть':'Сделано'}" aria-label="${e.done?'Вернуть':'Сделано'}">${ic(e.done?'undo':'check',17,2)}</button><button class="btn sm" data-act="postTomorrow" data-id="${e.id}" title="Завтра" aria-label="Завтра">${ic('arr',17,2)}<span class="cal-action-text">Завтра</span></button><button class="btn sm" data-act="calRemove" data-id="${e.id}" title="Убрать" aria-label="Убрать">${ic('out',17,2)}<span class="cal-action-text">Убрать</span></button><button class="btn sm" data-act="editTask" data-day="${o.viewDate||ui.selDay||today()}" data-id="${e.id}" title="Изменить" aria-label="Изменить">${ic('edit',17,2)}</button>${e.contact?`<button class="btn sm" data-act="contactOpen" data-id="${e.id}" title="Связаться" aria-label="Связаться">${ic('chat',17,2)}</button>`:''}</div>`;
   const subsOpen=ui.calendarSubtasks.has(e.id);
   const subToggle=e.subs.length?`<button type="button" class="subtask-toggle" data-act="calendarSubtasks" data-id="${esc(e.id)}"
     aria-expanded="${subsOpen}" aria-label="${subsOpen?'Свернуть подзадачи':'Показать подзадачи'}">${ic('r',13,2)}</button>`:'';
@@ -2115,8 +2171,15 @@ acts.taskTap=el=>{
   if(ui.suppressTap){ui.suppressTap=false;return}
   const was=!!ui.rowOpen[el.dataset.id];ui.rowOpen=was?{}:{[el.dataset.id]:true};scheduleRender();
 };
-acts.calDone=el=>{const t=S.tasks.find(x=>x.id===el.dataset.id);if(t)setTaskDone(t.id,!t.done,false,el.dataset.day||today())};
-acts.calRemove=el=>{clearTaskDate(el.dataset.id);delete ui.rowOpen[el.dataset.id];toast('Вернул в «Дела»')};
+acts.calDone=el=>{
+  const id=el.dataset.id,t=S.tasks.find(x=>x.id===id);if(!t)return;
+  changeCalendarTask(id,t.done?'Возвращено в работу':'Отмечено выполненным',()=>setTaskDone(id,!t.done,false,el.dataset.day||today()));
+};
+acts.calRemove=el=>{
+  const id=el.dataset.id;
+  changeCalendarTask(id,'Убрано из календаря',()=>clearTaskDate(id));
+  delete ui.rowOpen[id];
+};
 acts.bufCancel=()=>{ui.buf=null;scheduleRender()};
 function entryRow(e,o={}){
   const c=e.color||sphereColor(e.sphere);
@@ -2457,7 +2520,7 @@ acts.pickDay=el=>{
   if(ui.buf){
     const b=ui.buf;ui.buf=null;
     const t=S.tasks.find(x=>x.id===b.id);
-    if(t&&(t.done?completedCalendarDay(t):t.date)!==d){setCalendarDate(t.id,d);toast('«'+b.title+'» перенесено на '+fmtLong(d))}
+    if(t&&(t.done?completedCalendarDay(t):t.date)!==d)changeCalendarTask(t.id,'Перенесено на '+fmtLong(d),()=>setCalendarDate(t.id,d));
   }
   ui.selDay=d;ui.month=ymOf(d);scheduleRender();
 };
@@ -2497,7 +2560,9 @@ forms.addTask=(f,fd)=>{
   if(!fd.date){toast('Нужна дата',1);return}
   const repeat=readRepeat(fd);if(repeat===false)return;
   store.put('tasks',{id:uid(),title,repeat,date:fd.date,time:fd.time||'',sphere:resolveSphere(fd.sphere),imp:fd.imp!==undefined,place:(fd.place||'').trim(),contact:(fd.contact||'').trim(),subs:(fd.sub||'').trim()?[{id:uid(),t:fd.sub.trim(),done:false}]:[],done:false});
-  ui.selDay=fd.date;ui.month=ymOf(fd.date);
+  // For a backdated open task, show it in today's overdue list immediately.
+  const day=today();
+  ui.selDay=fd.date<day?day:fd.date;ui.month=ymOf(ui.selDay);ui.wkOff=0;
   clearDrafts('tn-');closeModal();
 };
 
@@ -2543,17 +2608,21 @@ MODALS.task=m=>{
 };
 chg.taskField=el=>{
   const f=el.dataset.f,v=el.value;
-  if(f==='sphere'){
-    const id=resolveSphere(v);
-    if(v.trim()&&!id){scheduleRender();return}
-    setTaskSphere(el.dataset.id,id);return;
-  }
-  store.upd('tasks',el.dataset.id,n=>{
-    if(f==='title'){if(v.trim())n.title=v.trim()}
-    else if(f==='imp')n.imp=el.checked;
-    else if(f==='place')n.place=v.trim();
-    else if(f==='contact')n.contact=v.trim();
-  });
+  const taskId=el.dataset.id;
+  const edit=()=>{
+    if(f==='sphere'){
+      const id=resolveSphere(v);
+      if(v.trim()&&!id){scheduleRender();return}
+      setTaskSphere(taskId,id);return;
+    }
+    store.upd('tasks',taskId,n=>{
+      if(f==='title'){if(v.trim())n.title=v.trim()}
+      else if(f==='imp')n.imp=el.checked;
+      else if(f==='place')n.place=v.trim();
+      else if(f==='contact')n.contact=v.trim();
+    });
+  };
+  if(ui.modal?.calendarDay)changeCalendarTask(taskId,'Задача изменена',edit);else edit();
 };
 function setCalendarDate(id,date,time){
   store.upd('tasks',id,n=>{
@@ -2570,20 +2639,28 @@ function saveSched(id){
   const date=ui.drafts[fid+'-date']!==undefined?ui.drafts[fid+'-date']:(t.date||'');
   const time=ui.drafts[fid+'-time']!==undefined?ui.drafts[fid+'-time']:(t.time||'');
   if(!date)return;
-  setCalendarDate(id,date,time||'');
+  if(t.date===date&&(t.time||'')===time)return;
+  const change=()=>setCalendarDate(id,date,time||'');
+  if(ui.modal?.calendarDay)changeCalendarTask(id,'Изменено в календаре: '+fmtLong(date)+(time?', '+time:''),change);
+  else change();
 }
 chg.taskSched=el=>saveSched(el.dataset.id);
 forms.schedTask=(f,fd)=>{
   if(!fd.date){toast('Нужна дата',1);return}
-  setCalendarDate(f.dataset.id,fd.date,fd.time||'');
+  const id=f.dataset.id,message='В календаре: '+fmtLong(fd.date)+(fd.time?', '+fd.time:'');
+  const change=()=>setCalendarDate(id,fd.date,fd.time||'');
+  if(ui.modal?.calendarDay)changeCalendarTask(id,message,change);
+  else{change();toast(message)}
   clearDrafts(f.id+'-');
-  toast('В календаре: '+fmtLong(fd.date)+(fd.time?', '+fd.time:''));
 };
 function clearTaskDate(id){
   clearDrafts('tk-'+id+'-sch-');
   setCalendarDate(id,null,'');
 }
-acts.unschedTask=el=>{clearTaskDate(el.dataset.id);toast('Убрано из календаря')};
+acts.unschedTask=el=>{
+  const id=el.dataset.id;
+  changeCalendarTask(id,'Убрано из календаря',()=>clearTaskDate(id));
+};
 acts.restoreTaskCalendar=el=>{
   const id=el.dataset.id,task=S.tasks.find(t=>t.id===id);
   if(!task||task.date||!task.calendarRestore?.date)return;
@@ -2595,7 +2672,8 @@ acts.restoreTaskCalendar=el=>{
 acts.clearTaskTime=el=>{
   const id=el.dataset.id;
   delete ui.drafts['tk-'+id+'-sch-time'];
-  store.upd('tasks',id,t=>{t.time='';if(t.prev)t.prev.time=''});
+  const change=()=>store.upd('tasks',id,t=>{t.time='';if(t.prev)t.prev.time=''});
+  if(ui.modal?.calendarDay)changeCalendarTask(id,'Время убрано',change);else change();
 };
 acts.taskDone=el=>{const t=S.tasks.find(x=>x.id===el.dataset.id);if(t){setTaskDone(t.id,!t.done,false,ui.modal.calendarDay||today());closeModal()}};
 forms.addSubtask=(f,fd)=>{
@@ -2672,7 +2750,10 @@ acts.taskDel=el=>ask('task-'+el.dataset.id,()=>{
   store.del('tasks',el.dataset.id);closeModal();
 });
 
-acts.postTomorrow=el=>setCalendarDate(el.dataset.id,addDays(today(),1));
+acts.postTomorrow=el=>{
+  const id=el.dataset.id,date=addDays(today(),1);
+  changeCalendarTask(id,'На завтра, '+fmtLong(date),()=>setCalendarDate(id,date));
+};
 acts.postPick=el=>{
   const t=S.tasks.find(x=>x.id===el.dataset.id);if(!t)return;
   ui.drafts['pp-date']=addDays(today(),1);
@@ -2687,8 +2768,8 @@ MODALS.postpone=m=>{
 };
 forms.postDate=(f,fd)=>{
   if(!fd.date)return;
-  setCalendarDate(f.dataset.id,fd.date);
-  clearDrafts('pp-');closeModal();toast('Перенесено на '+fmtLong(fd.date));
+  changeCalendarTask(f.dataset.id,'Перенесено на '+fmtLong(fd.date),()=>setCalendarDate(f.dataset.id,fd.date));
+  clearDrafts('pp-');closeModal();
 };
 
 /* жесты на телефоне: свайп недели/месяца и «потянуть вниз = добавить» */
@@ -5967,7 +6048,13 @@ acts.friendRevoke=el=>{
   if(STANDALONE){if(SYNC.rt)SYNC.start();else setTimeout(()=>{if(!ui.modal)openModal({type:'syncLogin'})},1200)}
   // смена суток при открытой странице
   let day=today();
-  setInterval(()=>{if(today()!==day){day=today();scheduleRender()}},30000);
+  const updateDay=()=>{
+    const now=today();if(now===day)return;
+    if(ui.selDay===day){ui.selDay=now;ui.month=ymOf(now);ui.wkOff=0}
+    day=now;scheduleRender();
+  };
+  setInterval(updateDay,30000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateDay()});
 })();
 
 </script>
