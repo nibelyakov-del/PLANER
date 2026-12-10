@@ -2250,7 +2250,7 @@ function entryRow(e,o={}){
     right=recordExtra(e.amount?rub(e.amount):'','mono');
   }else if(e.kind==='bday'){
     left=`<span class="chk sm" style="--c:${c};border-color:${c};background:${c};border-radius:50%" aria-hidden="true"></span>`;
-    title=`<button class="t record-title" data-act="bdEdit" data-id="${e.id}">${esc(e.title)}</button>`;
+    title=`<span class="t record-title">${esc(e.title)}</span>`;
     right=recordExtra(e.note,'hint');
   }else if(e.kind==='doc'){
     left=`<span class="chk sm" style="--c:${c};border-color:${c};color:${c}" aria-hidden="true"></span>`;
@@ -2807,10 +2807,12 @@ acts.taskDel=el=>ask('task-'+el.dataset.id,()=>{
 });
 
 acts.postTomorrow=el=>{
-  const id=el.dataset.id,date=addDays(today(),1);
-  const move=()=>setCalendarDate(id,date);
-  if(el.hasAttribute('data-calendar-row'))changeCalendarTask(id,'На завтра, '+fmtLong(date),move);
-  else move();
+  const id=el.dataset.id;
+  if(!el.hasAttribute('data-calendar-row')){setCalendarDate(id,addDays(today(),1));return}
+  const task=calendarRecord('tasks',id);
+  if(!task?.date)return;
+  const date=addDays(task.date,1);
+  changeCalendarTask(id,'На завтра, '+fmtLong(date),()=>setCalendarDate(id,date));
 };
 acts.postPick=el=>{
   const t=S.tasks.find(x=>x.id===el.dataset.id);if(!t)return;
