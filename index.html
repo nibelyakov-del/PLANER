@@ -47,8 +47,9 @@ a:hover{text-decoration:underline}
 .tile-h{display:grid;gap:var(--field-gap);padding:var(--control-gap) var(--section-gap);border-bottom:1px solid var(--line2);flex:none}
 .tile-head-row{display:flex;align-items:center;gap:var(--control-gap);min-width:0}
 .tile-head-row h2{flex:1;min-width:0}
-.tile-h .tile-add,.tile-h .tile-add:hover{color:#e8a34c}
-:root:is([data-skin=apple],[data-skin=paper],[data-skin=cloud]) .tile-h .tile-add{color:#a65c16}
+:root{--tile-add-ink:#e8a34c}
+:root:is([data-skin=apple],[data-skin=paper],[data-skin=cloud]){--tile-add-ink:#a65c16}
+.tile-h .tile-add,.tile-h .tile-add:hover{color:var(--tile-add-ink)}
 .tile-head-info{display:grid;place-items:center;min-width:0;min-height:22px;padding:2px var(--control-gap);border:1px solid var(--line);border-radius:var(--r);color:var(--fg2);text-align:center;font-size:var(--text-small);font-weight:400;line-height:1.25}
 .tile-head-info>span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tile:not(.full) .tile-h{cursor:pointer}
@@ -920,9 +921,7 @@ input[data-combo]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://
 .cal-c.mini>i{right:auto!important;left:75%;transform:translate(-50%,-50%)!important}
 /* строка дела без пустого места слева */
 .crow.nt{grid-template-columns:minmax(0,1fr) auto}
-.crow.nt .time{display:none}
 .crow+.subs,.crow+.subs+.tbtns,.crow+.tbtns{margin-left:0}
-.crow+.subs{padding-left:6px}
 /* только список дел прокручивается */
 .phone .tile.full[data-tile=day] .tile-b{overflow:hidden}
 .phone .tile.full[data-tile=day] .daylist{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:10px}
@@ -941,13 +940,11 @@ body:not(.phone) .crow{cursor:default}
 body:not(.phone) .tbtns .btn svg{flex:none;width:14px;height:14px;min-width:14px}
 
 /* компьютер: кнопки в одной строке с делом */
-body:not(.phone) .crow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 body:not(.phone) .crow .time{flex:none;min-width:44px}
 body:not(.phone) .crow .tw{flex:1 1 150px;min-width:0}
 body:not(.phone) .crow .r{flex:none}
 body:not(.phone) .crow .tbtns{display:flex;gap:6px;margin:0 0 0 auto;flex:none}
 body:not(.phone) .crow .tbtns .btn{height:28px;padding:0 9px;font-size:12px;width:auto}
-body:not(.phone) .crow.nt .time{display:none}
 body:not(.phone) .crow .tbtns{flex-wrap:wrap;max-width:100%;justify-content:flex-end}
 
 .phrow{display:flex;gap:var(--control-gap);align-items:stretch}
@@ -1286,29 +1283,6 @@ body.phone{--row-control:40px}
 [data-skin=graphite] .phone .tile[data-tile=day] .daytile{flex:none;min-height:max-content}
 [data-skin=graphite] .phone .tile[data-tile=day] :is(.daybox,.daylist){flex:none;overflow:visible}
 
-.phone .crow{grid-template-columns:auto minmax(0,1fr) minmax(0,43%)}
-.phone .crow.nt{grid-template-columns:minmax(0,1fr) minmax(0,43%)}
-.phone .crow>.r{min-width:0;justify-content:flex-end}
-.crow .task-sphere .sphere-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-body:not(.phone) .daytile{--calendar-action-count:4;--calendar-task-button-size:26px}
-body:not(.phone) .daytile:has(.crow [data-act=contactOpen]){--calendar-action-count:5}
-body:not(.phone) .daytile .crow.record-line{
-  display:grid!important;
-  grid-template-columns:44px minmax(0,1fr) max-content min(var(--calendar-sphere-width,70px),33%);
-  gap:var(--control-gap)
-}
-body:not(.phone) .daytile .crow .tw{grid-column:2;min-width:0}
-body:not(.phone) .daytile .crow.nt .tw{grid-column:1/3}
-body:not(.phone) .daytile .crow>.r{grid-column:4;order:0;min-width:0;justify-content:flex-start}
-body:not(.phone) .daytile .crow .task-sphere{width:100%;min-width:0;max-width:100%!important;justify-content:flex-start}
-body:not(.phone) .daytile .crow .tbtns{
-  grid-column:3;display:grid;grid-template-columns:repeat(var(--calendar-action-count),var(--calendar-task-button-size));
-  gap:var(--field-gap);margin:0
-}
-body:not(.phone) .daytile .crow.record-line .tbtns .btn{
-  width:var(--calendar-task-button-size);min-width:var(--calendar-task-button-size);
-  height:var(--calendar-task-button-size)!important;min-height:var(--calendar-task-button-size)!important;padding:0
-}
 .month-nav{display:flex;align-items:center;gap:var(--control-gap);min-width:0}
 .month-nav .ic.month-arrow{
   flex:none;width:var(--month-arrow-size,24px);min-width:var(--month-arrow-size,24px);
@@ -1340,12 +1314,7 @@ body:not(.phone) .daytile .crow.record-line .tbtns .btn{
 .hab-month{border:0;padding:0;background:transparent;font-weight:600;white-space:nowrap;display:grid;text-align:center}
 .hab-month>*{grid-area:1/1}
 .hab-month [aria-hidden=true]{visibility:hidden}
-.shop.subscription-row{grid-template-columns:auto minmax(0,1fr) 7.5ch 9ch auto;column-gap:var(--field-gap)}
-.subscription-row .nm{font-size:.875rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.subscription-row .subscription-date{padding-inline:var(--field-gap);font-size:var(--text-detail);justify-content:center;font-variant-numeric:tabular-nums}
-.subscription-row .pr{font-size:.75rem;white-space:nowrap;text-align:right;overflow:hidden;text-overflow:ellipsis}
-.phone .subscription-row .nm{font-size:var(--text-small)}
-.phone .subscription-row .pr{font-size:var(--text-detail)}
+
 .delo .delo-title{font-size:1.25rem}
 .phone .delo .delo-title{font-size:1rem}
 .body-mobile-date{grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--control-gap)}
@@ -1431,14 +1400,13 @@ body:not(.phone) .stile[data-tile=dela] .pv{font-size:1.0625rem}
 }
 .record-line{display:flex!important;align-items:center;gap:var(--field-gap);min-width:0;white-space:nowrap}
 .record-line .record-title{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.record-line :is(.record-extra,.record-sphere .sphere-name)[hidden]{display:none!important}
+.record-line .record-extra[hidden]{display:none!important}
 .record-line :is(.record-extra,.record-sphere){flex:0 0 auto!important;max-width:none!important;white-space:nowrap}
 .record-line .record-extra{overflow:visible;text-overflow:clip}
 .record-sphere{
   display:inline-flex;align-items:center;gap:var(--field-gap);width:auto;min-width:0;padding:4px 0;
   background:none!important;border:0!important;box-shadow:none!important;line-height:1
 }
-.record-sphere .sphere-name{overflow:visible;text-overflow:clip;white-space:nowrap}
 .record-sphere .sphere-dot{flex:none}
 .record-line>.time{flex:none;white-space:nowrap}
 .record-line>.time:empty{display:none}
@@ -1449,12 +1417,83 @@ body:not(.phone) .stile[data-tile=dela] .pv{font-size:1.0625rem}
 .record-line .tbtns{margin:0!important}
 .record-line .task-line,.record-line.delo .t{display:flex;align-items:baseline;gap:var(--field-gap);min-width:0}
 .record-line.shop .nm .record-title{font-size:inherit!important}
-.record-line.subscription-row .pr{inline-size:9ch}
-.record-line.subscription-row .subscription-date{inline-size:7.5ch}
 .record-line .priceinp{inline-size:8ch}
 .record-line.dtx{width:100%;text-align:left}
 :is(.tgh .tgt,.titem .tt,.st-h b,.pv,.shop .nm,.dtx .nm){min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tabbar .tab>span{white-space:nowrap}
+
+:root{--sheet-rule:color-mix(in srgb,var(--fg) 10%,transparent)}
+.daytile{--agenda-time:48px;--sphere-cell:26px}
+.daytile .agenda-list,.daytile .sec:has(>.agenda-row){display:flex;flex-direction:column;gap:0}
+.daytile .agenda-row{
+  display:grid!important;grid-template-columns:var(--agenda-time) minmax(0,1fr) max-content var(--sphere-cell);
+  align-items:stretch;gap:0;padding:0;border-radius:0;min-height:32px
+}
+.daytile .agenda-row>.time{
+  grid-column:1;display:grid;align-content:center;min-width:0;padding-inline:var(--field-gap);
+  font:var(--type-detail) var(--mono);color:var(--fg2)
+}
+.daytile .agenda-row>.agenda-main{
+  grid-column:2;display:flex;align-items:center;gap:var(--field-gap);min-width:0;
+  padding-inline:var(--control-gap) var(--field-gap);border-inline-start:1px solid var(--sheet-rule)
+}
+.daytile .agenda-row>.r{grid-column:3;align-self:stretch;padding-inline:var(--field-gap)}
+.daytile .agenda-end{
+  grid-column:4;display:flex;align-items:center;justify-content:flex-end;
+  border-inline-start:1px solid var(--sheet-rule)
+}
+.daytile .agenda-row :is(.task-line,.subt){min-width:0}
+.daytile .agenda-row :is(.subt,.t){font-size:var(--type-record)!important}
+.daytile .agenda-row .subt{line-height:1.25;overflow-wrap:anywhere;white-space:normal}
+.daytile .agenda-row .t:not(button){cursor:inherit;text-decoration:none}
+.daytile .agenda-row.done .t{text-decoration:line-through}
+.daytile .calendar-subtasks{margin:0;gap:0}
+.daytile :is(.agenda-row,.calendar-subtasks,.calendar-actions)+.agenda-row>:not(.calendar-actions),
+.daytile .calendar-subtasks .agenda-row>:not(.calendar-actions){box-shadow:inset 0 1px var(--sheet-rule)}
+.daytile .agenda-row>.calendar-actions{
+  grid-column:3;display:flex;justify-content:flex-end;align-items:center;gap:var(--field-gap);
+  align-self:center;padding-inline:var(--field-gap);margin:0!important
+}
+.daytile .calendar-actions .btn{border:0!important;box-shadow:none!important}
+body:not(.phone) .daytile .agenda-row .calendar-actions .btn{
+  width:26px;min-width:26px;height:26px!important;min-height:26px!important;padding:0
+}
+.phone .daytile .calendar-actions{margin:0!important;padding:var(--field-gap) 0;gap:var(--field-gap)}
+.daytile .agenda-row .task-sphere,.task-sphere.record-sphere{
+  display:inline-grid;place-items:center;min-inline-size:var(--sphere-cell,26px);min-block-size:26px;padding:0!important
+}
+.phone .task-sphere.record-sphere{min-block-size:32px}
+button.record-sphere:focus-visible,.crow button.task-sphere:focus-visible{outline:2px solid var(--accent)!important;outline-offset:-2px;border-radius:4px}
+.st-h>.record-sphere,.subhead>.record-sphere{flex:none}
+.stile .pv:has(.record-sphere){display:flex;align-items:center;justify-content:space-between;gap:var(--field-gap)}
+.preview-title{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.stile .pv .record-sphere{padding-block:0}
+.dv-info .sub2>.record-sphere{margin-inline-start:auto}
+.edit-title{
+  border:0;background:transparent;color:inherit;padding:0;text-align:left;max-width:100%;
+  cursor:pointer;font:inherit;min-width:0
+}
+.edit-title:hover{text-decoration:underline;text-underline-offset:2px}
+.category-title{font-size:var(--type-category);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.expense-link{flex:none;color:var(--fg2);text-decoration:none;padding-inline:var(--field-gap)}
+.subscription-sheet .subscription-row{
+  display:grid!important;align-items:stretch;grid-template-columns:26px minmax(0,1fr) 4ch minmax(8ch, max-content) 26px;
+  min-height:32px;border-radius:0;padding:0;gap:0
+}
+.subscription-row>*,.subscription-row .nm{align-self:stretch}
+.subscription-row>.chk{align-self:center;justify-self:start}
+.subscription-row>:not(.chk){border-inline-start:1px solid var(--sheet-rule)}
+.subscription-sheet .subscription-row+.subscription-row{box-shadow:inset 0 1px var(--sheet-rule)}
+.subscription-row>.nm{display:flex;align-items:center;padding-inline:var(--field-gap)}
+.subscription-sheet .subscription-row :is(.subscription-date,.pr){
+  display:grid;place-items:center;padding-inline:var(--field-gap);inline-size:auto;
+  font:var(--type-detail) var(--mono)!important;font-variant-numeric:tabular-nums;color:var(--fg2)
+}
+.subscription-row>.record-sphere{justify-self:end}
+.subscription-total> b{font:600 var(--type-detail) var(--mono);letter-spacing:normal}
+.subscription-total> b:first-child{color:var(--tile-add-ink)}
+.subscription-sheet{display:grid;grid-template-columns:26px minmax(0,1fr) 4ch minmax(8ch,max-content) 26px}
+.subscription-sheet .subscription-row{grid-column:1/-1;grid-template-columns:subgrid}
 </style>
 <div class="app">
   <header class="top">
@@ -1553,7 +1592,7 @@ function resolveSphere(name){
   const s={id:uid(),name,color:PALETTE[S.spheres.length%PALETTE.length]};
   store.put('spheres',s);return s.id;
 }
-const sphChip=id=>{const n=sphereName(id);return n?`<span class="sph" style="--c:${sphereColor(id)}"><i></i>${esc(n)}</span>`:''};
+
 
 /* ================= storage (db capability, localStorage fallback) ================= */
 const store={mode:'local',db:null,q:{},
@@ -1694,7 +1733,7 @@ const daysIn=ym=>{const [y,m]=ym.split('-').map(Number);return new Date(y,m,0).g
 const subDate=(s,ym)=>ym+'-'+pad(Math.min(Math.max(1,+s.day||1),daysIn(ym)));
 const subOn=(s,date)=>{const ym=date.slice(0,7);return ym>=(s.created||'0000-00').slice(0,7)&&subDate(s,ym)===date};
 const subPaid=(s,ym)=>!!(s.paid||{})[ym];
-const subEntry2=(s,date)=>({kind:'sub',id:s.id,ym:date.slice(0,7),title:subTitle(s),time:'',date,sphere:null,done:subPaid(s,date.slice(0,7)),amount:s.amount,color:'var(--accent)'});
+const subEntry2=(s,date)=>({kind:'sub',id:s.id,ym:date.slice(0,7),title:subTitle(s),time:'',date,sphere:s.sphere,done:subPaid(s,date.slice(0,7)),amount:s.amount,color:'var(--accent)'});
 const subTitle=s=>/^оплат/i.test(s.name)?s.name:'Оплата: '+s.name;
 function setSubPaid(id,ym,on){
   const s=S.subs.find(x=>x.id===id);if(!s)return;
@@ -2190,23 +2229,23 @@ acts.habCell=el=>{
 /* ================= common entry rows ================= */
 function subsHtml(e,color=sphereColor(e.sphere)){
   if(e.kind!=='task'||!e.subs.length)return '';
-  return `<div class="subs">${e.subs.map(s=>`<div class="sub ${s.done?'done':''}">
-    <button class="chk sm ${s.done?'on':''}" style="--c:${color}" data-act="toggleSubtask" data-id="${e.id}" data-sid="${s.id}" aria-label="Подзадача">${ic('check',9,2.4)}</button><span class="subt">${esc(s.t)}</span></div>`).join('')}</div>`;
+  return `<div class="subs calendar-subtasks">${e.subs.map(s=>`<div class="sub agenda-row${s.done?' done':''}">
+    <span class="time"></span><span class="tw agenda-main"><button class="chk sm ${s.done?'on':''}" style="--c:${color}" data-act="toggleSubtask" data-id="${e.id}" data-sid="${s.id}" aria-label="Подзадача">${ic('check',9,2.4)}</button><span class="subt">${esc(s.t)}</span></span><span class="agenda-end"></span></div>`).join('')}</div>`;
 }
 /* телефон: компактная задача в календаре, по нажатию 4 кнопки, удержание = выбор для переноса */
 function calTaskRow(e,o,c){
   const open=!!o.always||!!ui.rowOpen[e.id];
   const when=o.showDate&&e.date&&e.date<today()?`<span class="when record-extra" hidden>${fmtShort(e.date)}</span>`:'';
   const buf=ui.buf&&ui.buf.id===e.id;
-  const btns=`<div class="tbtns"><button class="btn sm primary" data-act="calDone" data-day="${o.viewDate||ui.selDay||today()}" data-id="${e.id}" title="${e.done?'Вернуть':'Сделано'}" aria-label="${e.done?'Вернуть':'Сделано'}">${ic(e.done?'undo':'check',17,2)}</button><button class="btn sm" data-act="postTomorrow" data-id="${e.id}" data-calendar-row title="Завтра" aria-label="Завтра">${ic('arr',17,2)}</button><button class="btn sm" data-act="calRemove" data-id="${e.id}" title="Убрать" aria-label="Убрать">${ic('out',17,2)}</button><button class="btn sm" data-act="editTask" data-day="${o.viewDate||ui.selDay||today()}" data-id="${e.id}" title="Изменить" aria-label="Изменить">${ic('edit',17,2)}</button>${e.contact?`<button class="btn sm" data-act="contactOpen" data-id="${e.id}" title="Связаться" aria-label="Связаться">${ic('chat',17,2)}</button>`:''}</div>`;
+  const btns=`<div class="tbtns calendar-actions"><button class="btn sm primary" data-act="calDone" data-day="${o.viewDate||ui.selDay||today()}" data-id="${e.id}" title="${e.done?'Вернуть':'Сделано'}" aria-label="${e.done?'Вернуть':'Сделано'}">${ic(e.done?'undo':'check',17,2)}</button><button class="btn sm" data-act="postTomorrow" data-id="${e.id}" data-calendar-row title="Завтра" aria-label="Завтра">${ic('arr',17,2)}</button><button class="btn sm" data-act="calRemove" data-id="${e.id}" title="Убрать" aria-label="Убрать">${ic('out',17,2)}</button><button class="btn sm" data-act="editTask" data-day="${o.viewDate||ui.selDay||today()}" data-id="${e.id}" title="Изменить" aria-label="Изменить">${ic('edit',17,2)}</button>${e.contact?`<button class="btn sm" data-act="contactOpen" data-id="${e.id}" title="Связаться" aria-label="Связаться">${ic('chat',17,2)}</button>`:''}</div>`;
   const subsOpen=ui.calendarSubtasks.has(e.id);
   const subToggle=e.subs.length?`<button type="button" class="subtask-toggle" data-act="calendarSubtasks" data-id="${esc(e.id)}"
     aria-expanded="${subsOpen}" aria-label="${subsOpen?'Свернуть подзадачи':'Показать подзадачи'}">${ic('r',13,2)}</button>`:'';
   const exp=(subsOpen?subsHtml(e,c):'')+(!o.always&&open?btns:'');
-  return `<div class="item crow record-line${e.time?'':' nt'}${e.done?' done':''}${o.over?' over':''}${e.imp?' imp':''}${open?' open':''}${buf?' buf':''}" style="--c:${c}" data-act="taskTap" data-id="${e.id}" data-press="${e.id}">
+  return `<div class="item crow record-line agenda-row${e.time?'':' nt'}${e.done?' done':''}${o.over?' over':''}${e.imp?' imp':''}${open?' open':''}${buf?' buf':''}" style="--c:${c}" data-act="taskTap" data-id="${e.id}" data-press="${e.id}">
     <span class="time">${e.time?esc(e.time):''}</span>
-    <span class="tw"><span class="task-line"><span class="t record-title" title="${esc(e.title)}">${esc(e.title)}</span>${subToggle}${o.always?when:''}${recordExtra(e.place,'place')}</span></span>
-    ${o.always?btns:''}<span class="r">${o.always?'':when}${o.noSphere?'':taskSphereButton(e)}</span></div>${exp}`;
+    <span class="tw agenda-main"><span class="task-line"><span class="t record-title" title="${esc(e.title)}">${esc(e.title)}</span>${subToggle}${when}${recordExtra(e.place,'place')}</span></span>
+    ${o.always?btns:''}<span class="agenda-end">${o.noSphere?'':taskSphereButton(e)}</span></div>${exp}`;
 }
 acts.calendarSubtasks=el=>{
   const id=el.dataset.id;
@@ -2259,9 +2298,10 @@ function entryRow(e,o={}){
   }
   const when=o.showDate&&e.date&&e.date<today()?`<span class="when record-extra" hidden>${fmtShort(e.date)}</span>`:'';
   const doneCls=e.done?' done':'';
-  return `<div class="item record-line${doneCls}${o.over?' over':''}${e.imp?' imp':''}${ui.rowOpen[e.id]?' mvopen':''}" style="--c:${c}">
-    ${left}<span class="time">${e.time?esc(e.time):''}</span><span class="tw"><span class="task-line">${title}${recordExtra(e.place,'place')}</span></span>
-    <span class="r">${when}${right}${o.noSphere?'':e.kind==='task'?taskSphereButton(e):recordSphere(e.sphere)}</span></div>${subsHtml(e)}`;
+  const dot=e.kind==='sub'?sphereButton(e.id,e.sphere,'subs'):recordSphere(e.sphere);
+  return `<div class="item record-line agenda-row${doneCls}${o.over?' over':''}${e.imp?' imp':''}${ui.rowOpen[e.id]?' mvopen':''}" style="--c:${c}">
+    <span class="time">${e.time?esc(e.time):''}</span><span class="tw agenda-main">${left}<span class="task-line">${title}${recordExtra(e.place,'place')}</span></span>
+    <span class="r">${when}${right}</span><span class="agenda-end">${o.noSphere?'':dot}</span></div>${subsHtml(e)}`;
 }
 acts.toggleTask=el=>{const t=S.tasks.find(x=>x.id===el.dataset.id);if(t)setTaskDone(t.id,!t.done)};
 acts.toggleGsub=el=>{
@@ -2332,8 +2372,13 @@ document.addEventListener('change',e=>{const b=e.target.closest&&e.target.closes
   };
   acts.taskSphere=el=>{
     if(anchor===el){close();return}
-    document.activeElement?.blur();
-    open(el,'',b=>setTaskSphere(el.dataset.id,b.dataset.id||null),'row');
+    const {id,collection}=el.dataset;
+    open(el,'',b=>{
+      const sphere=b.dataset.id||null;
+      if(collection==='subs'||collection==='mand')store.upd(collection,id,record=>{record.sphere=sphere});
+      else setTaskSphere(id,sphere);
+    },'row');
+    if(el.matches(':focus-visible'))box?.querySelector('button').focus({preventScroll:true});
   };
   const isInput=t=>t.matches?.('input[data-combo=sph]');
   document.addEventListener('focusin',e=>{
@@ -2368,7 +2413,7 @@ document.addEventListener('change',e=>{const b=e.target.closest&&e.target.closes
     e.preventDefault();
     current.button.click();
   },{passive:false});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box){close();e.stopPropagation()}},true);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box){const trigger=anchor;close();if(trigger?.matches('.task-sphere'))trigger.focus({preventScroll:true});e.stopPropagation()}},true);
   window.addEventListener('scroll',e=>{if(box&&e.target!==box&&openingMode!=='arrow')close()},true);
   document.addEventListener('planner-render',()=>{if(anchor&&!anchor.isConnected)close()});
 })();
@@ -2438,11 +2483,11 @@ function dayPanel(sel,t){
   const all=ents.filter(e=>!e.overdue);
   const isT=e=>e.kind==='task';
   const soon=isToday?S.docs.filter(d=>d.expires&&d.expires>t&&diffDays(t,d.expires)<=(d.remind??30)&&!d.hideRem):[];
-  const soonRows=soon.sort((a,b)=>a.expires.localeCompare(b.expires)).map(d=>`<div class="item" style="--c:${sphereColor(d.sphere)}"><span class="chk sm" style="border-color:var(--accent)"></span><span class="time"></span><span class="t">${esc(d.title)}</span><span class="r"><span class="pill warn">через ${diffDays(t,d.expires)} дн.</span><button class="btn sm" data-act="docHide" data-id="${d.id}">Скрыть</button></span></div>`);
+  const soonRows=soon.sort((a,b)=>a.expires.localeCompare(b.expires)).map(d=>`<div class="item record-line agenda-row"><span class="time"></span><span class="tw agenda-main"><span class="t record-title">${esc(d.title)}</span></span><span class="r"><span class="pill warn">через ${diffDays(t,d.expires)} дн.</span><button class="btn sm" data-act="docHide" data-id="${d.id}">Скрыть</button></span><span class="agenda-end">${recordSphere(d.sphere)}</span></div>`);
   const groups=[];
   const add=(label,rows,cls)=>{if(rows.length)groups.push(secHtml(label,rows,cls))};
-  add('По времени',rw(all.filter(e=>isT(e)&&!e.done&&e.time)));
-  add('Без времени',rw(all.filter(e=>isT(e)&&!e.done&&!e.time)));
+  const planned=rw(all.filter(e=>isT(e)&&!e.done));
+  if(planned.length)groups.push(`<div class="agenda-list">${planned.join('')}</div>`);
   add('Цели',rw(all.filter(e=>e.kind==='gsub')));
   add('Тренировки',rw(all.filter(e=>e.kind==='workout')));
   add('План питания',foodPlanRows(sel));
@@ -3069,7 +3114,11 @@ const SUBDEF={};
 function subList(tile){
   const d=SUBDEF[tile];
   const items=S[d.coll].slice().sort((a,b)=>(a.created||0)-(b.created||0))
-    .map(x=>({key:x.id,name:x.name,color:x.color||PALETTE[0],opened:x.opened||0}));
+    .map(x=>{
+      const sphere=tile==='dela'?x:tile==='goals'?S.spheres.find(s=>s.id===x.sphere):
+        ['spend','docs','training','notes'].includes(tile)?S.spheres.find(s=>norm(s.name)===norm(x.name)):null;
+      return {key:x.id,name:x.name,color:sphere?.color||x.color||PALETTE[0],opened:x.opened||0,sphere:sphere?.id};
+    });
   if(tile==='dela')orderedDelaSpheres(items);
   const sp=typeof d.special==='function'?d.special():d.special;
   if(sp)items.unshift({key:sp.key,name:sp.label,color:sp.color||'var(--fg3)',opened:0,special:true});
@@ -3212,8 +3261,8 @@ function subTile(tile,s,m){
   const handles=scrollable&&m==='f'&&PHONE.matches?
     '<button type="button" tabindex="-1" class="sub-resize" data-edge="bottom" aria-label="Изменить высоту карточки"></button>':'';
   return `<div class="stile" role="button" tabindex="0" style="--c:${s.color}${size?';--sub-card-height:'+size+'px':''}" data-act="${m==='c'?'subJump':'subOpen'}" data-tile="${tile}" data-key="${esc(s.key)}" ${tile==='dela'&&m==='f'&&!s.special?'data-sphere-sort':''}>
-    <div class="st-h"><i></i><b>${esc(s.name)}</b><span class="st-n${blurOn(bk)?' blur':''}">${esc(d.badge(s.key))}</span>${blurBtn(bk)}</div>
-    <div class="st-b${scrollable?' sub-preview':''}${blurOn(bk)?' blur':''}" ${scrollable?`data-scroll="preview-${tile}-${m}-${esc(s.key)}"`:''}>${pv.map(x=>x.divider?'<hr class="dela-divider">':`<div class="pv${x.done?' done':''}${x.imp?' imp':''}">${esc(x.t)}</div>`).join('')||'<div class="pv hint">пусто</div>'}</div>${handles}</div>`;
+    <div class="st-h">${s.sphere||tile==='goals'?'':'<i></i>'}<b>${esc(s.name)}</b><span class="st-n${blurOn(bk)?' blur':''}">${esc(d.badge(s.key))}</span>${blurBtn(bk)}${tile==='goals'?sphereButton(s.key,s.sphere,'mand'):recordSphere(s.sphere)}</div>
+    <div class="st-b${scrollable?' sub-preview':''}${blurOn(bk)?' blur':''}" ${scrollable?`data-scroll="preview-${tile}-${m}-${esc(s.key)}"`:''}>${pv.map(x=>x.divider?'<hr class="dela-divider">':`<div class="pv${x.done?' done':''}${x.imp?' imp':''}"><span class="preview-title">${esc(x.t)}</span>${recordSphere(x.sphere)}</div>`).join('')||'<div class="pv hint">пусто</div>'}</div>${handles}</div>`;
 }
 function subTilesView(tile,m){
   const d=SUBDEF[tile];
@@ -3240,7 +3289,11 @@ function subView(tile,key){
   const s=subList(tile).find(x=>x.key===key);
   if(!s){ui.sub[tile]=null;return subTilesView(tile,'f')}
   const bk='s:'+tile+':'+key;
-  return `<div class="subwrap" style="--c:${s.color}"><div class="subhead"><b>${esc(s.name)}</b>${s.special?'':`<button class="ic sm" data-act="subEdit" data-tile="${tile}" data-key="${esc(key)}" aria-label="Изменить название и цвет" title="Название и цвет">${ic('edit',13,2)}</button>`}<span class="sp"></span>${blurBtn(bk,1)}<button class="btn sm" data-act="subBack" data-tile="${tile}">${ic('l',12,2)} Назад</button></div><div class="subbody${blurOn(bk)?' blur':''}">${d.content(key)}</div></div>`;
+  const editAttrs=`data-act="subEdit" data-tile="${tile}" data-key="${esc(key)}"`;
+  const pencil=!s.special&&['docs','trip'].includes(tile);
+  const title=s.special||pencil?`<b>${esc(s.name)}</b>`:
+    `<button type="button" class="category-title edit-title" ${editAttrs} aria-label="Изменить название и цвет: ${esc(s.name)}">${esc(s.name)}</button>`;
+  return `<div class="subwrap" style="--c:${s.color}"><div class="subhead">${title}${pencil?`<button class="ic sm" ${editAttrs} aria-label="Изменить название и цвет" title="Название и цвет">${ic('edit',13,2)}</button>`:''}<span class="sp"></span>${blurBtn(bk,1)}<button class="btn sm" data-act="subBack" data-tile="${tile}">${ic('l',12,2)} Назад</button>${tile==='goals'?sphereButton(s.key,s.sphere,'mand'):recordSphere(s.sphere)}</div><div class="subbody${blurOn(bk)?' blur':''}">${d.content(key)}</div>`;
 }
 function subsRender(tile,m){
   if(m==='f'&&ui.sub[tile])return subView(tile,ui.sub[tile]);
@@ -3448,8 +3501,8 @@ function deloRow(t){
     <button class="chk ${t.done?'on':''}" style="--c:${c}" data-act="toggleTask" data-id="${t.id}" aria-label="Выполнено">${ic('check',11,2.4)}</button>
     ${t.time?`<span class="time">${esc(t.time)}</span>`:''}
     <div class="delo-name"><button class="t" data-act="editTask" data-id="${t.id}"><span class="delo-title record-title" title="${esc(t.title)}">${esc(t.title)}</span>${recordExtra(t.place,'place')}</button></div>
-    <span class="r">${recordExtra(t.date||(t.done&&t.doneDate)?fmtShort(t.date||t.doneDate):'','pill warn')}${recordExtra(subs.length?sd+'/'+subs.length:'','pill')}${taskSphereButton(t)}</span>
-    ${t.done?'':`<button class="ic sm bang${t.imp?' on':''}" data-act="toggleImp" data-id="${t.id}" aria-label="Суперважное" title="Суперважное">!</button>`}</div>`;
+    <span class="r">${recordExtra(t.date||(t.done&&t.doneDate)?fmtShort(t.date||t.doneDate):'','pill warn')}${recordExtra(subs.length?sd+'/'+subs.length:'','pill')}</span>
+    ${t.done?'':`<button class="ic sm bang${t.imp?' on':''}" data-act="toggleImp" data-id="${t.id}" aria-label="Суперважное" title="Суперважное">!</button>`}${taskSphereButton(t)}</div>`;
 }
 function deloForm(fid,key){
   return `<form class="qa-row" id="${fid}" data-submit="addDelo" data-key="${esc(key)}">
@@ -3466,9 +3519,9 @@ SUBDEF.dela={tile:'dela',coll:'spheres',special:{key:NONE,label:'Без сфер
   emptyTitle:'Сфер пока нет.',emptyText:'Нажми «+» в заголовке и создай первую сферу.',
   colorHint:'Цвет сферы меняется везде: в календаре, документах, тратах.',
   badge:k=>String(delaTasks(k).filter(t=>k===COMPLETED_DELA||!t.done).length),
-  preview:k=>delaRows(k,Infinity,t=>({t:t.title,done:t.done,imp:t.imp}),{divider:true}),
+  preview:k=>delaRows(k,Infinity,t=>({t:t.title,done:t.done,imp:t.imp,sphere:taskSphere(t)}),{divider:true}),
   content:k=>`${k===IMPORTANT||k===COMPLETED_DELA?'':deloForm('dl-'+k,k)}<div class="sphere-b">${delaRows(k,Infinity,deloRow,'<hr class="dela-divider">').join('')||'<div class="empty">Пока пусто.</div>'}</div>`,
-  blockDelete:k=>S.tasks.some(t=>t.sphere===k)||S.docs.some(d=>d.sphere===k)||S.shop.some(s=>s.sphere===k),
+  blockDelete:k=>['tasks','docs','shop','subs','mand','goals'].some(col=>S[col].some(record=>record.sphere===k)),
   blockMsg:'В этой сфере есть дела, документы или траты. Сначала перенеси их.'};
 TILES.push({id:'dela',title:'Дела',add:['delaNew','Новое дело'],
   meta:()=>{const n=S.tasks.filter(t=>!t.done&&(!t.date||t.sphere)).length;return n?n+' открыто':''},
@@ -3585,10 +3638,10 @@ function spendRow(s){
   const link=safeUrl(s.url);
   return `<div class="shop shop-expense record-line${s.done?' done':''}${s.imp?' imp':''}">
     <button class="chk ${s.done?'on':''}" data-act="shopToggle" data-id="${s.id}" aria-label="Куплено">${ic('check',11,2.4)}</button>
-    <span class="nm">${link?`<a class="expense-title record-title" href="${esc(link)}" target="_blank" rel="noopener noreferrer" title="${esc(s.title)}">${esc(s.title)}</a>`:`<span class="expense-title record-title" title="${esc(s.title)}">${esc(s.title)}</span>`}</span>
-    ${recordSphere(s.sphere)}
+    <span class="nm"><button type="button" class="expense-title record-title edit-title" data-act="shopEdit" data-id="${esc(s.id)}" title="${esc(s.title)}">${esc(s.title)}</button></span>
+    ${link?`<a class="expense-link" href="${esc(link)}" target="_blank" rel="noopener noreferrer" aria-label="Открыть ссылку: ${esc(s.title)}">↗</a>`:''}
     <span class="pr">${ui.priceEdit===s.id?`<input class="priceinp" id="pe-${s.id}" inputmode="decimal" data-chg="shopPrice" data-id="${s.id}" value="${esc(s.price??'')}" placeholder="₽">`:`<button class="pricebtn${s.price?'':' none'}" data-act="priceEdit" data-id="${s.id}" aria-label="Цена" title="Изменить цену">${s.price?rub(s.price):'₽'}</button>`}</span>
-    <span class="acts"><button class="ic sm" data-act="shopEdit" data-id="${s.id}" aria-label="Изменить" title="Изменить трату">${ic('edit',13)}</button></span></div>`;
+    ${recordSphere(s.sphere)}</div>`;
 }
 const SUBS='_subs';
 function subsUnpaid(){const ym=today().slice(0,7);return S.subs.filter(x=>!subPaid(x,ym))}
@@ -3596,9 +3649,8 @@ function subsContent(){
   const ym=today().slice(0,7);
   const list=subsUnpaid().sort((a,b)=>(+a.day||0)-(+b.day||0));
   const sum=list.reduce((a,x)=>a+(num(x.amount)||0),0);
-  return `${list.map(x=>`<div class="shop subscription-row record-line"><button class="chk" data-act="subPay" data-id="${x.id}" data-ym="${ym}" aria-label="Оплачено">${ic('check',11,2.4)}</button>
-    <span class="nm record-title" title="${esc(x.name)}">${esc(x.name)}</span>${recordExtra(subDate(x,ym).slice(8)+' числа','pill subscription-date')}<span class="pr">${x.amount?rub(x.amount):''}</span></div>`).join('')||'<div class="empty"><b>В этом месяце всё оплачено.</b></div>'}
-    <div class="total sticky-b"><span>Не оплачено: ${list.length} поз.</span><b>${rub(sum)}</b></div>`;
+  return list.length?subscriptionRows(list,ym)+subscriptionTotal(sum,sum):
+    '<div class="empty"><b>В этом месяце всё оплачено.</b></div>'+subscriptionTotal(0,0);
 }
 function spendHistory(){
   const items=spendItems(SPEND_HISTORY);
@@ -3626,7 +3678,7 @@ SUBDEF.spend={tile:'spend',coll:'cats',special:()=>S.subs.length?{key:SUBS,label
   emptyTitle:'Категорий трат пока нет.',emptyText:'Нажми «+» в заголовке: например «Машина» или «Долги».',
   colorHint:'',
   badge:k=>{const o=k===SUBS?subsUnpaid():spendItems(k).filter(s=>k===SPEND_HISTORY||!s.done);const sum=o.reduce((a,s)=>a+(num(s.price??s.amount)||0),0);return rub(sum)},
-  preview:k=>k===SUBS?subsUnpaid().map(x=>({t:x.name+(x.amount?' · '+rub(x.amount):'')})):spendItems(k).map(s=>({t:s.title+(s.price?' · '+rub(s.price):''),done:s.done,imp:s.imp})),
+  preview:k=>k===SUBS?subsUnpaid().map(x=>({t:x.name+(x.amount?' · '+rub(x.amount):''),sphere:x.sphere})):spendItems(k).map(s=>({t:s.title+(s.price?' · '+rub(s.price):''),done:s.done,imp:s.imp,sphere:s.sphere})),
   content:spendContent,
   blockDelete:k=>S.shop.some(s=>s.cat===k),blockMsg:'В категории есть покупки. Сначала удали их или перенеси в другую категорию.'};
 TILES.push({id:'spend',title:'Траты',add:['spendNew','Новая трата'],
@@ -4027,9 +4079,9 @@ function docRow(d){
   const f=(d.files||[])[0];
   return `<button class="dcard" data-act="docView" data-id="${d.id}">
     <div class="dimg">${docImg(f)}${(d.files||[]).length>1?`<span class="dcnt">${d.files.length}</span>`:''}</div>
-    <div class="dtx record-line"><span class="nm record-title" title="${esc(d.title)}">${esc(d.title)}</span>${recordSphere(d.sphere)}
+    <div class="dtx record-line"><span class="nm record-title" title="${esc(d.title)}">${esc(d.title)}</span>
       ${recordExtra(fmtDMY(d.date),'d')}${recordExtra(d.amount!=null&&d.amount!==''?rub(d.amount):'','d')}
-      ${d.expires?`<span class="record-extra" hidden>${expiryPill(d)}</span>`:''}${recordExtra(d.note,'hint')}${recordExtra(d.where,'hint')}</div></button>`;
+      ${d.expires?`<span class="record-extra" hidden>${expiryPill(d)}</span>`:''}${recordExtra(d.note,'hint')}${recordExtra(d.where,'hint')}${recordSphere(d.sphere)}</div></button>`;
 }
 const docsOf=key=>{
   const q=norm(ui.docQ);
@@ -4052,7 +4104,7 @@ SUBDEF.docs={tile:'docs',coll:'dcats',noun:'Категория',addLabel:'Нов
   emptyTitle:'Категорий пока нет.',emptyText:'Нажми «+» в заголовке и добавь первый чек или документ, категорию создашь там же.',
   colorHint:'',
   badge:k=>String(S.docs.filter(d=>d.cat===k).length),
-  preview:k=>S.docs.filter(d=>d.cat===k).sort((a,b)=>b.date.localeCompare(a.date)).map(d=>({t:d.title})),
+  preview:k=>S.docs.filter(d=>d.cat===k).sort((a,b)=>b.date.localeCompare(a.date)).map(d=>({t:d.title,sphere:d.sphere})),
   content:docsContent,
   blockDelete:k=>S.docs.some(d=>d.cat===k),blockMsg:'В категории есть документы. Сначала удали их или перенеси.'};
 TILES.push({id:'docs',title:'Чеки и документы',add:['docNew','Новый чек или документ'],meta:()=>S.docs.length?S.docs.length+' шт.':'',render:m=>subsRender('docs',m)});
@@ -4131,7 +4183,7 @@ acts.docViewFile=el=>{ui.modal.fi=+el.dataset.i;scheduleRender()};
 MODALS.docView=m=>{
   const d=S.docs.find(x=>x.id===m.id);if(!d)return '<h3>Не найдено</h3>';
   const files=d.files||[];const f=files[Math.min(m.fi||0,files.length-1)];
-  const cat=S.dcats.find(x=>x.id===d.cat);
+  const cat=subList('docs').find(x=>x.key===d.cat);
   let big;
   if(!f)big='<div class="dv-ph">Только текст</div>';
   else if(isImg(f))big=`<img src="${blobUrl(f.id)}" alt="${esc(d.title)}">`;
@@ -4139,7 +4191,7 @@ MODALS.docView=m=>{
   return `<div class="dv"><div class="dv-img">${big}</div>
     ${files.length>1?`<div class="dv-th">${files.map((x,i)=>`<button class="${i===(m.fi||0)?'on':''}" data-act="docViewFile" data-i="${i}" aria-label="Файл ${i+1}">${isImg(x)?`<img src="${blobUrl(x.id)}" alt="">`:esc((x.name.split('.').pop()||'').slice(0,4).toUpperCase())}</button>`).join('')}</div>`:''}
     <div class="dv-info"><div class="dv-main"><h3>${esc(d.title)}</h3>
-      <div class="sub2">${cat?`<span class="chip" style="--c:${cat.color}"><i></i>${esc(cat.name)}</span>`:''}${sphChip(d.sphere)}<span class="d">${fmtLong(d.date)}</span>${d.amount!=null&&d.amount!==''?`<b class="d">${rub(d.amount)}</b>`:''}${expiryPill(d)}</div>
+      <div class="sub2">${cat?`<span class="chip" style="--c:${cat.color}"><i></i>${esc(cat.name)}</span>`:''}<span class="d">${fmtLong(d.date)}</span>${d.amount!=null&&d.amount!==''?`<b class="d">${rub(d.amount)}</b>`:''}${expiryPill(d)}${recordSphere(d.sphere)}</div>
       <div class="dv-notes">${d.note?`<div><small>Заметка</small>${esc(d.note)}</div>`:''}${d.where?`<div><small>Где лежит</small>${esc(d.where)}</div>`:''}</div></div>
       <button class="btn primary" data-act="docEdit" data-id="${d.id}">${ic('edit',13,2)} Редактировать</button></div></div>`;
 };
@@ -4150,10 +4202,10 @@ function dayExtras(day){
   S.shop.filter(x=>x.done&&x.doneDate===day).forEach(x=>{
     const lt=x.taskId&&S.tasks.find(t=>t.id===x.taskId);
     if(lt&&lt.done&&lt.date===day)return;
-    rows.push(`<div class="item done"><span class="chk sm on" style="--c:var(--fg3)">${ic('check',9,2.4)}</span><span class="time"></span><span class="tw"><span class="t">Куплено: ${esc(x.title)}</span></span><span class="r">${x.price?rub(x.price):''}</span></div>`);
+    rows.push(`<div class="item done record-line agenda-row"><span class="time"></span><span class="tw agenda-main"><span class="chk sm on" style="--c:var(--fg3)">${ic('check',9,2.4)}</span><span class="t record-title">Куплено: ${esc(x.title)}</span></span><span class="r">${x.price?rub(x.price):''}</span><span class="agenda-end">${recordSphere(x.sphere)}</span></div>`);
   });
   S.docs.filter(d=>d.addedAt&&ymd(new Date(d.addedAt))===day).forEach(d=>{
-    rows.push(`<div class="item"><span class="chk sm" style="--c:var(--fg3);visibility:hidden"></span><span class="time"></span><span class="tw"><button class="t" data-act="docView" data-id="${d.id}">Добавлен документ: ${esc(d.title)}</button></span><span class="r"></span></div>`);
+    rows.push(`<div class="item record-line agenda-row"><span class="time"></span><span class="tw agenda-main"><button class="t record-title" data-act="docView" data-id="${d.id}">Добавлен документ: ${esc(d.title)}</button></span><span class="r"></span><span class="agenda-end">${recordSphere(d.sphere)}</span></div>`);
   });
   return rows.length?`<div class="sec"><div class="sec-h">Покупки и документы<b>${rows.length}</b></div>${rows.join('')}</div>`:'';
 }
@@ -4166,10 +4218,17 @@ function subscrRender(m){
   const total=list.reduce((a,x)=>a+(num(x.amount)||0),0);
   const unpaid=list.filter(x=>!subPaid(x,ym)).reduce((a,x)=>a+(num(x.amount)||0),0);
   if(!list.length)return `<div class="empty"><b>Подписок пока нет.</b><br>Нажми «+» в заголовке: название, число месяца и сумма. Каждый месяц в этот день в календаре появится «Оплата …».</div>`;
-  return `<div>${list.map(x=>{const paid=subPaid(x,ym);return `<div class="shop subscription-row record-line${paid?' done':''}"><button class="chk ${paid?'on':''}" data-act="subPay" data-id="${x.id}" data-ym="${ym}" aria-label="Оплачено в этом месяце">${ic('check',11,2.4)}</button>
-    <span class="nm record-title" title="${esc(x.name)}">${esc(x.name)}</span>${recordExtra(subDate(x,ym).slice(8)+' числа','pill subscription-date')}<span class="pr">${x.amount?rub(x.amount):''}</span>
-    <span class="acts"><button class="ic sm" data-act="subscrEdit" data-id="${x.id}" aria-label="Изменить" title="Изменить">${ic('edit',13)}</button></span></div>`}).join('')}</div>
-    <div class="total sticky-b"><span>В месяц: ${rub(total)}</span><b>${unpaid?'не оплачено '+rub(unpaid):'всё оплачено'}</b></div>`;
+  return subscriptionRows(list,ym)+subscriptionTotal(total,unpaid);
+}
+function subscriptionRows(list,ym){
+  return `<div class="subscription-sheet">${list.map(x=>{const paid=subPaid(x,ym);return `<div class="shop subscription-row record-line${paid?' done':''}">
+    <button class="chk ${paid?'on':''}" data-act="subPay" data-id="${x.id}" data-ym="${ym}" aria-label="Оплачено в этом месяце">${ic('check',11,2.4)}</button>
+    <span class="nm"><button type="button" class="record-title edit-title" data-act="subscrEdit" data-id="${esc(x.id)}" title="${esc(x.name)}">${esc(x.name)}</button></span>
+    <span class="subscription-date">${Number(subDate(x,ym).slice(8))}</span>
+    <span class="pr">${x.amount!=null?rub(x.amount):''}</span>${sphereButton(x.id,x.sphere,'subs')}</div>`}).join('')}</div>`;
+}
+function subscriptionTotal(total,unpaid){
+  return `<div class="total sticky-b subscription-total"><b>${rub(total)}</b><b>${unpaid?'Не оплачено '+rub(unpaid):'Всё оплачено'}</b></div>`;
 }
 TILES.push({id:'subs',title:'Подписки',add:['subscrNew','Новая подписка'],
   meta:()=>{const ym=today().slice(0,7);const n=S.subs.filter(x=>!subPaid(x,ym)).length;return n?'Ждут оплаты: '+n:''},render:subscrRender});
@@ -5607,44 +5666,29 @@ acts.plannerGo=el=>{
 };
 
 function sphereDot(id){
-  return `<span class="sphere-dot" style="--c:${sphereColor(id)}" title="${esc(sphereName(id)||'Без сферы')}" aria-hidden="true"></span>`;
+  return `<span class="sphere-dot" style="--c:${sphereColor(id)}" aria-hidden="true"></span>`;
 }
 function recordExtra(text,cls){
   return text?`<span class="record-extra ${cls}" title="${esc(text)}" hidden>${esc(text)}</span>`:'';
 }
 function recordSphere(sphere){
-  if(!sphere)return '';
-  return `<span class="record-sphere" title="${esc(sphereName(sphere))}">${sphereDot(sphere)}<span class="sphere-name" hidden>${esc(sphereName(sphere))}</span></span>`;
+  const name=sphereName(sphere);
+  return name?`<span class="record-sphere" role="img" aria-label="Сфера: ${esc(name)}">${sphereDot(sphere)}</span>`:'';
 }
-function taskSphereButton(t){
-  const sphere=taskSphere(t),name=sphereName(sphere)||'Без сферы';
-  return `<button type="button" class="sph task-sphere record-sphere" data-act="taskSphere" data-id="${esc(t.id)}" aria-label="Сменить сферу: ${esc(name)}" aria-expanded="false">${sphereDot(sphere)}<span class="sphere-name" hidden>${esc(name)}</span></button>`;
+function sphereButton(id,sphere,collection='tasks'){
+  const name=sphereName(sphere)||'Без сферы';
+  return `<button type="button" class="sph task-sphere record-sphere" data-act="taskSphere" data-collection="${collection}" data-id="${esc(id)}" aria-label="Сменить сферу: ${esc(name)}" aria-expanded="false">${sphereDot(sphere)}</button>`;
 }
+function taskSphereButton(t){return sphereButton(t.id,taskSphere(t))}
 function fitPlannerLines(){
-  if(!PHONE.matches){
-    const sample=$('.daytile .crow .sphere-name');
-    if(sample){
-      const style=getComputedStyle(sample);
-      const font=style.fontSize+' '+style.fontFamily;
-      const width=Math.ceil(Math.max(...['Без сферы',...S.spheres.map(s=>s.name)].map(name=>textW(name,font))))+12;
-      $$('.daytile').forEach(tile=>tile.style.setProperty('--calendar-sphere-width',width+'px'));
-    }
-  }
-  const lines=$$('.record-line').map(row=>({
-    row,title:row.querySelector('.record-title'),sphere:row.querySelector('.record-sphere .sphere-name'),
-    fixedSphere:!PHONE.matches&&row.classList.contains('crow'),
-    extras:[...row.querySelectorAll('.record-extra')]
-  }));
-  for(const {sphere,extras,fixedSphere} of lines){
-    if(sphere)sphere.hidden=!fixedSphere;
+  for(const row of $$('.record-line')){
+    const title=row.querySelector('.record-title');
+    const extras=[...row.querySelectorAll('.record-extra')];
     for(const node of extras)node.hidden=true;
-  }
-  for(const {row,title,sphere,extras,fixedSphere} of lines){
-    if(!title||!row.clientWidth)continue;
+    if(!extras.length||!title||!row.clientWidth)continue;
     const fits=()=>title.scrollWidth<=title.clientWidth&&row.scrollWidth<=row.clientWidth+1;
     if(!fits())continue;
-    for(const node of [fixedSphere?null:sphere,...extras]){
-      if(!node)continue;
+    for(const node of extras){
       node.hidden=false;
       if(!fits()||node.scrollWidth>node.clientWidth)node.hidden=true;
     }
