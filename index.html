@@ -413,7 +413,6 @@ table.log td.m{font-family:var(--mono)}
 .stile:hover{border-color:var(--c,var(--fg3));background:var(--panel2)}
 .stile:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .st-h{display:flex;align-items:center;gap:7px;flex:none}
-.st-h i{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
 .st-h b{font-size:13px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .st-n{margin-left:auto;font:12px var(--mono);color:var(--fg3);white-space:nowrap}
 .st-b{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:2px;
@@ -423,7 +422,6 @@ table.log td.m{font-family:var(--mono)}
 .stile.add{align-items:center;justify-content:center;border-style:dashed;border-top-style:dashed;background:transparent;color:var(--fg3);gap:6px;font-size:13px}
 .stile.add:hover{color:var(--fg);border-color:var(--fg3)}
 .subhead{display:flex;align-items:center;gap:var(--control-gap);flex-wrap:wrap}
-.subhead>i{width:10px;height:10px;border-radius:50%;background:var(--c,var(--fg3))}
 .subhead>b{font-size:15px;font-weight:600}
 .subhead .sp{flex:1}
 .swcs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -1464,10 +1462,8 @@ body:not(.phone) .daytile .agenda-row .calendar-actions .btn{
 }
 .phone .task-sphere.record-sphere{min-block-size:32px}
 button.record-sphere:focus-visible,.crow button.task-sphere:focus-visible{outline:2px solid var(--accent)!important;outline-offset:-2px;border-radius:4px}
-.st-h>.record-sphere,.subhead>.record-sphere{flex:none}
-.stile .pv:has(.record-sphere){display:flex;align-items:center;justify-content:space-between;gap:var(--field-gap)}
-.preview-title{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.stile .pv .record-sphere{padding-block:0}
+.mandala-meta{align-items:center;justify-content:space-between;flex-wrap:nowrap}
+.mandala-meta>.record-sphere{flex:none}
 .dv-info .sub2>.record-sphere{margin-inline-start:auto}
 .edit-title{
   border:0;background:transparent;color:inherit;padding:0;text-align:left;max-width:100%;
@@ -1724,7 +1720,7 @@ const delBtn=(key,act,attrs,label='')=>ui.confirm===key
   ?`<button type="button" class="btn danger sq-h" data-act="${act}" ${attrs}>Удалить?</button>`
   :`<button type="button" class="ic sq del" data-act="${act}" ${attrs} aria-label="Удалить" title="Удалить">${ic('trash',14)}</button>`;
 
-const editorFooter=({remove='',extra='',action='mclose',label='Готово',submit=false,primary=false}={})=>
+const editorFooter=({remove='',extra='',action='modalDone',label='Готово',submit=false,primary=false}={})=>
   `<div class="fr editor-footer">${remove}${extra?`<div class="fr editor-footer-actions">${extra}</div>`:''}
     <button type="${submit?'submit':'button'}" class="btn editor-done${primary?' primary':''}"${submit?'':` data-act="${action}"`}>${label}</button></div>`;
 
@@ -1971,7 +1967,7 @@ document.addEventListener('submit',e=>{
 document.addEventListener('keydown',e=>{
   if(e.key!=='Escape')return;
   if(ui.tpick){ui.tpick=null;scheduleRender();e.preventDefault()}
-  else if(ui.modal){if(ui.modal.discard)acts.taskKeep();else swipeCloseTask();e.preventDefault()}
+  else if(ui.modal){if(ui.modal.discard)acts.taskKeep();else requestModalClose();e.preventDefault()}
   else if(ui.open){if(ui.sub[ui.open]){ui.sub[ui.open]=null}else if(ui.open==='history'&&ui.histDay){ui.histDay=null}else ui.open=null;scheduleRender()}
 });
 function openModal(m){ui.modal=m;ui.focusModal=true;scheduleRender()}
@@ -2028,7 +2024,12 @@ acts.calFull=()=>{
   ui.calFull=!ui.calFull;scheduleRender();
 };
 acts.close=()=>{ui.open=null;scheduleRender()};
-acts.mclose=()=>swipeCloseTask();
+acts.mclose=el=>requestModalClose(el.classList.contains('mx'));
+function finishModal(){
+  $('#modal .modal :is(input,textarea,select):focus')?.blur();
+  closeModal();
+}
+acts.modalDone=finishModal;
 acts.noop=()=>{};
 
 /* ================= domain logic ================= */
@@ -2804,8 +2805,7 @@ forms.editSubtask=f=>saveTaskSubtask(f.querySelector('[data-subtask-editor]'));
 acts.taskFinish=()=>{
   const input=$('#modal [data-subtask-editor]');
   if(input&&!saveTaskSubtask(input))return;
-  if(input)flushRender();
-  swipeCloseTask();
+  finishModal();
 };
 acts.taskSubDelete=el=>{
   const {id,sid}=el.dataset;
@@ -3117,7 +3117,7 @@ function subList(tile){
     .map(x=>{
       const sphere=tile==='dela'?x:tile==='goals'?S.spheres.find(s=>s.id===x.sphere):
         ['spend','docs','training','notes'].includes(tile)?S.spheres.find(s=>norm(s.name)===norm(x.name)):null;
-      return {key:x.id,name:x.name,color:sphere?.color||x.color||PALETTE[0],opened:x.opened||0,sphere:sphere?.id};
+      return {key:x.id,name:x.name,color:sphere?.color||x.color||PALETTE[0],opened:x.opened||0};
     });
   if(tile==='dela')orderedDelaSpheres(items);
   const sp=typeof d.special==='function'?d.special():d.special;
@@ -3261,8 +3261,8 @@ function subTile(tile,s,m){
   const handles=scrollable&&m==='f'&&PHONE.matches?
     '<button type="button" tabindex="-1" class="sub-resize" data-edge="bottom" aria-label="Изменить высоту карточки"></button>':'';
   return `<div class="stile" role="button" tabindex="0" style="--c:${s.color}${size?';--sub-card-height:'+size+'px':''}" data-act="${m==='c'?'subJump':'subOpen'}" data-tile="${tile}" data-key="${esc(s.key)}" ${tile==='dela'&&m==='f'&&!s.special?'data-sphere-sort':''}>
-    <div class="st-h">${s.sphere||tile==='goals'?'':'<i></i>'}<b>${esc(s.name)}</b><span class="st-n${blurOn(bk)?' blur':''}">${esc(d.badge(s.key))}</span>${blurBtn(bk)}${tile==='goals'?sphereButton(s.key,s.sphere,'mand'):recordSphere(s.sphere)}</div>
-    <div class="st-b${scrollable?' sub-preview':''}${blurOn(bk)?' blur':''}" ${scrollable?`data-scroll="preview-${tile}-${m}-${esc(s.key)}"`:''}>${pv.map(x=>x.divider?'<hr class="dela-divider">':`<div class="pv${x.done?' done':''}${x.imp?' imp':''}"><span class="preview-title">${esc(x.t)}</span>${recordSphere(x.sphere)}</div>`).join('')||'<div class="pv hint">пусто</div>'}</div>${handles}</div>`;
+    <div class="st-h"><b>${esc(s.name)}</b><span class="st-n${blurOn(bk)?' blur':''}">${esc(d.badge(s.key))}</span>${blurBtn(bk)}</div>
+    <div class="st-b${scrollable?' sub-preview':''}${blurOn(bk)?' blur':''}" ${scrollable?`data-scroll="preview-${tile}-${m}-${esc(s.key)}"`:''}>${pv.map(x=>x.divider?'<hr class="dela-divider">':`<div class="pv${x.done?' done':''}${x.imp?' imp':''}">${esc(x.t)}</div>`).join('')||'<div class="pv hint">пусто</div>'}</div>${handles}</div>`;
 }
 function subTilesView(tile,m){
   const d=SUBDEF[tile];
@@ -3293,7 +3293,7 @@ function subView(tile,key){
   const pencil=!s.special&&['docs','trip'].includes(tile);
   const title=s.special||pencil?`<b>${esc(s.name)}</b>`:
     `<button type="button" class="category-title edit-title" ${editAttrs} aria-label="Изменить название и цвет: ${esc(s.name)}">${esc(s.name)}</button>`;
-  return `<div class="subwrap" style="--c:${s.color}"><div class="subhead">${title}${pencil?`<button class="ic sm" ${editAttrs} aria-label="Изменить название и цвет" title="Название и цвет">${ic('edit',13,2)}</button>`:''}<span class="sp"></span>${blurBtn(bk,1)}<button class="btn sm" data-act="subBack" data-tile="${tile}">${ic('l',12,2)} Назад</button>${tile==='goals'?sphereButton(s.key,s.sphere,'mand'):recordSphere(s.sphere)}</div><div class="subbody${blurOn(bk)?' blur':''}">${d.content(key)}</div>`;
+  return `<div class="subwrap" style="--c:${s.color}"><div class="subhead">${title}${pencil?`<button class="ic sm" ${editAttrs} aria-label="Изменить название и цвет" title="Название и цвет">${ic('edit',13,2)}</button>`:''}<span class="sp"></span>${blurBtn(bk,1)}<button class="btn sm" data-act="subBack" data-tile="${tile}">${ic('l',12,2)} Назад</button></div><div class="subbody${blurOn(bk)?' blur':''}">${d.content(key)}</div>`;
 }
 function subsRender(tile,m){
   if(m==='f'&&ui.sub[tile])return subView(tile,ui.sub[tile]);
@@ -3519,7 +3519,7 @@ SUBDEF.dela={tile:'dela',coll:'spheres',special:{key:NONE,label:'Без сфер
   emptyTitle:'Сфер пока нет.',emptyText:'Нажми «+» в заголовке и создай первую сферу.',
   colorHint:'Цвет сферы меняется везде: в календаре, документах, тратах.',
   badge:k=>String(delaTasks(k).filter(t=>k===COMPLETED_DELA||!t.done).length),
-  preview:k=>delaRows(k,Infinity,t=>({t:t.title,done:t.done,imp:t.imp,sphere:taskSphere(t)}),{divider:true}),
+  preview:k=>delaRows(k,Infinity,t=>({t:t.title,done:t.done,imp:t.imp}),{divider:true}),
   content:k=>`${k===IMPORTANT||k===COMPLETED_DELA?'':deloForm('dl-'+k,k)}<div class="sphere-b">${delaRows(k,Infinity,deloRow,'<hr class="dela-divider">').join('')||'<div class="empty">Пока пусто.</div>'}</div>`,
   blockDelete:k=>['tasks','docs','shop','subs','mand','goals'].some(col=>S[col].some(record=>record.sphere===k)),
   blockMsg:'В этой сфере есть дела, документы или траты. Сначала перенеси их.'};
@@ -3678,7 +3678,7 @@ SUBDEF.spend={tile:'spend',coll:'cats',special:()=>S.subs.length?{key:SUBS,label
   emptyTitle:'Категорий трат пока нет.',emptyText:'Нажми «+» в заголовке: например «Машина» или «Долги».',
   colorHint:'',
   badge:k=>{const o=k===SUBS?subsUnpaid():spendItems(k).filter(s=>k===SPEND_HISTORY||!s.done);const sum=o.reduce((a,s)=>a+(num(s.price??s.amount)||0),0);return rub(sum)},
-  preview:k=>k===SUBS?subsUnpaid().map(x=>({t:x.name+(x.amount?' · '+rub(x.amount):''),sphere:x.sphere})):spendItems(k).map(s=>({t:s.title+(s.price?' · '+rub(s.price):''),done:s.done,imp:s.imp,sphere:s.sphere})),
+  preview:k=>k===SUBS?subsUnpaid().map(x=>({t:x.name+(x.amount?' · '+rub(x.amount):'')})):spendItems(k).map(s=>({t:s.title+(s.price?' · '+rub(s.price):''),done:s.done,imp:s.imp})),
   content:spendContent,
   blockDelete:k=>S.shop.some(s=>s.cat===k),blockMsg:'В категории есть покупки. Сначала удали их или перенеси в другую категорию.'};
 TILES.push({id:'spend',title:'Траты',add:['spendNew','Новая трата'],
@@ -4104,7 +4104,7 @@ SUBDEF.docs={tile:'docs',coll:'dcats',noun:'Категория',addLabel:'Нов
   emptyTitle:'Категорий пока нет.',emptyText:'Нажми «+» в заголовке и добавь первый чек или документ, категорию создашь там же.',
   colorHint:'',
   badge:k=>String(S.docs.filter(d=>d.cat===k).length),
-  preview:k=>S.docs.filter(d=>d.cat===k).sort((a,b)=>b.date.localeCompare(a.date)).map(d=>({t:d.title,sphere:d.sphere})),
+  preview:k=>S.docs.filter(d=>d.cat===k).sort((a,b)=>b.date.localeCompare(a.date)).map(d=>({t:d.title})),
   content:docsContent,
   blockDelete:k=>S.docs.some(d=>d.cat===k),blockMsg:'В категории есть документы. Сначала удали их или перенеси.'};
 TILES.push({id:'docs',title:'Чеки и документы',add:['docNew','Новый чек или документ'],meta:()=>S.docs.length?S.docs.length+' шт.':'',render:m=>subsRender('docs',m)});
@@ -4293,14 +4293,15 @@ function mandalaGrid(m,sel,desktop=false){
   return `<div class="mgrid">${cells}</div>`;
 }
 function mandalaView(m){
+  const sphere=sphereButton(m.id,m.sphere,'mand');
   if(!PHONE.matches){
     const blocks=Array.from({length:9},(_,position)=>mandalaGrid(m,position===4?undefined:MPOS.indexOf(position),true)).join('');
-    return `<div class="hint">Выполнено ${mDone(m)} из 64</div><div class="mandala-scroll" data-scroll="mandala-desktop" tabindex="0" role="region" aria-label="Мандала цели"><div class="mandala-desktop">${blocks}</div></div>`;
+    return `<div class="fr mandala-meta"><span class="hint">Выполнено ${mDone(m)} из 64</span>${sphere}</div><div class="mandala-scroll" data-scroll="mandala-desktop" tabindex="0" role="region" aria-label="Мандала цели"><div class="mandala-desktop">${blocks}</div></div>`;
   }
   const sel=ui.mandBlk[m.id];
   const head=sel!==undefined
-    ?`<div class="fr" style="align-items:center;margin-bottom:8px"><button class="btn sm" data-act="mBack" data-id="${m.id}">${ic('l',12,2)} К подцелям</button><span class="hint">Подцель ${sel+1}: выполнено ${mSubDone(m,sel)} из 8</span></div>`
-    :`<div class="hint" style="margin-bottom:8px">Выполнено ${mDone(m)} из 64. Нажми на подцель, чтобы открыть её 8 действий; карандаш в углу меняет текст.</div>`;
+    ?`<div class="fr mandala-meta" style="margin-bottom:8px"><button class="btn sm" data-act="mBack" data-id="${m.id}">${ic('l',12,2)} К подцелям</button><span class="hint">Подцель ${sel+1}: выполнено ${mSubDone(m,sel)} из 8</span>${sphere}</div>`
+    :`<div class="fr mandala-meta" style="margin-bottom:8px"><span class="hint">Выполнено ${mDone(m)} из 64. Нажми на подцель, чтобы открыть её 8 действий; карандаш в углу меняет текст.</span>${sphere}</div>`;
   return head+mandalaGrid(m,sel);
 }
 function mSubCell(m,i,mode){
@@ -5833,11 +5834,11 @@ acts.taskKeep=()=>{
   m.discardFocus=null;
 };
 acts.taskDiscard=()=>{if(ui.modal?.discard)closeModal()};
-function swipeCloseTask(){
+function requestModalClose(confirmDiscard=false){
   const m=ui.modal;
   if(!m||m.discard)return;
   if(ui.tpick){ui.tpick=null;scheduleRender();return}
-  if(!modalHasDraft(m)){closeModal();return}
+  if(!confirmDiscard||!modalHasDraft(m)){closeModal();return}
   m.discard=true;
   const modal=$('#modal .modal');
   m.discardFocus=modal.contains(document.activeElement)?document.activeElement:null;
@@ -5860,7 +5861,7 @@ document.addEventListener('pointerup',e=>{
   const dy=e.clientY-taskSwipe.y,dx=e.clientX-taskSwipe.x;
   taskSwipe=null;
   const distance=ui.modal?.type==='taskNew'?-dy:dy;
-  if(distance>=50&&distance>Math.abs(dx)*1.3)swipeCloseTask();
+  if(distance>=50&&distance>Math.abs(dx)*1.3)requestModalClose();
 });
 document.addEventListener('pointercancel',()=>{taskSwipe=null});
 
