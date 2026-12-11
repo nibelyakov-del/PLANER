@@ -628,13 +628,23 @@ select{height:30px}
 .notes-categories{position:relative;min-height:0;flex:1}
 .notes-categories>.subgrid.c{height:100%}
 .notes-categories.pulling{transform:translateY(var(--note-pull,0px))}
-.notes-boundary{position:absolute;inset-inline:0;top:-5px;height:12px;z-index:2;cursor:ns-resize;touch-action:none}
-.notes-boundary:focus-visible{outline:2px solid var(--accent)}
-.note-composer{flex:none}
-.note-composer [data-task-swipe]{height:24px;touch-action:none;user-select:none;-webkit-user-select:none}
-.note-composer textarea{
-  display:block;width:100%;min-height:104px;
-  appearance:none;background:none;border:0;outline:none;box-shadow:none;resize:none
+.note-entry.loose-note{padding-inline-end:0}
+.loose-note:has(>.record-sphere){padding-inline-end:28px}
+.loose-notes:has(.note-composer){max-height:none;overflow:visible}
+.tile[data-tile=notes]>.tile-b{overflow-anchor:none}
+.st-h[data-notes-resize]{cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none}
+.note-composer{flex:none;padding:0;overflow-anchor:none}
+.note-composer [data-task-swipe]{height:14px;touch-action:none;user-select:none;-webkit-user-select:none}
+.note-text-size{display:grid;min-width:0}
+.note-text-size>textarea,.note-text-measure{
+  grid-area:1/1;min-width:0;width:100%;margin:0;padding:0;
+  white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-size:16px;line-height:1.35;tab-size:4
+}
+.note-text-measure{visibility:hidden;min-height:1.35em}
+.note-composer.new .note-text-measure{min-height:4.05em}
+.note-composer .note-text-size>textarea{
+  min-height:0;height:100%;overflow:hidden;resize:none;
+  appearance:none;background:none;border:0;outline:none;box-shadow:none
 }
 .note-form{display:grid;gap:var(--field-gap);min-width:0}
 .note-form textarea{min-height:104px}
@@ -1395,7 +1405,14 @@ body:not(.phone) .stile[data-tile=dela] .pv{font-size:1.0625rem}
 .calendar-edge>span::after{right:0;display:none}
 .calendar-edge>span:first-child::before,.calendar-edge>span:last-child::after{display:block}
 .calendar-edge.training{inset: auto 2px 0;transform:scaleY(-1)}
-.calendar-edge.birthday{--edge-color:#e86fa8}
+.daytile .birthday-mark::before{
+  --birthday-ink:#e86fa8;
+  content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:
+    linear-gradient(var(--birthday-ink),var(--birthday-ink)) top/100% 2px no-repeat,
+    linear-gradient(var(--birthday-ink),transparent) top left/2px min(35%,12px) no-repeat,
+    linear-gradient(var(--birthday-ink),transparent) top right/2px min(35%,12px) no-repeat
+}
 /* Сетка текста и порядок содержимого в строках записей */
 :root{
   --type-heading:20px;--type-tile:18px;--type-category:17px;--type-record:16px;--type-control:14px;--type-detail:12px;--type-input:14px;
@@ -1778,7 +1795,9 @@ function weekChips(fid,sel,o={}){
   }).join('')}</div>`;
 }
 const daysFromForm=fd=>WD.map((w,i)=>fd['d'+i]!==undefined?i:-1).filter(i=>i>=0);
-function sphereSel(fid,value){return fld(fid,'sphere',{ph:'Сфера',value:sphereName(value),attrs:'data-combo="sph" autocomplete="off"'})}
+function sphereSel(fid,value,collection=''){
+  return fld(fid,'sphere',{ph:'Сфера',value:sphereName(value),attrs:`data-combo="sph" autocomplete="off"${collection?` data-sphere-categories="${collection}"`:''}`});
+}
 
 function ask(key,fn){
   if(ui.confirm===key){ui.confirm=null;fn();return}
@@ -2427,9 +2446,10 @@ document.addEventListener('change',e=>{const b=e.target.closest&&e.target.closes
     box?.remove();
     box=null;anchor=null;choose=null;openingMode='';
   };
-  const open=(target,query,select,mode)=>{
+  const open=(target,query,select,mode,collection)=>{
     close();
-    const list=S.spheres.filter(s=>!query||norm(s.name).includes(query));
+    const available=collection?new Set(S[collection].map(categorySphereId)):null;
+    const list=S.spheres.filter(s=>(!available||available.has(s.id))&&(!query||norm(s.name).includes(query)));
     if(!list.length&&query)return;
     anchor=target;choose=select;openingMode=mode;
     anchor.setAttribute('aria-expanded','true');
@@ -2447,7 +2467,7 @@ document.addEventListener('change',e=>{const b=e.target.closest&&e.target.closes
     input.value=b.dataset.v;
     input.dispatchEvent(new Event('input',{bubbles:true}));
     input.dispatchEvent(new Event('change',{bubbles:true}));
-  },mode);
+  },mode,input.dataset.sphereCategories);
   acts.sphereList=el=>{
     const input=el.parentElement.querySelector('[data-combo=sph]');
     if(!input)return;
@@ -2462,7 +2482,7 @@ document.addEventListener('change',e=>{const b=e.target.closest&&e.target.closes
       const sphere=b.dataset.id||null;
       if(collection==='subs'||collection==='mand')store.upd(collection,id,record=>{record.sphere=sphere});
       else setTaskSphere(id,sphere);
-    },'row');
+    },'row',el.closest('.tile')?.dataset.tile==='spend'?'cats':undefined);
     if(el.matches(':focus-visible'))box?.querySelector('button').focus({preventScroll:true});
   };
   const isInput=t=>t.matches?.('input[data-combo=sph]');
@@ -2588,20 +2608,19 @@ function calendarDot(entries,date,t){
     entries.some(e=>e.kind!=='bday'&&e.kind!=='workout')||S.foodPlans.some(x=>x.date===date)?'gry':'';
   const workoutColors=[...new Set(entries.filter(e=>e.kind==='workout').map(e=>
     /^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(e.color)?e.color:'var(--fg3)'))];
-  const birthdayEdge=birthday?'<span class="calendar-edge birthday" aria-hidden="true"><span></span></span>':'';
   const trainingEdge=workoutColors.length?`<span class="calendar-edge training" aria-hidden="true">${workoutColors.map(color=>`<span style="--edge-color:${color}"></span>`).join('')}</span>`:'';
-  return {dot:state?`<i class="calendar-dot ${state}"></i>`:'',edges:birthdayEdge+trainingEdge,
+  return {dot:state?`<i class="calendar-dot ${state}"></i>`:'',edges:trainingEdge,birthday,
     detail:(birthday?', день рождения':'')+(workoutColors.length?', тренировка':'')};
 }
 function miniCell(date,dn,sel,t,outside=false){
-  const ents=entriesOn(date),{dot,edges,detail}=calendarDot(ents,date,t);
+  const ents=entriesOn(date),{dot,edges,detail,birthday}=calendarDot(ents,date,t);
   const sc=schedStyle(date);
-  return `<button class="cal-c mini${outside?' outside-month':''}${date===t?' today':''}${date===sel?' sel':''}${sc.c}"${sc.s} data-act="pickDay" data-date="${date}" aria-label="${fmtLong(date)}${ents.length?', есть записи':''}${detail}"><span class="dn">${dn}</span>${dot}${edges}</button>`;
+  return `<button class="cal-c mini${outside?' outside-month':''}${date===t?' today':''}${date===sel?' sel':''}${birthday?' birthday-mark':''}${sc.c}"${sc.s} data-act="pickDay" data-date="${date}" aria-label="${fmtLong(date)}${ents.length?', есть записи':''}${detail}"><span class="dn">${dn}</span>${dot}${edges}</button>`;
 }
 function weekCell(date,sel,t,i,outside=false,transition=""){
-  const {dot,edges,detail}=calendarDot(entriesOn(date),date,t);
+  const {dot,edges,detail,birthday}=calendarDot(entriesOn(date),date,t);
   const sc=schedStyle(date);
-  return `<button class="wk${date===t?' today':''}${date===sel?' sel':''}${outside?' outside-month':''}${transition?' '+transition:''}${sc.c}"${sc.s} data-act="pickDay" data-date="${date}" aria-label="${WD[i]}, ${fmtLong(date)}${detail}"><b class="dn">${+date.slice(8)}</b><span class="wdot">${dot}</span>${edges}</button>`;
+  return `<button class="wk${date===t?' today':''}${date===sel?' sel':''}${outside?' outside-month':''}${transition?' '+transition:''}${birthday?' birthday-mark':''}${sc.c}"${sc.s} data-act="pickDay" data-date="${date}" aria-label="${WD[i]}, ${fmtLong(date)}${detail}"><b class="dn">${+date.slice(8)}</b><span class="wdot">${dot}</span>${edges}</button>`;
 }
 const fullWeekday=new Intl.DateTimeFormat('ru-RU',{weekday:'long'});
 function dateBtn(sel){
@@ -3383,7 +3402,7 @@ function fitSubPreviews(){
   });
 })();
 
-function subTile(tile,s,m){
+function subTile(tile,s,m,resizeNotes=false){
   const d=SUBDEF[tile];
   const pv=d.preview(s.key);const bk='s:'+tile+':'+s.key;
   const scrollable=SCROLLABLE_TILES.has(tile);
@@ -3391,7 +3410,7 @@ function subTile(tile,s,m){
   const handles=scrollable&&m==='f'&&PHONE.matches?
     '<button type="button" tabindex="-1" class="sub-resize" data-edge="bottom" aria-label="Изменить высоту карточки"></button>':'';
   return `<div class="stile" role="button" tabindex="0" style="--c:${s.color}${size?';--sub-card-height:'+size+'px':''}" data-act="${m==='c'?'subJump':'subOpen'}" data-tile="${tile}" data-key="${esc(s.key)}" ${tile==='dela'&&m==='f'&&!s.special?'data-sphere-sort':''}>
-    <div class="st-h"><b>${esc(s.name)}</b><span class="st-n${blurOn(bk)?' blur':''}">${esc(d.badge(s.key))}</span>${blurBtn(bk)}</div>
+    <div class="st-h"${resizeNotes?' data-notes-resize role="separator" aria-label="Высота списка заметок" aria-orientation="horizontal" tabindex="0"':''}><b>${esc(s.name)}</b><span class="st-n${blurOn(bk)?' blur':''}">${esc(d.badge(s.key))}</span>${blurBtn(bk)}</div>
     <div class="st-b${scrollable?' sub-preview':''}${blurOn(bk)?' blur':''}" ${scrollable?`data-scroll="preview-${tile}-${m}-${esc(s.key)}"`:''}>${pv.map(x=>x.divider?'<hr class="dela-divider">':`<div class="pv${x.done?' done':''}${x.imp?' imp':''}">${esc(x.t)}</div>`).join('')||'<div class="pv hint">пусто</div>'}</div>${handles}</div>`;
 }
 function subTilesView(tile,m){
@@ -3409,7 +3428,8 @@ function subTilesView(tile,m){
       }).join('')}</div>`;
   }
   const stack=SCROLLABLE_TILES.has(tile);
-  const cards=subList(tile).map(s=>subTile(tile,s,'f'));
+  const resizeNotes=tile==='notes'&&notesOf('').length>0;
+  const cards=subList(tile).map((s,i)=>subTile(tile,s,'f',resizeNotes&&i===0));
   const add=`<button class="stile add" data-act="subNew" data-tile="${tile}">${ic('plus',20,2)}<span>${d.addLabel}</span></button>`;
   cards.push(add);
   return `<div class="subgrid f${tile==='dela'?' dela-spheres':''}${stack?' scroll-subgrid':''}">${cards.join('')}</div>`;
@@ -3420,10 +3440,9 @@ function subView(tile,key){
   if(!s){ui.sub[tile]=null;return subTilesView(tile,'f')}
   const bk='s:'+tile+':'+key;
   const editAttrs=`data-act="subEdit" data-tile="${tile}" data-key="${esc(key)}"`;
-  const pencil=!s.special&&['docs','trip'].includes(tile);
-  const title=s.special||pencil?`<b>${esc(s.name)}</b>`:
+  const title=s.special?`<b>${esc(s.name)}</b>`:
     `<button type="button" class="category-title edit-title" ${editAttrs} aria-label="Изменить название и цвет: ${esc(s.name)}">${esc(s.name)}</button>`;
-  return `<div class="subwrap" style="--c:${s.color}"><div class="subhead">${title}${pencil?`<button class="ic sm" ${editAttrs} aria-label="Изменить название и цвет" title="Название и цвет">${ic('edit',13,2)}</button>`:''}<span class="sp"></span>${blurBtn(bk,1)}<button class="btn sm" data-act="subBack" data-tile="${tile}">${ic('l',12,2)} Назад</button></div><div class="subbody${blurOn(bk)?' blur':''}">${d.content(key)}</div>`;
+  return `<div class="subwrap" style="--c:${s.color}"><div class="subhead">${title}<span class="sp"></span>${blurBtn(bk,1)}<button class="btn sm" data-act="subBack" data-tile="${tile}">${ic('l',12,2)} Назад</button></div><div class="subbody${blurOn(bk)?' blur':''}">${d.content(key)}</div>`;
 }
 function subsRender(tile,m){
   if(m==='f'&&ui.sub[tile])return subView(tile,ui.sub[tile]);
@@ -3799,7 +3818,7 @@ function insightsRender(m){
     if(!p.length)return `<div class="empty"><b>Инсайдов пока нет.</b><br>Нажми «+» в шапке и запиши мысль, которую хочешь видеть перед глазами.</div>`;
     return `<div class="insbig">${p.map(i=>`<button class="ib" data-act="insEdit" data-id="${i.id}"><span class="fit">${esc(i.text)}</span></button>`).join('')}</div>`;
   }
-  const all=S.insights.slice().sort((a,b)=>(b.at||'').localeCompare(a.at||''));
+  const all=S.insights.slice().sort((a,b)=>Number(!!b.pin)-Number(!!a.pin)||(b.at||'').localeCompare(a.at||''));
   return `<div class="hint">Избранных ${pinned().length} из 5. Избранные (звёздочка) остаются на главном экране, пока их пять; иначе там последние добавленные.</div>
     <div class="inslist full">${all.map(i=>`<div class="insrow${i.pin?' pin':''}">
       <button class="ic sm${i.pin?' on':''}" data-act="insPin" data-id="${i.id}" aria-label="${i.pin?'Из избранного':'В избранное'}" title="${i.pin?'Убрать из избранного':'В избранное'}">${ic('star',15)}</button>
@@ -3939,7 +3958,7 @@ MODALS.spendNew=()=>{
     <label class="l">Что${fld(fid,'title',{ph:'Что купить или оплатить',req:1,af:1})}</label>
     ${catSelect(fid,'cats','')}
     <div class="fr"><label class="l">Цена, ₽${fld(fid,'price',{attrs:'inputmode="decimal"'})}</label>
-      <label class="l">Сфера${sphereSel(fid,'')}</label></div>
+      <label class="l">Сфера${sphereSel(fid,'','cats')}</label></div>
     <label class="l">Ссылка${fld(fid,'url',{ph:'Необязательно'})}</label>
     <span class="hint">Если указать сферу, в «Делах» этой сферы появится задача «Купить …».</span>
     ${editorFooter({submit:true,primary:true,extra:'<button type="button" class="btn" data-act="mclose">Отмена</button>'})}</form>`;
@@ -3969,7 +3988,7 @@ MODALS.shop=m=>{
   return `<h3>Покупка</h3>
   <label class="l">Название<input id="${fid}-title" data-chg="shopField" data-id="${s.id}" data-f="title" value="${esc(s.title)}" data-af></label>
   <div class="fr"><label class="l">Категория<select id="${fid}-cat" data-chg="shopField" data-id="${s.id}" data-f="cat">${S.cats.map(c=>`<option value="${c.id}"${c.id===s.cat?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
-  <label class="l">Сфера (необязательно)<input id="${fid}-sphere" data-combo="sph" autocomplete="off" data-chg="shopField" data-id="${s.id}" data-f="sphere" value="${esc(sphereName(s.sphere))}"></label></div>
+  <label class="l">Сфера (необязательно)<input id="${fid}-sphere" data-combo="sph" autocomplete="off" data-chg="shopField" data-sphere-categories="cats" data-id="${s.id}" data-f="sphere" value="${esc(sphereName(s.sphere))}"></label></div>
   <div class="fr"><label class="l">Ссылка<input id="${fid}-url" data-chg="shopField" data-id="${s.id}" data-f="url" value="${esc(s.url||'')}"></label>
   <label class="l">Цена, ₽<input id="${fid}-price" inputmode="decimal" data-chg="shopField" data-id="${s.id}" data-f="price" value="${esc(s.price??'')}"></label></div>
   <form class="sec" id="${fid}-sch" data-submit="schedShop" data-id="${s.id}"><div class="sec-h">Поставить дату${t&&t.date?`<b>${fmtLong(t.date)}${t.time?', '+t.time:''}</b>`:''}</div>
@@ -4383,7 +4402,7 @@ MODALS.doc=m=>{
     <label class="l">Название${fld(fid,'title',{value:d.title,ph:'Например: Чек на микрофон, страховка авто',req:1,af:1})}</label>
     <div class="fr"><label class="l">Дата${fld(fid,'date',{type:'date',value:d.date})}</label>
       <label class="l">Сумма, ₽${fld(fid,'amount',{value:d.amount,attrs:'inputmode="decimal"'})}</label></div>
-    <label class="l">Сфера (необязательно)${sphereSel(fid,d.sphere)}</label>
+    <label class="l">Сфера (необязательно)${sphereSel(fid,d.sphere,'dcats')}</label>
     ${catSelect(fid,'dcats',d.cat||'')}
     <div class="fr"><label class="l">Срок действия (если есть)${fld(fid,'expires',{type:'date',value:d.expires||''})}</label>
       <label class="l">Напомнить за, дней${fld(fid,'remind',{value:d.remind??30,attrs:'inputmode="numeric"'})}</label></div>
@@ -4640,7 +4659,7 @@ function tripContent(k){
     h+=`<div class="tgrp"><div class="tgh"><button class="tgt" data-act="tgToggle" data-id="${g.id}" aria-expanded="${open}"><span class="arr${open?' open':''}">${ic('r',14,2.2)}</span>${esc(g.name)}</button>
       <small>взял ${n} из ${items.length}</small><button class="chk ${g.ck?'on':''}" data-act="tgCk" data-id="${g.id}" aria-label="Отметить группу" title="Отметка группы">${ic('check',11,2.4)}</button><button class="ic sm" data-act="tgEdit" data-id="${g.id}" aria-label="Изменить группу" title="Переименовать или удалить">${ic('edit',13)}</button></div>`;
     if(open){
-      h+=items.map(i=>`<div class="titem${i.ck?' done':''}" data-record="${esc(i.id)}"><button class="chk ${i.ck?'on':''}" data-act="tCk" data-id="${i.id}" aria-label="Взял">${ic('check',11,2.4)}</button><span class="tt">${esc(i.text)}</span><button class="ic sm" data-act="tDel" data-id="${i.id}" aria-label="Удалить вещь" title="Удалить">${ic('trash',13)}</button>${recordSphere(i.sphere||categorySphere('trips',k))}</div>`).join('');
+      h+=items.map(i=>`<div class="titem${i.ck?' done':''}" data-record="${esc(i.id)}"><button class="chk ${i.ck?'on':''}" data-act="tCk" data-id="${i.id}" aria-label="Взял">${ic('check',11,2.4)}</button><span class="tt">${esc(i.text)}</span>${recordSphere(i.sphere||categorySphere('trips',k))}</div>`).join('');
       const f2='ti-'+g.id;
       h+=`<form class="qa-row" id="${f2}" data-submit="addTItem" data-grp="${g.id}" data-trip="${esc(k)}">${fld(fid+'x'+g.id,'text',{ph:'Добавить вещь…',req:1})}<button class="btn" aria-label="Добавить вещь">${ic('plus',14,2.2)}</button></form>`;
     }
@@ -4670,7 +4689,10 @@ forms.addTItem=(f,fd)=>{
 };
 acts.tgToggle=el=>{ui.tg[el.dataset.id]=!ui.tg[el.dataset.id];scheduleRender()};
 acts.tCk=el=>{const i=S.tripitems.find(x=>x.id===el.dataset.id);if(i)store.upd('tripitems',i.id,n=>{n.ck=n.ck?0:1})};
-acts.tDel=el=>store.del('tripitems',el.dataset.id);
+acts.tDel=el=>{
+  const item=S.tripitems.find(i=>i.id===el.dataset.id);
+  if(item&&ui.modal?.type==='tgEdit'&&item.grp===ui.modal.id)store.del('tripitems',item.id);
+};
 acts.tReset=el=>ask('tr-'+el.dataset.trip,()=>{
   S.tripitems.filter(i=>i.trip===el.dataset.trip&&i.ck).forEach(i=>store.upd('tripitems',i.id,n=>{n.ck=0}));
   toast('Список обнулён. Хорошей поездки!');
@@ -4678,7 +4700,9 @@ acts.tReset=el=>ask('tr-'+el.dataset.trip,()=>{
 acts.tgEdit=el=>openModal({type:'tgEdit',id:el.dataset.id});
 MODALS.tgEdit=m=>{
   const g=S.tgroups.find(x=>x.id===m.id);if(!g)return '<h3>Не найдено</h3>';
+  const items=tItems(g.id);
   return `<h3>Группа</h3><label class="l">Название<input id="tge-${g.id}" data-chg="tgName" data-id="${g.id}" value="${esc(g.name)}" data-af></label>
+  ${items.length?`<div class="sec">${items.map(i=>`<div class="titem"><span class="tt">${esc(i.text)}</span><button type="button" class="ic sm" data-act="tDel" data-id="${esc(i.id)}" aria-label="Удалить вещь: ${esc(i.text)}">${ic('trash',13)}</button></div>`).join('')}</div>`:''}
   ${editorFooter({remove:delBtn('tg-'+g.id,'tgDel','data-id="'+g.id+'"')})}`;
 };
 chg.tgName=el=>{const v=el.value.trim();if(v)store.upd('tgroups',el.dataset.id,n=>{n.name=v})};
@@ -4712,7 +4736,7 @@ acts.tgCk=el=>{const g=S.tgroups.find(x=>x.id===el.dataset.id);if(g)store.upd('t
 function notesOf(key){
   const categories=key?null:new Set(S.notecats.map(c=>c.id));
   return S.notes.filter(n=>key?n.cat===key:!categories.has(n.cat))
-    .sort((a,b)=>(b.at||'').localeCompare(a.at||''));
+    .reverse().sort((a,b)=>(b.at||'').localeCompare(a.at||''));
 }
 const noteFull=n=>n.one?(n.text||''):((n.title||'')+(n.text?'\n'+n.text:''));
 const noteLines=n=>{const l=noteFull(n).split('\n');const t=(l.shift()||'').trim();return{t,r:l.join('\n').trim()}};
@@ -4721,7 +4745,7 @@ function noteRow(n,loose=false){
   const preview=loose?`<span class="note-preview" data-note-text>${esc(noteFull(n))}</span>`:
     `<b data-note-text>${esc(q.t)}</b>${q.r?`<div class="ntx" data-note-text>${esc(q.r)}</div>`:''}
       <small>${n.at?fmtShort(n.at.slice(0,10)):''}</small>`;
-  return `<article class="${loose?'loose-note':'ncard'} note-entry" role="button" tabindex="0" data-act="noteEdit" data-id="${esc(n.id)}">
+  return `<article class="${loose?'loose-note':'ncard'} note-entry" role="button" tabindex="0" data-act="${loose?'inlineNoteEdit':'noteEdit'}" data-id="${esc(n.id)}">
     ${preview}${recordSphere(recordCategorySphere(n,'notecats'))}</article>`;
 }
 function notesContent(k){
@@ -4734,46 +4758,104 @@ SUBDEF.notes={tile:'notes',coll:'notecats',noun:'Категория',addLabel:'�
   preview:k=>notesOf(k).map(n=>({t:noteLines(n).t})),
   content:notesContent,
   blockDelete:k=>S.notes.some(n=>n.cat===k)||!!(S.notecats.find(c=>c.id===k)||{}).def,blockMsg:'В категории есть мысли или она по умолчанию.'};
+function inlineNoteField(note){
+  const value=ui.drafts['nq-text']??(note?noteFull(note):'');
+  return `<div class="note-composer${note?' loose-note':' new'}">
+    <div data-task-swipe aria-hidden="true"></div>
+    <div class="note-text-size"><div class="note-text-measure" aria-hidden="true">${esc(value)}&#8203;</div>
+      <textarea id="nq-text" data-draft aria-label="Текст заметки" enterkeyhint="done">
+${esc(value)}</textarea></div>
+    <div data-task-swipe aria-hidden="true"></div></div>`;
+}
 function notesRender(m){
   if(ui.sub.notes&&m==='f')return subsRender('notes',m);
   const notes=notesOf('');
-  const list=notes.length?`<div class="loose-notes" style="--notes-height:${Number(S.prefs.find(p=>p.id==='notesHeight')?.height)||144}px" data-scroll="loose-notes-${m}">${notes.map(n=>noteRow(n,true)).join('')}</div>`:'';
-  const compose=m==='f'&&ui.noteComposer?`<div class="note-composer">
-    <div data-task-swipe aria-hidden="true"></div>
-    ${fld('nq','text',{type:'textarea',attrs:'aria-label="Текст новой заметки"'})}
-    <div data-task-swipe aria-hidden="true"></div></div>`:'';
-  const grip=m==='f'&&notes.length&&S.notecats.length?`<div class="notes-boundary" data-notes-resize id="notes-boundary" role="separator" aria-label="Высота списка заметок" aria-orientation="horizontal" tabindex="0"></div>`:'';
+  const editing=m==='f'?ui.noteComposer:null;
+  const list=notes.length?`<div class="loose-notes" style="--notes-height:${Number(S.prefs.find(p=>p.id==='notesHeight')?.height)||144}px" data-scroll="loose-notes-${m}">${notes.map(n=>editing?.id===n.id?inlineNoteField(n):noteRow(n,true)).join('')}</div>`:'';
+  const compose=editing&&!editing.id?inlineNoteField():'';
   const categories=m==='c'&&notes.length&&!S.notecats.length?'':subsRender('notes',m);
-  return `${list}${compose}<div class="notes-categories" data-note-pull>${grip}${categories}</div>`;
+  return `${compose}${list}<div class="notes-categories" data-note-pull>${categories}</div>`;
 }
 TILES.push({id:'notes',title:'Идеи / Мысли / Заметки',add:['noteNew','Новая мысль'],meta:()=>S.notes.length?S.notes.length+' шт.':'',render:notesRender});
 function noteCatSel(fid,value){
   const selected=ui.drafts[fid+'-cat']??value;
   return `<select id="${fid}-cat" name="cat" data-draft aria-label="Категория"><option value="">Без категории</option>${S.notecats.map(c=>`<option value="${esc(c.id)}"${c.id===selected?' selected':''}>${esc(c.name)}</option>`).join('')}</select>`;
 }
-function addInlineNote(){
-  ui.noteComposer=true;
+function startInlineNote(id=null,origin=null){
+  if(ui.noteComposer?.id===id){$('#nq-text')?.focus();return}
+  if(ui.noteComposer)finishInlineNote($('#nq-text')?.value??ui.drafts['nq-text']);
+  const viewport=window.visualViewport;
+  const top=origin?.getBoundingClientRect().top;
+  const priorScroll=origin?.closest('.loose-notes')?.scrollTop;
+  ui.noteComposer={id,width:viewport?.width,height:viewport?.height,keyboard:false,priorScroll};
   flushRender();
-  $('#nq-text')?.focus({preventScroll:true});
+  const field=$('#nq-text');
+  if(field&&top!==undefined)field.closest('.tile-b').scrollTop+=field.getBoundingClientRect().top-top;
+  field?.focus({preventScroll:true});
+  field?.setSelectionRange(field.value.length,field.value.length);
 }
+function addInlineNote(){startInlineNote()}
+acts.inlineNoteEdit=el=>{
+  const note=notesOf('').find(n=>n.id===el.dataset.id);
+  if(!note||hasTextSelection())return;
+  ui.open='notes';ui.sub.notes=null;
+  startInlineNote(note.id,el);
+};
 function createNote(text,cat){
   store.put('notes',{id:uid(),cat,text,one:1,at:new Date().toISOString()});
 }
-function finishInlineNote(field){
-  if(!ui.noteComposer||!field)return;
-  const text=field.value.trim();
-  ui.noteComposer=false;
+function finishInlineNote(value=''){
+  const editor=ui.noteComposer;
+  if(!editor)return;
+  const text=value.trim();
+  ui.noteComposer=null;
   clearDrafts('nq-');
-  if(text)createNote(text,null);
-  else field.closest('.note-composer')?.remove();
+  if(editor.id){
+    if(text)store.upd('notes',editor.id,n=>{n.text=text;n.one=1;delete n.title});
+    else scheduleRender();
+    requestAnimationFrame(()=>{
+      if(ui.noteComposer||ui.open!=='notes'||ui.sub.notes)return;
+      const list=$('.loose-notes[data-scroll="loose-notes-f"]');
+      if(list)list.scrollTop=editor.priorScroll||0;
+    });
+  }else if(text)createNote(text,null);
+  else $('#nq-text')?.closest('.note-composer')?.remove();
 }
+document.addEventListener('input',e=>{
+  if(e.target.id!=='nq-text')return;
+  $('.note-text-measure',e.target.parentElement).textContent=e.target.value+'\u200b';
+});
 document.addEventListener('focusout',e=>{
   const field=e.target;
-  if(field.id!=='nq-text'||field.value.trim())return;
+  if(field.id!=='nq-text')return;
+  const editor=ui.noteComposer;
   queueMicrotask(()=>{
-    // A render can replace the field and restore its focus in the same turn.
-    if(document.activeElement?.id!=='nq-text'&&!field.value.trim())finishInlineNote(field);
+    // Rendering may replace the field and restore its focus in the same turn.
+    if(ui.noteComposer===editor&&document.activeElement?.id!=='nq-text')finishInlineNote(field.value);
   });
+});
+function finishInlineNoteOutside(target){
+  const field=$('#nq-text');
+  if(!field||target.closest('.note-composer')||hasEditorSelection(field.closest('.note-composer')))return;
+  finishInlineNote(field.value);
+}
+document.addEventListener('click',e=>finishInlineNoteOutside(e.target),true);
+document.addEventListener('touchend',e=>{
+  // WebKit can deliver a tap on a non-interactive area without a click while typing.
+  if(blockGestureClick||e.changedTouches.length!==1||e.target.closest('[data-act],button,a,input,select,textarea,[contenteditable]'))return;
+  finishInlineNoteOutside(e.target);
+},{passive:true});
+window.visualViewport?.addEventListener('resize',()=>{
+  const editor=ui.noteComposer,field=document.activeElement,viewport=window.visualViewport;
+  if(!editor||field?.id!=='nq-text')return;
+  // Some keyboards dismiss without blurring the textarea.
+  if(Math.abs(viewport.width-editor.width)>10){
+    editor.width=viewport.width;editor.height=viewport.height;editor.keyboard=false;
+  }else{
+    const difference=editor.height-viewport.height;
+    if(difference>=120)editor.keyboard=true;
+    else if(editor.keyboard&&difference<60)finishInlineNote(field.value);
+  }
 });
 acts.noteNew=el=>{
   if(ui.open==='notes'&&!ui.sub.notes&&ui.noteComposer){$('#grid .note-composer textarea')?.focus();return}
@@ -4804,24 +4886,27 @@ forms.saveNote=(f,fd)=>{
 (function(){
   let resize=null;
   function setHeight(list,height){
-    const limit=Math.max(54,Math.min(list.scrollHeight,list.closest('.tile-b').clientHeight-52));
+    const limit=Math.max(54,Math.min(list.scrollHeight,innerHeight*.55,list.closest('.tile-b').clientHeight-52));
     const size=Math.round(Math.min(limit,Math.max(54,height)));
     list.style.setProperty('--notes-height',size+'px');
     return size;
   }
   document.addEventListener('pointerdown',e=>{
     const bar=e.target.closest('[data-notes-resize]');
-    if(!bar||!e.isPrimary||e.button!==0||hasTextSelection())return;
+    if(!bar||e.target.closest('button')||ui.noteComposer||!e.isPrimary||e.button!==0||hasTextSelection())return;
     const list=$('.loose-notes',bar.closest('.tile-b'));
     if(!list)return;
-    e.preventDefault();
-    bar.setPointerCapture(e.pointerId);
-    resize={id:e.pointerId,list,y:e.clientY,height:list.clientHeight};
-    ui.dragging=true;
+    resize={id:e.pointerId,bar,list,x:e.clientX,y:e.clientY,height:list.clientHeight};
   });
   document.addEventListener('pointermove',e=>{
     if(resize?.id!==e.pointerId)return;
-    resize.size=setHeight(resize.list,resize.height+e.clientY-resize.y);
+    const dy=e.clientY-resize.y;
+    if(resize.size===undefined){
+      if(Math.abs(dy)<10||Math.abs(dy)<=Math.abs(e.clientX-resize.x))return;
+      resize.bar.setPointerCapture(e.pointerId);
+      ui.dragging=true;blockGestureClick=true;
+    }
+    resize.size=setHeight(resize.list,resize.height+dy);
   });
   function end(e,save){
     if(resize?.id!==e.pointerId)return;
@@ -6228,7 +6313,7 @@ const SWIPE_SAVE_FORMS=new Set(['addHabit','addDeloM','addInsight','addSubscr','
   'recipeEdit','recipeSpend','recipePlan']);
 function swipeEditorDone(editor,modal){
   if(ui.tpick){acts.tpBack();return}
-  if(editor.matches('.note-composer')){finishInlineNote($('textarea',editor));return}
+  if(editor.matches('.note-composer')){finishInlineNote($('textarea',editor)?.value);return}
   const done=$('.editor-done,[data-act=addTask]',editor);
   if(done){done.click();return}
   const form=$$('form[data-submit]',editor).find(f=>SWIPE_SAVE_FORMS.has(f.dataset.submit));
