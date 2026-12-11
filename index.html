@@ -633,12 +633,22 @@ select{height:30px}
 .loose-note:has(>.record-sphere){padding-inline-end:28px}
 .loose-notes:has(.note-composer){max-height:none;overflow:visible}
 .tile[data-tile=notes]>.tile-b{overflow-anchor:none}
-.st-h[data-notes-resize]{cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none}
+.note-pull-zone{flex:0 0 24px;touch-action:pan-x}
+.phone .tile[data-tile=notes]>.note-pull-zone+.tile-b{padding-block-start:0}
+.stile:has(>[data-notes-resize]){position:relative;overflow:visible}
+.notes-resize{position:absolute;z-index:3;inset-block-start:-10.5px;inset-inline-start:50%;transform:translateX(-50%);
+  width:64px;height:14px;cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+:root[data-skin=cloud] .notes-resize{inset-block-start:-8.5px}
+.notes-resize::before{content:'';position:absolute;top:6px;inset-inline:0;height:3px;border-radius:4px;background:var(--fg3);pointer-events:none}
+.notes-resize.resizing::before{background:var(--accent)}
 .note-composer{flex:none;padding:0;overflow-anchor:none}
 .note-composer [data-task-swipe]{height:24px;touch-action:none;user-select:none;-webkit-user-select:none}
-.note-text-size{display:grid;min-width:0}
+.note-text-size{position:relative;display:grid;min-width:0}
+.note-text-size>.note-category-button{position:absolute;z-index:1;inset-inline-end:0;inset-block-start:-4px;
+  width:32px;height:30px;min-width:0;padding:0;display:grid;place-items:center;background:transparent;border:0;border-radius:50%}
+.note-category-button>span{display:block;width:11px;height:11px;border:1px solid var(--line);border-radius:50%;background:var(--note-category,transparent);pointer-events:none}
 .note-text-size>textarea,.note-text-measure{
-  grid-area:1/1;min-width:0;width:100%;margin:0;padding:0;
+  grid-area:1/1;min-width:0;width:100%;margin:0;padding:0 32px 0 0;
   white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-size:16px;line-height:1.35;tab-size:4
 }
 .note-text-measure{visibility:hidden;min-height:1.35em}
@@ -1626,7 +1636,7 @@ function blurBtn(k,txt){
 const PALETTE=['#4fc3b0','#e8b04a','#6aa3f0','#a58bf0','#8cc152','#e68ab8','#ef8a4d','#5cc8e8','#c3d84e','#c9a0dc','#7fd1a0','#d9916b'];
 
 /* ================= state ================= */
-const COLL=['spheres','tasks','habits','programs','sessions','body','ideas','shop','goals','docs','history','insights','cats','tcats','dcats','subs','mand','trips','tgroups','tripitems','notecats','notes','bdays','sched','cyc','cycn','prefs','foodProducts','foodLog','waterLog','recipes','foodPlans'];
+const COLL=['spheres','delacats','tasks','habits','programs','sessions','body','ideas','shop','goals','docs','history','insights','cats','tcats','dcats','subs','mand','trips','tgroups','tripitems','notecats','notes','bdays','sched','cyc','cycn','prefs','foodProducts','foodLog','waterLog','recipes','foodPlans'];
 const S={};COLL.forEach(c=>S[c]=[]);
 const ui={buf:null,suppressTap:false,mandBlk:{},tpick:null,open:null,more:false,calFull:false,rowOpen:{},calendarSubtasks:new Set(),modal:null,drafts:{},confirm:null,loaded:{},slow:false,storeErr:'',
   month:null,selDay:null,hMonth:null,histMonth:null,histDay:null,histSphere:'',histQ:'',
@@ -1635,8 +1645,23 @@ const ui={buf:null,suppressTap:false,mandBlk:{},tpick:null,open:null,more:false,
 const sphereById=id=>S.spheres.find(s=>s.id===id);
 const sphereColor=id=>sphereById(id)?.color||'var(--fg3)';
 const sphereName=id=>sphereById(id)?.name||'';
-const CATEGORY_COLLECTIONS=['cats','dcats','tcats','notecats','trips'];
+const CATEGORY_COLLECTIONS=['delacats','cats','dcats','tcats','notecats','trips'];
+const DELA_CATEGORY_SCHEMA='delaCategorySchema';
+const hasDelaCategories=()=>S.prefs.some(p=>p.id===DELA_CATEGORY_SCHEMA);
+const delaCategories=()=>hasDelaCategories()?S.delacats:S.spheres;
+const sphereByName=name=>S.spheres.find(s=>norm(s.name)===norm(name));
+function importLegacyDelaCategories(spheres){
+  for(const {id,name,color,created,opened} of spheres){
+    if(!S.delacats.some(c=>c.id===id))store.put('delacats',{id,name,color,created:created||0,opened:opened||0});
+  }
+}
+function ensureDelaCategories(){
+  if(hasDelaCategories())return;
+  importLegacyDelaCategories(S.spheres);
+  store.put('prefs',{id:DELA_CATEGORY_SCHEMA});
+}
 function ensureCategorySpheres(){
+  if(!hasDelaCategories())return;
   const names=new Map();
   for(const collection of CATEGORY_COLLECTIONS){
     for(const category of S[collection]){
@@ -1652,13 +1677,13 @@ function ensureCategorySpheres(){
 }
 function categorySphereId(category){
   if(!category)return null;
-  return category.sphere||S.spheres.find(x=>norm(x.name)===norm(category.name))?.id||null;
+  return category.sphere||sphereByName(category.name)?.id||null;
 }
 function categorySphere(collection,id){
   return categorySphereId(S[collection].find(x=>x.id===id));
 }
 function categoryColorSphere(collection,category){
-  return CATEGORY_COLLECTIONS.includes(collection)?sphereById(categorySphereId(category)):null;
+  return CATEGORY_COLLECTIONS.includes(collection)&&category?sphereByName(category.name)||sphereById(category.sphere):null;
 }
 function categoryDisplayColor(collection,category){
   return categoryColorSphere(collection,category)?.color||category?.color;
@@ -1666,8 +1691,9 @@ function categoryDisplayColor(collection,category){
 const recordCategorySphere=(record,collection)=>record.sphere||(record.sphereCleared?null:categorySphere(collection,record.cat));
 function resolveSphere(name){
   name=String(name||'').trim();if(!name)return null;
-  const f=S.spheres.find(s=>norm(s.name)===norm(name));if(f)return f.id;
-  const s={id:uid(),name,color:PALETTE[S.spheres.length%PALETTE.length]};
+  const f=sphereByName(name);if(f)return f.id;
+  const category=CATEGORY_COLLECTIONS.flatMap(collection=>S[collection]).find(c=>norm(c.name)===norm(name));
+  const s={id:uid(),name,color:category?.color||PALETTE[S.spheres.length%PALETTE.length]};
   store.put('spheres',s);return s.id;
 }
 
@@ -1702,6 +1728,7 @@ const store={mode:'local',db:null,q:{},
     this.q[path]=(this.q[path]||Promise.resolve()).then(fn).catch(e=>toast('Не сохранилось: '+((e&&(e.code||e.message))||'ошибка'),1));
   },
   put(c,item){
+    if(c==='spheres'&&!hasDelaCategories())ensureDelaCategories();
     const a=S[c];const i=a.findIndex(x=>x.id===item.id);
     const previous=a[i];
     if(i<0)a.push(item);else a[i]=item;
@@ -1832,6 +1859,7 @@ function setSubPaid(id,ym,on){
 function migrate(){
   if(ui.migrated)return;ui.migrated=true;
   try{
+    if(!SYNC.rt)ensureDelaCategories();
     const noCat=S.shop.filter(x=>!x.cat);
     if(noCat.length){
       if(!S.cats.some(c=>c.id==='c-pokupki'))store.put('cats',{id:'c-pokupki',name:'Покупки',color:PALETTE[2],ord:1});
@@ -1903,6 +1931,7 @@ function tileShell(t,m){
       </div>
       <div class="tile-head-info">${info?`<span${blurred?' class="blur"':''} title="${esc(info)}">${esc(info)}</span>`:''}</div>
     </header>
+    ${full&&PHONE.matches&&t.id==='notes'&&!ui.sub.notes?'<div class="note-pull-zone" aria-hidden="true"></div>':''}
     <div class="tile-b${blurred?' blur':''}" data-scroll="${t.id}-${m}">${t.render(m)}</div></section>`;
 }
 function modalHtml(){
@@ -2143,7 +2172,7 @@ function taskSphere(t){
 }
 // Older tasks used the sphere as their category. Keep that placement on upgrade.
 function taskCategory(task){
-  return Object.hasOwn(task,'delaCategory')?task.delaCategory:taskSphere(task)||null;
+  return Object.hasOwn(task,'delaCategory')?task.delaCategory:delaCategoryForSphere(taskSphere(task));
 }
 function ensureTaskCategories(link){
   for(const task of S.tasks){
@@ -2330,7 +2359,7 @@ function linkTask(kind,item,title,date,time){
   const existing=item.taskId&&S.tasks.find(t=>t.id===item.taskId);
   if(existing){store.upd('tasks',existing.id,n=>{n.date=date||null;n.time=time||'';n.sphere=item.sphere||null;n.title=title;if(n.prev)n.prev={date:n.date,time:n.time}});return existing.id}
   const sphere=item.sphere||null;
-  const delaCategory=kind==='shop'?recordCategorySphere(item,'cats'):sphere;
+  const delaCategory=delaCategoryForSphere(kind==='shop'?recordCategorySphere(item,'cats'):sphere);
   const t={id:uid(),title,date:date||null,time:time||'',sphere,delaCategory,subs:[],done:false,link:{kind,id:item.id}};
   store.put('tasks',t);
   store.upd(kind==='idea'?'ideas':'shop',item.id,n=>{n.taskId=t.id});
@@ -2471,25 +2500,48 @@ document.addEventListener('change',e=>{const b=e.target.closest&&e.target.closes
   let box=null,anchor=null,choose=null,openingMode='';
   const close=()=>{
     anchor?.setAttribute('aria-expanded','false');
+    if(openingMode==='note'&&ui.noteComposer)ui.noteComposer.pickingCategory=false;
     box?.remove();
     box=null;anchor=null;choose=null;openingMode='';
   };
-  const open=(target,query,select,mode,collection)=>{
+  const show=(target,options,select,mode,color)=>{
     close();
-    const available=collection?new Set(S[collection].map(categorySphereId)):null;
-    const list=S.spheres.filter(s=>(!available||available.has(s.id))&&(!query||norm(s.name).includes(query)));
-    if(!list.length&&query)return;
     anchor=target;choose=select;openingMode=mode;
     anchor.setAttribute('aria-expanded','true');
-    const options=query?list:[{id:'',name:'Без сферы'},...list];
     box=document.createElement('div');box.className='combo';
-    box.innerHTML=options.map(s=>`<button type="button" class="co" data-id="${esc(s.id)}" data-v="${esc(s.id?s.name:'')}"><i style="background:${sphereColor(s.id)}"></i>${esc(s.name)}</button>`).join('');
+    box.innerHTML=options.map(s=>`<button type="button" class="co" data-id="${esc(s.id)}" data-v="${esc(s.id?s.name:'')}"><i style="background:${esc(color(s))}"></i>${esc(s.name)}</button>`).join('')
+      ||'<div class="co hint">Категорий пока нет</div>';
     const r=target.getBoundingClientRect();
     const width=Math.min(innerWidth-16,Math.max(145,r.width));
     box.style.cssText=`left:${Math.max(8,Math.min(r.left,innerWidth-width-8))}px;top:${r.bottom+4}px;width:${width}px`;
     document.body.appendChild(box);
     const bb=box.getBoundingClientRect();
     if(bb.bottom>innerHeight-8)box.style.top=Math.max(8,r.top-bb.height-4)+'px';
+  };
+  const open=(target,query,select,mode,collection)=>{
+    const available=collection?new Set(S[collection].map(categorySphereId)):null;
+    const list=S.spheres.filter(s=>(!available||available.has(s.id))&&(!query||norm(s.name).includes(query)));
+    if(!list.length&&query){close();return}
+    const options=query?list:[{id:'',name:'Без сферы'},...list];
+    show(target,options,select,mode,s=>sphereColor(s.id));
+  };
+  acts.noteCategoryPick=el=>{
+    const editor=ui.noteComposer;
+    if(!editor)return;
+    if(anchor===el){close();return}
+    show(el,S.notecats,b=>{
+      const category=S.notecats.find(n=>n.id===b.dataset.id);
+      if(!category||ui.noteComposer!==editor)return;
+      const field=$('#nq-text'),value=field?.value||'';
+      if(editor.id||value.trim())finishInlineNote(value,category.id);
+      else{
+        editor.category=category.id;
+        el.style.setProperty('--note-category',categoryDisplayColor('notecats',category));
+        field?.focus({preventScroll:true});
+      }
+    },'note',s=>categoryDisplayColor('notecats',s)||'var(--line)');
+    editor.pickingCategory=true;
+    if(el.matches(':focus-visible')&&document.activeElement===el)box?.querySelector('button')?.focus({preventScroll:true});
   };
   const openField=(input,target=input,query='',mode='field')=>open(target,query,b=>{
     input.value=b.dataset.v;
@@ -2520,20 +2572,20 @@ document.addEventListener('change',e=>{const b=e.target.closest&&e.target.closes
       if(e.target.closest('.sphere-field'))close();
       else openField(e.target);
     }
-    else if(!e.target.closest?.('.sphere-field,.task-sphere,.combo'))close();
+    else if(!e.target.closest?.('.sphere-field,.task-sphere,.note-category-button,.combo'))close();
   });
   document.addEventListener('input',e=>{
     if(isInput(e.target)&&!e.target.closest('.sphere-field'))openField(e.target,e.target,norm(e.target.value));
   });
   document.addEventListener('click',e=>{
-    const b=e.target.closest?.('.combo .co');
+    const b=e.target.closest?.('.combo button.co');
     if(b&&choose){const select=choose;close();select(b);close();return}
     if(isInput(e.target)&&e.target.closest('.sphere-field'))close();
     else if(isInput(e.target)&&!box)openField(e.target);
-    else if(box&&!e.target.closest?.('.combo,.sphere-field,.task-sphere,input[data-combo=sph]'))close();
+    else if(box&&!e.target.closest?.('.combo,.sphere-field,.task-sphere,.note-category-button,input[data-combo=sph]'))close();
   });
-  document.addEventListener('mousedown',e=>{if(e.target.closest?.('.combo .co,.sphere-arrow,.task-sphere'))e.preventDefault()});
-    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box){const trigger=anchor;close();if(trigger?.matches('.task-sphere'))trigger.focus({preventScroll:true});e.stopPropagation()}},true);
+  document.addEventListener('mousedown',e=>{if(e.target.closest?.('.combo .co,.sphere-arrow,.task-sphere,.note-category-button'))e.preventDefault()});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box){const trigger=anchor;close();if(trigger?.matches('.task-sphere'))trigger.focus({preventScroll:true});else if(trigger?.matches('.note-category-button'))$('#nq-text')?.focus({preventScroll:true});e.stopPropagation()}},true);
   window.addEventListener('scroll',e=>{if(box&&e.target!==box&&openingMode!=='arrow')close()},true);
   document.addEventListener('planner-render',()=>{if(anchor&&!anchor.isConnected)close()});
 })();
@@ -3295,7 +3347,7 @@ document.addEventListener('dragend',()=>{dragHab=null});
 const SUBDEF={};
 function subList(tile){
   const d=SUBDEF[tile];
-  const items=S[d.coll].slice().sort((a,b)=>(a.created||0)-(b.created||0))
+  const items=(tile==='dela'?delaCategories():S[d.coll]).slice().sort((a,b)=>(a.created||0)-(b.created||0))
     .map(x=>{
       const sphere=tile==='goals'?sphereById(x.sphere):null;
       return {key:x.id,name:x.name,color:categoryDisplayColor(d.coll,x)||sphere?.color||PALETTE[0],opened:x.opened||0};
@@ -3442,7 +3494,8 @@ function subTile(tile,s,m,resizeNotes=false){
   const handles=scrollable&&m==='f'&&PHONE.matches?
     '<button type="button" tabindex="-1" class="sub-resize" data-edge="bottom" aria-label="Изменить высоту карточки"></button>':'';
   return `<div class="stile" role="button" tabindex="0" style="--c:${s.color}${size?';--sub-card-height:'+size+'px':''}" data-act="${m==='c'?'subJump':'subOpen'}" data-tile="${tile}" data-key="${esc(s.key)}" ${tile==='dela'&&m==='f'&&!s.special?'data-sphere-sort':''}>
-    <div class="st-h"${resizeNotes?' data-notes-resize role="separator" aria-label="Высота списка заметок" aria-orientation="horizontal" tabindex="0"':''}><b>${esc(s.name)}</b><span class="st-n${blurOn(bk)?' blur':''}">${esc(d.badge(s.key))}</span>${blurBtn(bk)}</div>
+    ${resizeNotes?'<div class="notes-resize" data-notes-resize role="separator" aria-label="Высота списка заметок" aria-orientation="horizontal" tabindex="0"></div>':''}
+    <div class="st-h"><b>${esc(s.name)}</b><span class="st-n${blurOn(bk)?' blur':''}">${esc(d.badge(s.key))}</span>${blurBtn(bk)}</div>
     <div class="st-b${scrollable?' sub-preview':''}${blurOn(bk)?' blur':''}" ${scrollable?`data-scroll="preview-${tile}-${m}-${esc(s.key)}"`:''}>${pv.map(x=>x.divider?'<hr class="dela-divider">':`<div class="pv${x.done?' done':''}${x.imp?' imp':''}">${esc(x.t)}</div>`).join('')||'<div class="pv hint">пусто</div>'}</div>${handles}</div>`;
 }
 function subTilesView(tile,m){
@@ -3482,12 +3535,14 @@ function subsRender(tile,m){
 }
 function subTouch(tile,key){
   const d=SUBDEF[tile];
+  if(tile==='dela')ensureDelaCategories();
   if(S[d.coll].some(x=>x.id===key))store.upd(d.coll,key,n=>{n.opened=Date.now()});
 }
 acts.subOpen=el=>{ui.sub[el.dataset.tile]=el.dataset.key;subTouch(el.dataset.tile,el.dataset.key);scheduleRender()};
 acts.subJump=el=>{ui.open=el.dataset.tile;ui.sub[el.dataset.tile]=el.dataset.key;subTouch(el.dataset.tile,el.dataset.key);scheduleRender()};
 acts.subBack=el=>{ui.sub[el.dataset.tile]=null;scheduleRender()};
 acts.subNew=el=>{
+  if(el.dataset.tile==='dela')ensureDelaCategories();
   const d=SUBDEF[el.dataset.tile];
   const used=S[d.coll].map(x=>x.color);
   ui.drafts['sbn-color']=PALETTE.find(c=>!used.includes(c))||PALETTE[S[d.coll].length%PALETTE.length];
@@ -3808,22 +3863,25 @@ forms.addDelo=(f,fd)=>{
   store.put('tasks',{id:uid(),title,date:null,time:'',sphere:null,delaCategory:delaCategoryId(key),imp:false,place:'',subs:[],done:false});
   clearDrafts(f.id+'-');
 };
-SUBDEF.dela={tile:'dela',coll:'spheres',special:{key:NONE,label:'Без категории'},noun:'Сфера',addLabel:'Новая сфера',ph:'Например: Студия, Дом, Здоровье',
-  emptyTitle:'Сфер пока нет.',emptyText:'Нажми «+» в заголовке и создай первую сферу.',
+SUBDEF.dela={tile:'dela',coll:'delacats',special:{key:NONE,label:'Без категории'},noun:'Категория',addLabel:'Новая категория',ph:'Например: Студия, Дом, Здоровье',
+  emptyTitle:'Категорий пока нет.',emptyText:'Нажми «Новая категория», чтобы создать первую.',
   colorHint:'Цвет сферы меняется везде: в календаре, документах, тратах.',
   badge:k=>String(delaTasks(k).filter(t=>k===COMPLETED_DELA||!t.done).length),
   preview:k=>delaRows(k,Infinity,t=>({t:t.title,done:t.done,imp:t.imp}),{divider:true}),
   content:k=>`${k===IMPORTANT||k===COMPLETED_DELA?'':deloForm('dl-'+k,k)}<div class="sphere-b">${delaRows(k,Infinity,deloRow,'<hr class="dela-divider">').join('')||'<div class="empty">Пока пусто.</div>'}</div>`,
-  blockDelete:k=>S.tasks.some(t=>taskCategory(t)===k||taskSphere(t)===k)||['docs','shop','subs','mand','goals'].some(col=>S[col].some(record=>record.sphere===k))||
-    CATEGORY_COLLECTIONS.some(coll=>S[coll].some(category=>categorySphere(coll,category.id)===k)),
-  blockMsg:'Эта категория или сфера используется в записях. Сначала измени их категорию или сферу.'};
+  blockDelete:k=>S.tasks.some(t=>taskCategory(t)===k),
+  blockMsg:'В этой категории есть дела. Сначала перенеси их в другую категорию.'};
 TILES.push({id:'dela',title:'Дела',add:['delaNew','Новое дело'],
   meta:()=>{const n=S.tasks.filter(t=>!t.done&&(!t.date||taskCategory(t))).length;return n?n+' открыто':''},
   render:m=>subsRender('dela',m)});
 
-const delaCategoryId=id=>sphereById(id)?.id||null;
+const delaCategoryId=id=>delaCategories().find(c=>c.id===id)?.id||null;
+function delaCategoryForSphere(id){
+  const sphere=sphereById(id);
+  return sphere?delaCategories().find(c=>norm(c.name)===norm(sphere.name))?.id||null:null;
+}
 function taskCategoryField(fid,value,attrs='data-draft'){
-  return `<label class="l">Категория в делах<select id="${fid}-category" name="delaCategory" ${attrs}><option value="">Без категории</option>${S.spheres.map(s=>`<option value="${esc(s.id)}"${s.id===value?' selected':''}>${esc(s.name)}</option>`).join('')}</select></label>`;
+  return `<label class="l">Категория в делах<select id="${fid}-category" name="delaCategory" ${attrs}><option value="">Без категории</option>${delaCategories().map(s=>`<option value="${esc(s.id)}"${s.id===value?' selected':''}>${esc(s.name)}</option>`).join('')}</select></label>`;
 }
 acts.delaNew=()=>{
   ui.drafts['dn-category']=ui.open==='dela'?delaCategoryId(ui.sub.dela):null;
@@ -3931,7 +3989,7 @@ function syncShopTask(id){
     }
     if(t.title!==title||(t.sphere||null)!==(s.sphere||null))store.upd('tasks',t.id,n=>{n.title=title;n.sphere=s.sphere||null});
   }else if(s.sphere&&!s.done){
-    const nt={id:uid(),title,date:null,time:'',sphere:s.sphere,delaCategory:s.sphere,subs:[],done:false,link:{kind:'shop',id:s.id}};
+    const nt={id:uid(),title,date:null,time:'',sphere:s.sphere,delaCategory:delaCategoryForSphere(s.sphere),subs:[],done:false,link:{kind:'shop',id:s.id}};
     store.put('tasks',nt);store.upd('shop',id,n=>{n.taskId=nt.id});
   }
 }
@@ -4589,7 +4647,7 @@ const mDone=m=>(m.act||[]).filter((_,i)=>mandActionDone(m,i)).length;
 const mSubDone=(m,i)=>(m.act||[]).slice(i*8,i*8+8).filter((_,j)=>mandActionDone(m,i*8+j)).length;
 function createMandActionTask(m,i){
   const id=mandActionTaskId(m.id,i);
-  return store.put('tasks',{id,title:m.act[i],date:null,time:'',sphere:m.sphere||null,delaCategory:m.sphere||null,subs:[],
+  return store.put('tasks',{id,title:m.act[i],date:null,time:'',sphere:m.sphere||null,delaCategory:delaCategoryForSphere(m.sphere),subs:[],
     done:!!m.ck?.[i],link:{kind:'mandAction',id:m.id,index:i}});
 }
 function ensureMandActionTasks(remoteVersions={}){
@@ -4791,7 +4849,7 @@ function noteRow(n,loose=false){
     `<b data-note-text>${esc(q.t)}</b>${q.r?`<div class="ntx" data-note-text>${esc(q.r)}</div>`:''}
       <small>${n.at?fmtShort(n.at.slice(0,10)):''}</small>`;
   return `<article class="${loose?'loose-note':'ncard'} note-entry" role="button" tabindex="0" data-act="${loose?'inlineNoteEdit':'noteEdit'}" data-id="${esc(n.id)}">
-    ${preview}${recordSphere(recordCategorySphere(n,'notecats'))}</article>`;
+    ${preview}${loose?'':recordSphere(recordCategorySphere(n,'notecats'))}</article>`;
 }
 function notesContent(k){
   return `<button class="btn primary block" data-act="noteNew" data-cat="${esc(k)}">${ic('plus',13,2.2)} Добавить</button>
@@ -4805,11 +4863,14 @@ SUBDEF.notes={tile:'notes',coll:'notecats',noun:'Категория',addLabel:'�
   blockDelete:k=>S.notes.some(n=>n.cat===k)||!!(S.notecats.find(c=>c.id===k)||{}).def,blockMsg:'В категории есть мысли или она по умолчанию.'};
 function inlineNoteField(note){
   const value=ui.drafts['nq-text']??(note?noteFull(note):'');
+  const category=S.notecats.find(c=>c.id===ui.noteComposer?.category);
+  const color=categoryDisplayColor('notecats',category);
   return `<div class="note-composer${note?' loose-note':' new'}">
     <div data-task-swipe aria-hidden="true"></div>
     <div class="note-text-size"><div class="note-text-measure" aria-hidden="true">${esc(value)}&#8203;</div>
       <textarea id="nq-text" data-draft aria-label="Текст заметки" enterkeyhint="enter">
-${esc(value)}</textarea></div>
+${esc(value)}</textarea>
+      <button type="button" class="note-category-button" data-act="noteCategoryPick" aria-label="Выбрать категорию заметки" aria-expanded="false"${color?` style="--note-category:${esc(color)}"`:''}><span aria-hidden="true"></span></button></div>
     <div data-task-swipe aria-hidden="true"></div></div>`;
 }
 function notesRender(m){
@@ -4849,21 +4910,25 @@ acts.inlineNoteEdit=el=>{
 function createNote(text,cat){
   store.put('notes',{id:uid(),cat,text,one:1,at:new Date().toISOString()});
 }
-function finishInlineNote(value=''){
+function finishInlineNote(value='',category=ui.noteComposer?.category){
   const editor=ui.noteComposer;
   if(!editor)return;
+  if(category&&!S.notecats.some(c=>c.id===category))category=null;
   const text=value.trim();
   ui.noteComposer=null;
   clearDrafts('nq-');
   if(editor.id){
-    if(text)store.upd('notes',editor.id,n=>{n.text=text;n.one=1;delete n.title});
+    if(text||category)store.upd('notes',editor.id,n=>{
+      if(category)n.cat=category;
+      if(text&&(!category||value!==noteFull(n))){n.text=category?value:text;n.one=1;delete n.title}
+    });
     else scheduleRender();
     requestAnimationFrame(()=>{
       if(ui.noteComposer||ui.open!=='notes'||ui.sub.notes)return;
       const list=$('.loose-notes[data-scroll="loose-notes-f"]');
       if(list)list.scrollTop=editor.priorScroll||0;
     });
-  }else if(text)createNote(text,null);
+  }else if(text)createNote(category?value:text,category||null);
   else $('#nq-text')?.closest('.note-composer')?.remove();
 }
 document.addEventListener('input',e=>{
@@ -4876,12 +4941,12 @@ document.addEventListener('focusout',e=>{
   const editor=ui.noteComposer;
   queueMicrotask(()=>{
     // Rendering may replace the field and restore its focus in the same turn.
-    if(ui.noteComposer===editor&&document.activeElement?.id!=='nq-text')finishInlineNote(field.value);
+    if(ui.noteComposer===editor&&!editor?.pickingCategory&&document.activeElement?.id!=='nq-text'&&!document.activeElement?.matches('.note-category-button'))finishInlineNote(field.value);
   });
 });
 function finishInlineNoteOutside(target){
   const field=$('#nq-text');
-  if(!field||target.closest('.note-composer')||hasEditorSelection(field.closest('.note-composer')))return;
+  if(!field||target.closest('.note-composer')||ui.noteComposer?.pickingCategory&&target.closest('.combo')||hasEditorSelection(field.closest('.note-composer')))return;
   finishInlineNote(field.value);
 }
 document.addEventListener('click',e=>finishInlineNoteOutside(e.target),true);
@@ -4892,7 +4957,7 @@ document.addEventListener('touchend',e=>{
 },{passive:true});
 window.visualViewport?.addEventListener('resize',()=>{
   const editor=ui.noteComposer,field=document.activeElement,viewport=window.visualViewport;
-  if(!editor||field?.id!=='nq-text')return;
+  if(!editor||editor.pickingCategory||field?.id!=='nq-text')return;
   // Some keyboards dismiss without blurring the textarea.
   if(Math.abs(viewport.width-editor.width)>10){
     editor.width=viewport.width;editor.height=viewport.height;editor.keyboard=false;
@@ -4938,30 +5003,43 @@ forms.saveNote=(f,fd)=>{
   }
   document.addEventListener('pointerdown',e=>{
     const bar=e.target.closest('[data-notes-resize]');
-    if(!bar||e.target.closest('button')||ui.noteComposer||!e.isPrimary||e.button!==0||hasTextSelection())return;
+    if(!bar||resize||ui.dragging||ui.noteComposer||!e.isPrimary||e.button!==0||hasTextSelection())return;
     const list=$('.loose-notes',bar.closest('.tile-b'));
     if(!list)return;
+    bar.setPointerCapture(e.pointerId);
     resize={id:e.pointerId,bar,list,x:e.clientX,y:e.clientY,height:list.clientHeight};
+    resize.timer=setTimeout(()=>{
+      if(!resize||!bar.isConnected||hasTextSelection())return;
+      resize.active=true;ui.dragging=true;blockGestureClick=true;
+      bar.classList.add('resizing');
+    },670);
   });
   document.addEventListener('pointermove',e=>{
     if(resize?.id!==e.pointerId)return;
-    const dy=e.clientY-resize.y;
-    if(resize.size===undefined){
-      if(Math.abs(dy)<10||Math.abs(dy)<=Math.abs(e.clientX-resize.x))return;
-      resize.bar.setPointerCapture(e.pointerId);
-      ui.dragging=true;blockGestureClick=true;
+    const dx=e.clientX-resize.x,dy=e.clientY-resize.y;
+    if(!resize.active){
+      if(Math.hypot(dx,dy)>8)end(e,false);
+      return;
     }
     resize.size=setHeight(resize.list,resize.height+dy);
   });
   function end(e,save){
     if(resize?.id!==e.pointerId)return;
-    if(save&&resize.size!==undefined)store.put('prefs',{id:'notesHeight',height:resize.size});
-    else if(resize.size!==undefined)resize.list.style.setProperty('--notes-height',resize.height+'px');
-    resize=null;ui.dragging=false;
+    const {timer,active,bar,list,size,height}=resize;
+    resize=null;clearTimeout(timer);
+    if(!active)return;
+    bar.classList.remove('resizing');ui.dragging=false;
+    if(save&&size!==undefined&&size!==height)store.put('prefs',{id:'notesHeight',height:size});
+    else if(!save&&size!==undefined)list.style.setProperty('--notes-height',height+'px');
     if(pendingRender){pendingRender=false;scheduleRender()}
   }
   document.addEventListener('pointerup',e=>end(e,true));
   document.addEventListener('pointercancel',e=>end(e,false));
+  document.addEventListener('lostpointercapture',e=>end(e,false));
+  document.addEventListener('click',e=>{
+    if(e.target.closest('[data-notes-resize]')){e.preventDefault();e.stopImmediatePropagation()}
+  },true);
+  document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-notes-resize]'))e.preventDefault()});
   document.addEventListener('keydown',e=>{
     if(e.target.matches('[data-notes-resize]')&&['ArrowUp','ArrowDown'].includes(e.key)){
       e.preventDefault();
@@ -5439,6 +5517,8 @@ acts.restoreGo=async()=>{
     }
   }
   COLL.forEach(c=>(m.data[c]||[]).forEach(it=>{if(it&&it.id)store.put(c,it)}));
+  if(!Object.hasOwn(m.data,'delacats'))importLegacyDelaCategories(m.data.spheres||[]);
+  ensureDelaCategories();
   ensureMandActionTasks();
   ensureCategorySpheres();
   ensureTaskCategories();
@@ -5519,6 +5599,11 @@ const SYNC={
       const first=this.last===0;
       await this.pull();
       if(!this.migrated){if(first&&this.last===0)await this.migrateOld();this.migrated=true;this.save()}
+      // A first sign-in may merge a legacy server copy into an already opened local planner.
+      if(first&&!this.u['prefs_'+DELA_CATEGORY_SCHEMA]&&hasDelaCategories()){
+        importLegacyDelaCategories(S.spheres.filter(s=>this.u['spheres_'+s.id]));
+      }
+      ensureDelaCategories();
       // Даты и отметки уже синхронизированных действий приходят до создания старых связей.
       ensureMandActionTasks(this.u);
       ensureCategorySpheres();
