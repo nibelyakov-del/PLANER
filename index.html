@@ -625,9 +625,10 @@ select{height:30px}
 .loose-note+.loose-note{border-top:1px solid var(--line)}
 .note-preview{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;
   line-height:1.35;max-height:4.05em;white-space:pre-wrap;overflow-wrap:anywhere}
+.notes-stack{display:flex;flex-direction:column;gap:inherit;min-height:0;flex:1}
+.notes-stack.pulling{transform:translateY(var(--note-pull,0px))}
 .notes-categories{position:relative;min-height:0;flex:1}
 .notes-categories>.subgrid.c{height:100%}
-.notes-categories.pulling{transform:translateY(var(--note-pull,0px))}
 .note-entry.loose-note{padding-inline-end:0}
 .loose-note:has(>.record-sphere){padding-inline-end:28px}
 .loose-notes:has(.note-composer){max-height:none;overflow:visible}
@@ -4763,7 +4764,7 @@ function inlineNoteField(note){
   return `<div class="note-composer${note?' loose-note':' new'}">
     <div data-task-swipe aria-hidden="true"></div>
     <div class="note-text-size"><div class="note-text-measure" aria-hidden="true">${esc(value)}&#8203;</div>
-      <textarea id="nq-text" data-draft aria-label="Текст заметки" enterkeyhint="done">
+      <textarea id="nq-text" data-draft aria-label="Текст заметки" enterkeyhint="enter">
 ${esc(value)}</textarea></div>
     <div data-task-swipe aria-hidden="true"></div></div>`;
 }
@@ -4774,7 +4775,7 @@ function notesRender(m){
   const list=notes.length?`<div class="loose-notes" style="--notes-height:${Number(S.prefs.find(p=>p.id==='notesHeight')?.height)||144}px" data-scroll="loose-notes-${m}">${notes.map(n=>editing?.id===n.id?inlineNoteField(n):noteRow(n,true)).join('')}</div>`:'';
   const compose=editing&&!editing.id?inlineNoteField():'';
   const categories=m==='c'&&notes.length&&!S.notecats.length?'':subsRender('notes',m);
-  return `${compose}${list}<div class="notes-categories" data-note-pull>${categories}</div>`;
+  return `${compose}<div class="notes-stack" data-note-pull>${list}<div class="notes-categories">${categories}</div></div>`;
 }
 TILES.push({id:'notes',title:'Идеи / Мысли / Заметки',add:['noteNew','Новая мысль'],meta:()=>S.notes.length?S.notes.length+' шт.':'',render:notesRender});
 function noteCatSel(fid,value){
