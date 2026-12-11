@@ -630,10 +630,9 @@ select{height:30px}
 .notes-categories.pulling{transform:translateY(var(--note-pull,0px))}
 .notes-boundary{position:absolute;inset-inline:0;top:-5px;height:12px;z-index:2;cursor:ns-resize;touch-action:none}
 .notes-boundary:focus-visible{outline:2px solid var(--accent)}
-.note-composer{position:relative;flex:none;padding:var(--field-gap);border:1px solid var(--line);border-radius:var(--r)}
-.note-composer .mx{top:var(--field-gap);right:var(--field-gap);z-index:1}
-.note-composer .modal-swipe-row{min-height:24px;padding-right:38px}
-.note-composer .modal-swipe-row [data-task-swipe]{min-height:24px}
+.note-composer{flex:none}
+.note-composer [data-task-swipe]{height:24px;touch-action:none;user-select:none;-webkit-user-select:none}
+.note-composer textarea{display:block;width:100%;min-height:104px}
 .note-form{display:grid;gap:var(--field-gap);min-width:0}
 .note-form textarea{min-height:104px}
 .modal[data-mode=noteEdit] .note-form textarea{min-height:min(180px,30vh)}
@@ -1630,10 +1629,18 @@ function ensureCategorySpheres(){
     }
   }
 }
-function categorySphere(collection,id){
-  const category=S[collection].find(x=>x.id===id);
+function categorySphereId(category){
   if(!category)return null;
   return category.sphere||S.spheres.find(x=>norm(x.name)===norm(category.name))?.id||null;
+}
+function categorySphere(collection,id){
+  return categorySphereId(S[collection].find(x=>x.id===id));
+}
+function categoryColorSphere(collection,category){
+  return CATEGORY_COLLECTIONS.includes(collection)?sphereById(categorySphereId(category)):null;
+}
+function categoryDisplayColor(collection,category){
+  return categoryColorSphere(collection,category)?.color||category?.color;
 }
 const recordCategorySphere=(record,collection)=>record.sphere||categorySphere(collection,record.cat);
 function resolveSphere(name){
@@ -1875,7 +1882,6 @@ function tileShell(t,m){
 }
 function modalHtml(){
   if(!ui.modal)return '';
-  if(ui.modal.type==='noteComposerExit')return discardPrompt();
   const f=MODALS[ui.modal.type];if(!f)return '';
   const inner=f(ui.modal);
   return `<div class="backdrop" ${ui.modal.type==='docView'?'data-act="mclose"':''}></div><div class="modal ${ui.modal.wide?'wide':''} ${ui.modal.cls||''}" data-scroll="modal" data-mode="${ui.modal.type}" role="dialog" aria-modal="true"${ui.modal.discard?' inert':''}>${swipeCloseStrip(true)}${inner}${swipeCloseStrip()}<button class="ic mx" data-act="mclose" aria-label="Закрыть">${ic('x',15)}</button></div>${ui.modal.discard?discardPrompt():''}`;
@@ -2197,7 +2203,7 @@ function progDayFor(p,date){
   if(i<0||!(p.days||[]).length)return null;
   return p.days[i%p.days.length];
 }
-const progColor=p=>(S.tcats.find(c=>c.id===p.cat)||{}).color||'var(--fg3)';
+const progColor=p=>categoryDisplayColor('tcats',S.tcats.find(c=>c.id===p.cat))||'var(--fg3)';
 function wkEntry(p,day,date){
   return{kind:'workout',id:p.id,dayId:day.id,title:p.name+' · '+day.name,time:p.time||'',date,sphere:recordCategorySphere(p,'tcats'),color:progColor(p),
     done:S.sessions.some(s=>s.progId===p.id&&s.date===date)}
@@ -3238,7 +3244,7 @@ function subList(tile){
   const items=S[d.coll].slice().sort((a,b)=>(a.created||0)-(b.created||0))
     .map(x=>{
       const sphere=tile==='goals'?sphereById(x.sphere):null;
-      return {key:x.id,name:x.name,color:x.color||sphere?.color||PALETTE[0],opened:x.opened||0};
+      return {key:x.id,name:x.name,color:categoryDisplayColor(d.coll,x)||sphere?.color||PALETTE[0],opened:x.opened||0};
     });
   if(tile==='dela')orderedDelaSpheres(items);
   const sp=typeof d.special==='function'?d.special():d.special;
@@ -3483,14 +3489,21 @@ function previewSphereColor(picker,h,s,v,color=pickerHex(h,s,v)){
   return {h,s,v,color};
 }
 function editorColor(m){
-  if(m.type==='subEdit')return S[SUBDEF[m.tile].coll].find(x=>x.id===m.key)?.color;
+  if(m.type==='subEdit'){
+    const coll=SUBDEF[m.tile].coll;
+    return categoryDisplayColor(coll,S[coll].find(x=>x.id===m.key));
+  }
   return ui.drafts[m.type==='sched'?'sg-color':'sbn-color']||PALETTE[0];
 }
 function setEditorColor(color){
   const m=ui.modal;
   if(!m||color===editorColor(m))return;
-  if(m.type==='subEdit')store.upd(SUBDEF[m.tile].coll,m.key,n=>{n.color=color});
-  else{
+  if(m.type==='subEdit'){
+    const coll=SUBDEF[m.tile].coll;
+    const shared=categoryColorSphere(coll,S[coll].find(x=>x.id===m.key));
+    if(shared)store.upd('spheres',shared.id,n=>{n.color=color});
+    else store.upd(coll,m.key,n=>{n.color=color});
+  }else{
     ui.drafts[m.type==='sched'?'sg-color':'sbn-color']=color;
     scheduleRender();
   }
@@ -3573,7 +3586,7 @@ MODALS.subEdit=m=>{
   const a=`data-tile="${m.tile}" data-key="${esc(m.key)}"`;
   return `<h3>${d.noun}</h3>
   <label class="l">Название<input id="sbe-${esc(m.key)}" data-chg="subName" ${a} value="${esc(it.name)}"${PHONE.matches?'':' data-af'}></label>
-  <div class="l">Цвет${swatches(it.color,'subColor',a)}
+  <div class="l">Цвет${swatches(editorColor(m),'subColor',a)}
     <span class="hint">${d.colorHint||''}</span></div>
   ${editorFooter({remove:delBtn('sub-'+m.key,'subDel',a)})}`;
 };
@@ -4722,9 +4735,10 @@ function notesRender(m){
   if(ui.sub.notes&&m==='f')return subsRender('notes',m);
   const notes=notesOf('');
   const list=notes.length?`<div class="loose-notes" style="--notes-height:${Number(S.prefs.find(p=>p.id==='notesHeight')?.height)||144}px" data-scroll="loose-notes-${m}">${notes.map(n=>noteRow(n,true)).join('')}</div>`:'';
-  const compose=m==='f'&&ui.noteComposer?`<section class="note-composer" aria-label="Новая заметка">
-    <div class="modal-swipe-row" data-edge="top"><span data-task-swipe aria-hidden="true"></span></div>
-    <button class="ic mx" type="button" data-act="noteComposerClose" aria-label="Закрыть">${ic('x',15)}</button>${noteForm('nq')}</section>`:'';
+  const compose=m==='f'&&ui.noteComposer?`<form id="nq" class="note-composer" data-submit="saveNote">
+    <div data-task-swipe aria-hidden="true"></div>
+    ${fld('nq','text',{type:'textarea',req:1,attrs:'aria-label="Текст новой заметки"'})}
+    <div data-task-swipe aria-hidden="true"></div></form>`:'';
   const grip=m==='f'&&notes.length&&S.notecats.length?`<div class="notes-boundary" data-notes-resize id="notes-boundary" role="separator" aria-label="Высота списка заметок" aria-orientation="horizontal" tabindex="0"></div>`:'';
   const categories=m==='c'&&notes.length&&!S.notecats.length?'':subsRender('notes',m);
   return `${list}${compose}<div class="notes-categories" data-note-pull>${grip}${categories}</div>`;
@@ -4739,15 +4753,6 @@ function addInlineNote(){
   flushRender();
   $('#grid .note-composer textarea')?.focus({preventScroll:true});
 }
-function closeInlineNote(){
-  ui.noteComposer=false;
-  clearDrafts('nq-');
-  scheduleRender();
-}
-acts.noteComposerClose=()=>{
-  if(ui.drafts['nq-text']?.trim()||ui.drafts['nq-cat'])openModal({type:'noteComposerExit',discard:true});
-  else closeInlineNote();
-};
 acts.noteNew=el=>{
   if(ui.open==='notes'&&!ui.sub.notes&&ui.noteComposer){$('#grid .note-composer textarea')?.focus();return}
   const cat=el?.dataset.cat||ui.sub.notes||'';
@@ -4767,13 +4772,18 @@ MODALS.noteEdit=m=>{
 };
 acts.noteEdit=el=>openModal({type:'noteEdit',id:el.dataset.id});
 forms.saveNote=(f,fd)=>{
+  const inline=f.id==='nq';
+  if(inline&&!ui.noteComposer)return;
   const text=(fd.text||'').trim();
   if(!text){toast('Введи текст заметки',1);return}
   const cat=S.notecats.some(c=>c.id===fd.cat)?fd.cat:null;
+  if(inline){
+    ui.noteComposer=false;
+    clearDrafts('nq-');
+  }
   if(f.dataset.id)store.upd('notes',f.dataset.id,n=>{n.cat=cat;n.text=text;n.one=1;delete n.title});
   else store.put('notes',{id:uid(),cat,text,one:1,at:new Date().toISOString()});
-  if(f.closest('.note-composer'))closeInlineNote();
-  else closeModal();
+  if(!inline)closeModal();
 };
 (function(){
   let resize=null;
@@ -6171,7 +6181,6 @@ function discardPrompt(){
 acts.taskKeep=()=>{
   const m=ui.modal;
   if(!m?.discard)return;
-  if(m.type==='noteComposerExit'){closeModal();$('#grid .note-composer textarea')?.focus();return}
   m.discard=false;
   $('#modal .discard-overlay')?.remove();
   $('#modal .modal').inert=false;
@@ -6181,7 +6190,6 @@ acts.taskKeep=()=>{
 };
 acts.taskDiscard=()=>{
   if(!ui.modal?.discard)return;
-  if(ui.modal.type==='noteComposerExit')closeInlineNote();
   closeModal();
 };
 function requestModalClose(confirmDiscard=false){
@@ -6204,6 +6212,7 @@ const SWIPE_SAVE_FORMS=new Set(['addHabit','addDeloM','addInsight','addSubscr','
   'recipeEdit','recipeSpend','recipePlan']);
 function swipeEditorDone(editor,modal){
   if(ui.tpick){acts.tpBack();return}
+  if(editor.matches('.note-composer')){editor.requestSubmit();return}
   const done=$('.editor-done,[data-act=addTask]',editor);
   if(done){done.click();return}
   const form=$$('form[data-submit]',editor).find(f=>SWIPE_SAVE_FORMS.has(f.dataset.submit));
@@ -6211,11 +6220,19 @@ function swipeEditorDone(editor,modal){
   if(modal&&!editor.querySelector('input,textarea,select'))closeModal();
 }
 let editorSwipe=null;
+function hasEditorSelection(editor){
+  const field=document.activeElement;
+  return hasTextSelection()||field?.id==='nq-text'&&editor.contains(field)&&field.selectionStart!==field.selectionEnd;
+}
 document.addEventListener('pointerdown',e=>{
-  if(!PHONE.matches||!e.isPrimary||e.button!==0||hasTextSelection())return;
+  if(!PHONE.matches||!e.isPrimary||e.button!==0)return;
   const handle=e.target.closest('[data-task-swipe],.docview .dv-img');
   const editor=handle?.closest('.modal,.note-composer');
   if(!editor||e.target.closest('a,button')||ui.modal?.discard)return;
+  if(hasEditorSelection(editor)){
+    if(editor.matches('.note-composer'))e.preventDefault();
+    return;
+  }
   e.preventDefault();
   editorSwipe={id:e.pointerId,x:e.clientX,y:e.clientY,editor,modal:ui.modal};
   e.target.setPointerCapture(e.pointerId);
@@ -6225,7 +6242,7 @@ document.addEventListener('pointerup',e=>{
   if(current?.id!==e.pointerId)return;
   editorSwipe=null;
   const dy=e.clientY-current.y,dx=e.clientX-current.x;
-  if(current.modal!==ui.modal||!current.editor.isConnected||hasTextSelection())return;
+  if(current.modal!==ui.modal||!current.editor.isConnected||hasEditorSelection(current.editor))return;
   if(dy>=50&&dy>Math.abs(dx)*1.3){
     blockGestureClick=true;
     swipeEditorDone(current.editor,current.modal);
