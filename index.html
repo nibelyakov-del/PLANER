@@ -632,7 +632,10 @@ select{height:30px}
 .notes-boundary:focus-visible{outline:2px solid var(--accent)}
 .note-composer{flex:none}
 .note-composer [data-task-swipe]{height:24px;touch-action:none;user-select:none;-webkit-user-select:none}
-.note-composer textarea{display:block;width:100%;min-height:104px}
+.note-composer textarea{
+  display:block;width:100%;min-height:104px;
+  appearance:none;background:none;border:0;outline:none;box-shadow:none;resize:none
+}
 .note-form{display:grid;gap:var(--field-gap);min-width:0}
 .note-form textarea{min-height:104px}
 .modal[data-mode=noteEdit] .note-form textarea{min-height:min(180px,30vh)}
@@ -4735,10 +4738,10 @@ function notesRender(m){
   if(ui.sub.notes&&m==='f')return subsRender('notes',m);
   const notes=notesOf('');
   const list=notes.length?`<div class="loose-notes" style="--notes-height:${Number(S.prefs.find(p=>p.id==='notesHeight')?.height)||144}px" data-scroll="loose-notes-${m}">${notes.map(n=>noteRow(n,true)).join('')}</div>`:'';
-  const compose=m==='f'&&ui.noteComposer?`<form id="nq" class="note-composer" data-submit="saveNote">
+  const compose=m==='f'&&ui.noteComposer?`<div class="note-composer">
     <div data-task-swipe aria-hidden="true"></div>
-    ${fld('nq','text',{type:'textarea',req:1,attrs:'aria-label="Текст новой заметки"'})}
-    <div data-task-swipe aria-hidden="true"></div></form>`:'';
+    ${fld('nq','text',{type:'textarea',attrs:'aria-label="Текст новой заметки"'})}
+    <div data-task-swipe aria-hidden="true"></div></div>`:'';
   const grip=m==='f'&&notes.length&&S.notecats.length?`<div class="notes-boundary" data-notes-resize id="notes-boundary" role="separator" aria-label="Высота списка заметок" aria-orientation="horizontal" tabindex="0"></div>`:'';
   const categories=m==='c'&&notes.length&&!S.notecats.length?'':subsRender('notes',m);
   return `${list}${compose}<div class="notes-categories" data-note-pull>${grip}${categories}</div>`;
@@ -4751,8 +4754,27 @@ function noteCatSel(fid,value){
 function addInlineNote(){
   ui.noteComposer=true;
   flushRender();
-  $('#grid .note-composer textarea')?.focus({preventScroll:true});
+  $('#nq-text')?.focus({preventScroll:true});
 }
+function createNote(text,cat){
+  store.put('notes',{id:uid(),cat,text,one:1,at:new Date().toISOString()});
+}
+function finishInlineNote(field){
+  if(!ui.noteComposer||!field)return;
+  const text=field.value.trim();
+  ui.noteComposer=false;
+  clearDrafts('nq-');
+  if(text)createNote(text,null);
+  else field.closest('.note-composer')?.remove();
+}
+document.addEventListener('focusout',e=>{
+  const field=e.target;
+  if(field.id!=='nq-text'||field.value.trim())return;
+  queueMicrotask(()=>{
+    // A render can replace the field and restore its focus in the same turn.
+    if(document.activeElement?.id!=='nq-text'&&!field.value.trim())finishInlineNote(field);
+  });
+});
 acts.noteNew=el=>{
   if(ui.open==='notes'&&!ui.sub.notes&&ui.noteComposer){$('#grid .note-composer textarea')?.focus();return}
   const cat=el?.dataset.cat||ui.sub.notes||'';
@@ -4772,18 +4794,12 @@ MODALS.noteEdit=m=>{
 };
 acts.noteEdit=el=>openModal({type:'noteEdit',id:el.dataset.id});
 forms.saveNote=(f,fd)=>{
-  const inline=f.id==='nq';
-  if(inline&&!ui.noteComposer)return;
   const text=(fd.text||'').trim();
   if(!text){toast('Введи текст заметки',1);return}
   const cat=S.notecats.some(c=>c.id===fd.cat)?fd.cat:null;
-  if(inline){
-    ui.noteComposer=false;
-    clearDrafts('nq-');
-  }
   if(f.dataset.id)store.upd('notes',f.dataset.id,n=>{n.cat=cat;n.text=text;n.one=1;delete n.title});
-  else store.put('notes',{id:uid(),cat,text,one:1,at:new Date().toISOString()});
-  if(!inline)closeModal();
+  else createNote(text,cat);
+  closeModal();
 };
 (function(){
   let resize=null;
@@ -6212,7 +6228,7 @@ const SWIPE_SAVE_FORMS=new Set(['addHabit','addDeloM','addInsight','addSubscr','
   'recipeEdit','recipeSpend','recipePlan']);
 function swipeEditorDone(editor,modal){
   if(ui.tpick){acts.tpBack();return}
-  if(editor.matches('.note-composer')){editor.requestSubmit();return}
+  if(editor.matches('.note-composer')){finishInlineNote($('textarea',editor));return}
   const done=$('.editor-done,[data-act=addTask]',editor);
   if(done){done.click();return}
   const form=$$('form[data-submit]',editor).find(f=>SWIPE_SAVE_FORMS.has(f.dataset.submit));
