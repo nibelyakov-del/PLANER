@@ -1663,7 +1663,7 @@ function categoryColorSphere(collection,category){
 function categoryDisplayColor(collection,category){
   return categoryColorSphere(collection,category)?.color||category?.color;
 }
-const recordCategorySphere=(record,collection)=>record.sphere||categorySphere(collection,record.cat);
+const recordCategorySphere=(record,collection)=>record.sphere||(record.sphereCleared?null:categorySphere(collection,record.cat));
 function resolveSphere(name){
   name=String(name||'').trim();if(!name)return null;
   const f=S.spheres.find(s=>norm(s.name)===norm(name));if(f)return f.id;
@@ -1721,7 +1721,9 @@ const store={mode:'local',db:null,q:{},
   },
   upd(c,id,fn){
     const it=S[c].find(x=>x.id===id);if(!it)return null;
-    const n=clone(it);fn(n);return this.put(c,n);
+    const n=clone(it);
+    if(c==='tasks'&&!Object.hasOwn(n,'delaCategory'))n.delaCategory=taskCategory(it);
+    fn(n);return this.put(c,n);
   }
 };
 
@@ -1847,7 +1849,7 @@ function migrate(){
       if(!S.tcats.some(c=>c.id===id)&&!tcols[id]){tcols[id]=1;store.put('tcats',{id,name:nm,color:PALETTE[Object.keys(tcols).length*3%PALETTE.length],ord:1})}
       store.upd('programs',p.id,n=>{n.cat=id});
     });
-    if(!SYNC.rt){ensureMandActionTasks();ensureCategorySpheres()}
+    if(!SYNC.rt){ensureMandActionTasks();ensureCategorySpheres();ensureTaskCategories()}
   }catch(e){}
 }
 
@@ -2139,12 +2141,35 @@ function taskSphere(t){
   const goal=linkedMandala(t);
   return goal?goal.sphere||null:t.sphere;
 }
+// Older tasks used the sphere as their category. Keep that placement on upgrade.
+function taskCategory(task){
+  return Object.hasOwn(task,'delaCategory')?task.delaCategory:taskSphere(task)||null;
+}
+function ensureTaskCategories(link){
+  for(const task of S.tasks){
+    if(Object.hasOwn(task,'delaCategory'))continue;
+    if(link&&(task.link?.kind!==link.kind||task.link.id!==link.id))continue;
+    store.put('tasks',{...task,delaCategory:taskCategory(task)});
+  }
+}
+function setGoalSphere(id,sphere){
+  ensureTaskCategories({kind:'mandAction',id});
+  store.upd('mand',id,m=>{m.sphere=sphere});
+}
+function setShopSphere(id,sphere){
+  ensureTaskCategories({kind:'shop',id});
+  store.upd('shop',id,n=>{
+    n.sphere=sphere;
+    if(sphere)delete n.sphereCleared;
+    else n.sphereCleared=true;
+  });
+}
 function setTaskSphere(id,sphere){
   const task=S.tasks.find(t=>t.id===id);if(!task)return;
   const goal=linkedMandala(task);
-  if(goal){store.upd('mand',goal.id,m=>{m.sphere=sphere});return}
+  if(goal){setGoalSphere(goal.id,sphere);return}
   const shop=linkedShop(task);
-  if(shop)store.upd('shop',shop.id,n=>{n.sphere=sphere});
+  if(shop)setShopSphere(shop.id,sphere);
   store.upd('tasks',id,n=>{n.sphere=sphere});
 }
 function taskEntry(t){return{kind:'task',id:t.id,title:t.title,time:t.time||'',date:t.date,sphere:taskSphere(t),done:!!t.done,imp:!!t.imp,place:t.place||'',contact:t.contact||'',subs:t.subs||[]}}
@@ -2304,7 +2329,9 @@ function linkTask(kind,item,title,date,time){
   // создаёт (или обновляет) задачу, связанную с идеей/покупкой
   const existing=item.taskId&&S.tasks.find(t=>t.id===item.taskId);
   if(existing){store.upd('tasks',existing.id,n=>{n.date=date||null;n.time=time||'';n.sphere=item.sphere||null;n.title=title;if(n.prev)n.prev={date:n.date,time:n.time}});return existing.id}
-  const t={id:uid(),title,date:date||null,time:time||'',sphere:item.sphere||null,subs:[],done:false,link:{kind,id:item.id}};
+  const sphere=item.sphere||null;
+  const delaCategory=kind==='shop'?recordCategorySphere(item,'cats'):sphere;
+  const t={id:uid(),title,date:date||null,time:time||'',sphere,delaCategory,subs:[],done:false,link:{kind,id:item.id}};
   store.put('tasks',t);
   store.upd(kind==='idea'?'ideas':'shop',item.id,n=>{n.taskId=t.id});
   return t.id;
@@ -2481,7 +2508,8 @@ document.addEventListener('change',e=>{const b=e.target.closest&&e.target.closes
     const {id,collection}=el.dataset;
     open(el,'',b=>{
       const sphere=b.dataset.id||null;
-      if(collection==='subs'||collection==='mand')store.upd(collection,id,record=>{record.sphere=sphere});
+      if(collection==='mand')setGoalSphere(id,sphere);
+      else if(collection==='subs')store.upd(collection,id,record=>{record.sphere=sphere});
       else setTaskSphere(id,sphere);
     },'row',el.closest('.tile')?.dataset.tile==='spend'?'cats':undefined);
     if(el.matches(':focus-visible'))box?.querySelector('button').focus({preventScroll:true});
@@ -2732,6 +2760,7 @@ MODALS.taskNew=m=>{
     <div class="fr"><label class="l">Дата${fld(fid,'date',{type:'date',value:m.date,req:1})}</label>
       <div class="l">Время (необязательно)${timeFld(fid,'time','')}</div></div>
     <div class="fr sphrow"><label class="l">Сфера${sphereField(sphereSel(fid,''))}</label>${impBox(`id="${fid}-imp" name="imp" data-draft`,imp)}</div>
+    ${taskCategoryField(fid,ui.drafts[fid+'-category'])}
     <label class="l">Подзадача (необязательно)${fld(fid,'sub',{type:'textarea',ph:'Текст подзадачи или заметка'})}</label>
     <label class="l">Место (необязательно)${fld(fid,'place',{ph:'Например: Студия, ул. Ленина 5'})}</label>
     ${contactBlock(fid,'')}
@@ -2748,7 +2777,7 @@ forms.addTask=(f,fd)=>{
   const title=(fd.title||'').trim();if(!title)return;
   if(!fd.date){toast('Нужна дата',1);return}
   const repeat=readRepeat(fd);if(repeat===false)return;
-  store.put('tasks',{id:uid(),title,repeat,date:fd.date,time:fd.time||'',sphere:resolveSphere(fd.sphere),imp:fd.imp!==undefined,place:(fd.place||'').trim(),contact:(fd.contact||'').trim(),subs:(fd.sub||'').trim()?[{id:uid(),t:fd.sub.trim(),done:false}]:[],done:false});
+  store.put('tasks',{id:uid(),title,repeat,date:fd.date,time:fd.time||'',sphere:resolveSphere(fd.sphere),delaCategory:delaCategoryId(fd.delaCategory),imp:fd.imp!==undefined,place:(fd.place||'').trim(),contact:(fd.contact||'').trim(),subs:(fd.sub||'').trim()?[{id:uid(),t:fd.sub.trim(),done:false}]:[],done:false});
   // For a backdated open task, show it in today's overdue list immediately.
   const day=today();
   ui.selDay=fd.date<day?day:fd.date;ui.month=ymOf(ui.selDay);ui.wkOff=0;
@@ -2778,6 +2807,7 @@ MODALS.task=m=>{
   <label class="l">Название<input id="${fid}-title" data-chg="taskField" data-id="${t.id}" data-f="title" value="${esc(t.title)}" data-af></label>
   <div class="fr sphrow"><label class="l">${linkedMandala(t)?'Сфера цели':'Сфера'}${sphereField(`<input id="${fid}-sphere" data-combo="sph" autocomplete="off" data-chg="taskField" data-id="${t.id}" data-f="sphere" value="${esc(sphereName(taskSphere(t)))}">`)}</label>
     ${impBox(`id="${fid}-imp" data-chg="taskField" data-id="${t.id}" data-f="imp"`,!!t.imp)}</div>
+  ${taskCategoryField(fid,taskCategory(t),`data-chg="taskField" data-id="${esc(t.id)}" data-f="category"`)}
   <div class="sec"><div class="sec-h">Подзадачи<b>${(t.subs||[]).length}</b></div>
     ${(t.subs||[]).map(s=>taskSubtaskHtml(t,s,m.subtaskEdit===s.id)).join('')}
     <form class="qa-row" id="${fid}-sf" data-submit="addSubtask" data-id="${t.id}" style="margin-top:6px">${fld(fid+'-sf','t',{ph:'Новая подзадача…'})}<button class="btn" aria-label="Добавить подзадачу">${ic('plus',13,2.2)}</button></form></div>
@@ -2809,6 +2839,7 @@ chg.taskField=el=>{
     if(goal&&v.trim()){setMandActionText(goal.id,task.link.index,v.trim());return}
     store.upd('tasks',taskId,n=>{
       if(f==='title'){if(v.trim())n.title=v.trim()}
+      else if(f==='category')n.delaCategory=delaCategoryId(v);
       else if(f==='imp')n.imp=el.checked;
       else if(f==='place')n.place=v.trim();
       else if(f==='contact')n.contact=v.trim();
@@ -3735,7 +3766,7 @@ acts.ideaDel=el=>ask('idea-'+el.dataset.id,()=>{
 });
 
 
-/* ===== Плитка «Дела»: подплитки = сферы + «Без сферы» ===== */
+/* ===== Плитка «Дела»: категории с общей палитрой сфер ===== */
 const NONE='_none',IMPORTANT='_important',COMPLETED_DELA='_completed-dela';
 const wasCompletedEarlier=t=>t.done&&(t.doneDate||t.date||'')<today();
 function delaTasks(key){
@@ -3743,9 +3774,9 @@ function delaTasks(key){
     if(t.hidden)return false;
     if(key===IMPORTANT)return t.imp&&!t.done;
     if(key===COMPLETED_DELA)return wasCompletedEarlier(t);
-    const sphere=taskSphere(t);
-    const inSphere=key===NONE?!sphere&&(t.done||!t.date||t.date<=today()):sphere===key;
-    return inSphere&&!wasCompletedEarlier(t);
+    const category=taskCategory(t);
+    const inCategory=key===NONE?!category&&(t.done||!t.date||t.date<=today()):category===key;
+    return inCategory&&!wasCompletedEarlier(t);
   }).sort((a,b)=>Number(Boolean(a.done))-Number(Boolean(b.done))||Number(Boolean(b.imp))-Number(Boolean(a.imp))||
     (key===COMPLETED_DELA?(b.doneDate||b.date||'').localeCompare(a.doneDate||a.date||''):0));
 }
@@ -3774,28 +3805,36 @@ function deloForm(fid,key){
 forms.addDelo=(f,fd)=>{
   const title=(fd.title||'').trim();if(!title)return;
   const key=f.dataset.key;
-  store.put('tasks',{id:uid(),title,date:null,time:'',sphere:key===NONE?null:key,imp:false,place:'',subs:[],done:false});
+  store.put('tasks',{id:uid(),title,date:null,time:'',sphere:null,delaCategory:delaCategoryId(key),imp:false,place:'',subs:[],done:false});
   clearDrafts(f.id+'-');
 };
-SUBDEF.dela={tile:'dela',coll:'spheres',special:{key:NONE,label:'Без сферы'},noun:'Сфера',addLabel:'Новая сфера',ph:'Например: Студия, Дом, Здоровье',
+SUBDEF.dela={tile:'dela',coll:'spheres',special:{key:NONE,label:'Без категории'},noun:'Сфера',addLabel:'Новая сфера',ph:'Например: Студия, Дом, Здоровье',
   emptyTitle:'Сфер пока нет.',emptyText:'Нажми «+» в заголовке и создай первую сферу.',
   colorHint:'Цвет сферы меняется везде: в календаре, документах, тратах.',
   badge:k=>String(delaTasks(k).filter(t=>k===COMPLETED_DELA||!t.done).length),
   preview:k=>delaRows(k,Infinity,t=>({t:t.title,done:t.done,imp:t.imp}),{divider:true}),
   content:k=>`${k===IMPORTANT||k===COMPLETED_DELA?'':deloForm('dl-'+k,k)}<div class="sphere-b">${delaRows(k,Infinity,deloRow,'<hr class="dela-divider">').join('')||'<div class="empty">Пока пусто.</div>'}</div>`,
-  blockDelete:k=>S.tasks.some(t=>taskSphere(t)===k)||['docs','shop','subs','mand','goals'].some(col=>S[col].some(record=>record.sphere===k))||
+  blockDelete:k=>S.tasks.some(t=>taskCategory(t)===k||taskSphere(t)===k)||['docs','shop','subs','mand','goals'].some(col=>S[col].some(record=>record.sphere===k))||
     CATEGORY_COLLECTIONS.some(coll=>S[coll].some(category=>categorySphere(coll,category.id)===k)),
-  blockMsg:'В этой сфере есть дела, документы или траты. Сначала перенеси их.'};
+  blockMsg:'Эта категория или сфера используется в записях. Сначала измени их категорию или сферу.'};
 TILES.push({id:'dela',title:'Дела',add:['delaNew','Новое дело'],
-  meta:()=>{const n=S.tasks.filter(t=>!t.done&&(!t.date||taskSphere(t))).length;return n?n+' открыто':''},
+  meta:()=>{const n=S.tasks.filter(t=>!t.done&&(!t.date||taskCategory(t))).length;return n?n+' открыто':''},
   render:m=>subsRender('dela',m)});
 
-acts.delaNew=()=>{ui.drafts['dn-sphere']=(ui.open==='dela'&&ui.sub.dela&&ui.sub.dela!==NONE&&ui.sub.dela!==IMPORTANT&&ui.sub.dela!==COMPLETED_DELA)?ui.sub.dela:'';openModal({type:'delaNew'})};
+const delaCategoryId=id=>sphereById(id)?.id||null;
+function taskCategoryField(fid,value,attrs='data-draft'){
+  return `<label class="l">Категория в делах<select id="${fid}-category" name="delaCategory" ${attrs}><option value="">Без категории</option>${S.spheres.map(s=>`<option value="${esc(s.id)}"${s.id===value?' selected':''}>${esc(s.name)}</option>`).join('')}</select></label>`;
+}
+acts.delaNew=()=>{
+  ui.drafts['dn-category']=ui.open==='dela'?delaCategoryId(ui.sub.dela):null;
+  openModal({type:'delaNew'});
+};
 MODALS.delaNew=()=>{
   const fid='dn';
   return `<h3>Новое дело</h3>
   <form id="${fid}" data-submit="addDeloM" style="display:flex;flex-direction:column;gap:12px">
     <label class="l">Дело${fld(fid,'title',{ph:'Что нужно сделать',req:1,af:1})}</label>
+    ${taskCategoryField(fid,ui.drafts[fid+'-category'])}
     <div class="fr"><label class="l">Сфера (необязательно)<select id="${fid}-sphere" name="sphere" data-draft><option value="">Без сферы</option>${S.spheres.map(s=>`<option value="${s.id}"${ui.drafts[fid+'-sphere']===s.id?' selected':''}>${esc(s.name)}</option>`).join('')}</select></label>
       <label class="l">Место${fld(fid,'place',{ph:'Адрес или название'})}</label></div>
     ${repeatControls(fid,{},today())}
@@ -3805,7 +3844,7 @@ forms.addDeloM=(f,fd)=>{
   const title=(fd.title||'').trim();if(!title)return;
   const repeat=readRepeat(fd);if(repeat===false)return;
   if(repeat&&!fmtDMY(fd.repeatStart)){toast('Выбери первый день повтора',1);return}
-  store.put('tasks',{id:uid(),title,repeat,date:repeat?fd.repeatStart:null,time:'',sphere:fd.sphere||null,imp:false,place:(fd.place||'').trim(),subs:[],done:false});
+  store.put('tasks',{id:uid(),title,repeat,date:repeat?fd.repeatStart:null,time:'',sphere:fd.sphere||null,delaCategory:delaCategoryId(fd.delaCategory),imp:false,place:(fd.place||'').trim(),subs:[],done:false});
   clearDrafts('dn-');closeModal();
 };
 
@@ -3887,10 +3926,12 @@ function syncShopTask(id){
   const t=s.taskId&&S.tasks.find(x=>x.id===s.taskId);
   const title='Купить '+s.title;
   if(t){
-    if(!s.sphere&&!t.date){store.del('tasks',t.id);store.upd('shop',id,n=>{delete n.taskId});return}
+    if(!s.sphere&&!t.date&&!s.sphereCleared&&!taskCategory(t)){
+      store.del('tasks',t.id);store.upd('shop',id,n=>{delete n.taskId});return;
+    }
     if(t.title!==title||(t.sphere||null)!==(s.sphere||null))store.upd('tasks',t.id,n=>{n.title=title;n.sphere=s.sphere||null});
   }else if(s.sphere&&!s.done){
-    const nt={id:uid(),title,date:null,time:'',sphere:s.sphere,subs:[],done:false,link:{kind:'shop',id:s.id}};
+    const nt={id:uid(),title,date:null,time:'',sphere:s.sphere,delaCategory:s.sphere,subs:[],done:false,link:{kind:'shop',id:s.id}};
     store.put('tasks',nt);store.upd('shop',id,n=>{n.taskId=nt.id});
   }
 }
@@ -4004,8 +4045,11 @@ chg.shopField=el=>{
   if(f==='sphere'){
     const id=v?resolveSphere(v):null;
     if(v&&!id){scheduleRender();return}
-    store.upd('shop',el.dataset.id,n=>{n.sphere=id});
-  }else store.upd('shop',el.dataset.id,n=>{if(f==='title'){if(v)n.title=v}else if(f==='price')n.price=num(v);else n[f]=v});
+    setShopSphere(el.dataset.id,id);
+  }else{
+    if(f==='cat')ensureTaskCategories({kind:'shop',id:el.dataset.id});
+    store.upd('shop',el.dataset.id,n=>{if(f==='title'){if(v)n.title=v}else if(f==='price')n.price=num(v);else n[f]=v});
+  }
   syncShopTask(el.dataset.id);
 };
 forms.schedShop=(f,fd)=>{
@@ -4545,7 +4589,7 @@ const mDone=m=>(m.act||[]).filter((_,i)=>mandActionDone(m,i)).length;
 const mSubDone=(m,i)=>(m.act||[]).slice(i*8,i*8+8).filter((_,j)=>mandActionDone(m,i*8+j)).length;
 function createMandActionTask(m,i){
   const id=mandActionTaskId(m.id,i);
-  return store.put('tasks',{id,title:m.act[i],date:null,time:'',sphere:m.sphere||null,subs:[],
+  return store.put('tasks',{id,title:m.act[i],date:null,time:'',sphere:m.sphere||null,delaCategory:m.sphere||null,subs:[],
     done:!!m.ck?.[i],link:{kind:'mandAction',id:m.id,index:i}});
 }
 function ensureMandActionTasks(remoteVersions={}){
@@ -5397,6 +5441,7 @@ acts.restoreGo=async()=>{
   COLL.forEach(c=>(m.data[c]||[]).forEach(it=>{if(it&&it.id)store.put(c,it)}));
   ensureMandActionTasks();
   ensureCategorySpheres();
+  ensureTaskCategories();
   closeModal();toast('Копия загружена');
 };
 
@@ -5477,6 +5522,7 @@ const SYNC={
       // Даты и отметки уже синхронизированных действий приходят до создания старых связей.
       ensureMandActionTasks(this.u);
       ensureCategorySpheres();
+      ensureTaskCategories();
       if(!this.inited)await this.firstMerge();
       await this.push();
       this.status='ok';this.err='';this.at=Date.now();
@@ -5533,7 +5579,16 @@ const SYNC={
     }
     if(!COLL.includes(c))return false;
     if(del){const n=S[c].length;S[c]=S[c].filter(x=>x.id!==id);store.saveLocal(c);return S[c].length!==n}
-    try{const it=JSON.parse(j);const i=S[c].findIndex(x=>x.id===id);if(i<0)S[c].push(it);else S[c][i]=it;store.saveLocal(c);return true}catch(e){return false}
+    try{
+      const it=JSON.parse(j),i=S[c].findIndex(x=>x.id===id);
+      if(i<0)S[c].push(it);
+      else{
+        const previous=S[c][i];
+        if(c==='tasks'&&!Object.hasOwn(it,'delaCategory')&&Object.hasOwn(previous,'delaCategory'))it.delaCategory=previous.delaCategory;
+        S[c][i]=it;
+      }
+      store.saveLocal(c);return true;
+    }catch(e){return false}
   },
   async firstMerge(){
     COLL.forEach(c=>S[c].forEach(it=>{const k=c+'_'+it.id;if(!(k in this.u))this.q[k]=1}));
@@ -6055,7 +6110,7 @@ function plannerIndex(){
   S.tasks.forEach(x=>{
     const linkedIdea=S.ideas.find(i=>i.taskId===x.id);
     if(x.date)add(x.title,'day',[fmtDMY(x.date),x.title],{date:x.date,act:'editTask',id:x.id},[x.place,x.contact,x.note,(x.subs||[]).map(s=>s.title||s.text).join(' ')].join(' '));
-    const key=wasCompletedEarlier(x)?COMPLETED_DELA:x.sphere||NONE;
+    const key=wasCompletedEarlier(x)?COMPLETED_DELA:taskCategory(x)||NONE;
     if(!linkedIdea&&(!x.date||delaTasks(key).some(t=>t.id===x.id)))add(x.title,'dela',[category('dela',key),x.title].filter(Boolean),{sub:key,act:'editTask',id:x.id});
   });
   S.ideas.forEach(x=>{
@@ -6197,7 +6252,7 @@ function repeatsOn(task,date){
 const repeatId=(id,date)=>'rt~'+id+'~'+date;
 function repeatOccurrence(task,date){
   const {repeat,link,prev,doneDate,calendarDoneDay,hidden,...fields}=task;
-  return {...fields,id:repeatId(task.id,date),date,sphere:linkedMandala(task)?taskSphere(task):fields.sphere,repeatParent:task.id,repeatDate:date,done:false,
+  return {...fields,id:repeatId(task.id,date),date,delaCategory:taskCategory(task),sphere:linkedMandala(task)?taskSphere(task):fields.sphere,repeatParent:task.id,repeatDate:date,done:false,
     subs:(task.subs||[]).map(s=>({...s,done:false}))};
 }
 function taskForAction(id){
