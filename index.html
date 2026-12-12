@@ -428,7 +428,8 @@ table.log td.m{font-family:var(--mono)}
 .pv.done{text-decoration:line-through;color:var(--fg3)}
 .stile.add{align-items:center;justify-content:center;border-style:dashed;border-top-style:dashed;background:transparent;color:var(--fg3);gap:6px;font-size:13px}
 @media (hover:hover) and (pointer:fine){
-  :root:not(.touch-input) .stile:hover{border-color:var(--c,var(--fg3));background:var(--panel2)}
+  :root:not(.touch-input) .stile:not([data-palette]):hover{border-color:var(--c,var(--fg3));background:var(--panel2)}
+  :root:not(.touch-input) .stile[data-palette]:hover{border-inline-color:var(--palette-shade);border-bottom-color:var(--palette-shade)}
   :root:not(.touch-input) .stile.add:hover{color:var(--fg);border-color:var(--fg3)}
 }
 .subhead{display:flex;align-items:center;gap:var(--control-gap);flex-wrap:wrap}
@@ -442,26 +443,49 @@ table.log td.m{font-family:var(--mono)}
 .finish-picker .btn[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .paint-opacity{display:grid;grid-template-columns:1fr auto;align-items:center;gap:var(--field-gap)}
 .paint-opacity input{grid-column:1/-1;width:100%;margin:0;accent-color:var(--accent)}
+[data-finish]{--finish-opacity:100%}
 [data-finish=metallic]{
-  --finish-layer:linear-gradient(112deg,var(--c) 12%,color-mix(in srgb,var(--c) 86%,white) 43%,var(--c) 58%,color-mix(in srgb,var(--c) 94%,black) 83%,var(--c))
+  --finish-base:color-mix(in srgb,var(--c) var(--finish-opacity),transparent);
+  --finish-light:color-mix(in srgb,color-mix(in srgb,var(--c) 86%,white) var(--finish-opacity),transparent);
+  --finish-dark:color-mix(in srgb,color-mix(in srgb,var(--c) 94%,black) var(--finish-opacity),transparent);
+  --finish-layer:linear-gradient(112deg,var(--finish-base) 12%,var(--finish-light) 43%,var(--finish-base) 58%,var(--finish-dark) 83%,var(--finish-base))
 }
 [data-finish=matte]{
-  --matte-color:color-mix(in srgb,var(--c) 94%,gray);
+  --matte-color:color-mix(in srgb,color-mix(in srgb,var(--c) 94%,gray) var(--finish-opacity),transparent);
   --finish-layer:linear-gradient(var(--matte-color),var(--matte-color))
 }
-.stile[data-palette]{position:relative;border-top-color:color-mix(in srgb,var(--c) calc(var(--paint-alpha)*100%),transparent)}
-.stile[data-palette][data-finish]{border-top-color:transparent}
-.stile[data-palette][data-finish]::before{
-  content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:var(--finish-layer) top/100% 3px no-repeat;opacity:var(--paint-alpha)
+[data-palette]{
+  --palette-solid:linear-gradient(var(--c),var(--c));
+  --palette-shade:color-mix(in srgb,var(--c) calc(var(--paint-alpha)*100%),transparent)
 }
-.subwrap[data-palette]{border-color:color-mix(in srgb,var(--c) calc(var(--paint-alpha)*100%),transparent)}
-.subwrap[data-finish]>.subhead{position:relative;isolation:isolate}
-.subwrap[data-finish]>.subhead::before{
+.stile[data-palette]{--edge-position:top;--edge-size:100% 3px;border-top-color:transparent}
+.schcard[data-palette]{--edge-position:left;--edge-size:4px 100%;border-left-color:transparent}
+.bdrow[data-palette]{--edge-position:left;--edge-size:3px 100%;border-left-color:transparent}
+:is(.stile,.schcard,.bdrow)[data-palette]{
+  --finish-opacity:calc(var(--paint-alpha)*100%);
+  background-image:var(--palette-wash,none),var(--finish-layer,linear-gradient(var(--palette-shade),var(--palette-shade)));
+  background-origin:padding-box,border-box;background-clip:padding-box,border-box;
+  background-size:100% 100%,var(--edge-size);background-position:center,var(--edge-position);background-repeat:no-repeat
+}
+:is(.subwrap,.schban)[data-palette]{position:relative;border-color:transparent}
+.subwrap[data-palette]{--frame-width:2px}
+.schban[data-palette]{--frame-width:1px}
+:is(.subwrap,.schban)[data-palette]::before{
+  content:'';position:absolute;inset:calc(-1 * var(--frame-width));padding:var(--frame-width);
+  border-radius:inherit;pointer-events:none;opacity:var(--paint-alpha);
+  background-image:var(--finish-layer,var(--palette-solid));
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude
+}
+.subwrap[data-finish]:not(.sched-detail)>.subhead{position:relative;isolation:isolate}
+.subwrap[data-finish]:not(.sched-detail)>.subhead::before{
   content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;
   background:var(--finish-layer);opacity:calc(var(--paint-alpha)*.15)
 }
-:is(.stile,.subwrap,.schcard,.schrow,.schban,.bdrow)[data-finish]{
+:is(.stile,.schcard,.bdrow)[data-finish]{
+  --palette-wash:linear-gradient(156deg,color-mix(in srgb,var(--c) calc(var(--paint-alpha)*9%),transparent),transparent 65%)
+}
+:is(.subwrap:not(.sched-detail),.schrow,.schban)[data-finish]{
   background-image:linear-gradient(156deg,color-mix(in srgb,var(--c) calc(var(--paint-alpha)*9%),transparent),transparent 65%)
 }
 :is(.sphere-dot,.sphere-picker-sample,.chip>i,.combo .co>i,.bd-dot){
@@ -802,16 +826,16 @@ body{background-image:var(--bgimg,none);background-attachment:fixed}
 :root[data-skin=paper] .modal{box-shadow:4px 6px 0 rgba(120,90,40,.25)}
 
 /* Облако: цвет категории плавным фейдом сверху вниз вместо полоски */
-:root[data-skin=cloud] .stile:not(.add){border-top-width:1px;border-top-color:var(--line);
-  background:linear-gradient(180deg,color-mix(in srgb,var(--c,#8b6cf0) calc(var(--paint-alpha,1)*24%),transparent) 0%,color-mix(in srgb,var(--c,#8b6cf0) calc(var(--paint-alpha,1)*7%),transparent) 32%,rgba(255,255,255,.78) 100%)}
+:root[data-skin=cloud] .stile[data-palette]{--edge-size:100% 1px;border-top-width:1px;
+  --palette-wash:linear-gradient(180deg,color-mix(in srgb,var(--c,#8b6cf0) calc(var(--paint-alpha,1)*24%),transparent) 0%,color-mix(in srgb,var(--c,#8b6cf0) calc(var(--paint-alpha,1)*7%),transparent) 32%,rgba(255,255,255,.78) 100%)}
 @media (hover:hover) and (pointer:fine){
-  :root[data-skin=cloud]:not(.touch-input) .stile:not(.add):hover{background:linear-gradient(180deg,color-mix(in srgb,var(--c,#8b6cf0) calc(var(--paint-alpha,1)*32%),transparent) 0%,color-mix(in srgb,var(--c,#8b6cf0) calc(var(--paint-alpha,1)*11%),transparent) 36%,rgba(255,255,255,.88) 100%)}
+  :root[data-skin=cloud]:not(.touch-input) .stile[data-palette]:hover{--palette-wash:linear-gradient(180deg,color-mix(in srgb,var(--c,#8b6cf0) calc(var(--paint-alpha,1)*32%),transparent) 0%,color-mix(in srgb,var(--c,#8b6cf0) calc(var(--paint-alpha,1)*11%),transparent) 36%,rgba(255,255,255,.88) 100%)}
 }
 :root[data-skin=cloud] .subhead{padding:8px 12px;border-radius:14px;background:linear-gradient(90deg,color-mix(in srgb,var(--c,#8b6cf0) calc(var(--paint-alpha,1)*22%),transparent),transparent 80%)}
 
 /* дни рождения */
 .cal-c.mini .bdm{font-size:13px;line-height:1;flex:none;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}.full .cal-c.mini .bdm{font-size:16px}
-.bdrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel2);border-left:3px solid color-mix(in srgb,var(--c) calc(var(--paint-alpha,1)*100%),transparent)}
+.bdrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r);background-color:var(--panel2);border-left:3px solid color-mix(in srgb,var(--c) calc(var(--paint-alpha,1)*100%),transparent)}
 .bdn{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}.bdn b{font-size:14px;font-weight:600}
 .bdn small{color:var(--fg3);font-size:12px}.bdnote{white-space:pre-line}
 .bdw{font:12px var(--mono);color:var(--fg2);white-space:nowrap}
@@ -870,9 +894,8 @@ body{background-image:var(--bgimg,none);background-attachment:fixed}
 .weekstrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
 .wk{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 0 4px;border:1px solid var(--line2);border-radius:10px;background:var(--bg);min-width:0}
 .wk b{font:500 17px var(--mono);color:var(--fg)}
-.wk .wdot{height:6px;display:flex;align-items:center}
-.wk .wdot i{width:6px;height:6px;border-radius:50%;background:var(--accent)}
-.wk .wdot i.red{background:var(--danger)}.wk .wdot i.gry{background:var(--fg3);opacity:.7}
+ .wk>.calendar-dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.wk>.calendar-dot.red{background:var(--danger)}.wk>.calendar-dot.gry{background:var(--fg3);opacity:.7}
 .wk.today{border-color:var(--accent)}.wk.today b{color:var(--accent)}
 .wk.sel{box-shadow:0 0 0 2px var(--accent) inset}
 .phone .modal{animation:sheetup .22s ease-out}
@@ -1027,10 +1050,7 @@ input[data-combo]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://
 .schrow{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:color-mix(in srgb,var(--c) calc(var(--paint-alpha,1)*16%),transparent);font-size:13px}
 .schrow i{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none;opacity:var(--paint-alpha,1)}
 .schrow span{margin-left:auto;white-space:nowrap;font-family:var(--mono);color:var(--fg2)}
-.schcard{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid color-mix(in srgb,var(--c) calc(var(--paint-alpha,1)*100%),transparent);border-radius:12px;background:var(--panel);margin-bottom:8px;cursor:pointer}
-.schcard[data-finish]{position:relative;border-left-color:transparent}
-.schcard[data-finish]::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:var(--finish-layer) left/4px 100% no-repeat;opacity:var(--paint-alpha)}
+.schcard{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid color-mix(in srgb,var(--c) calc(var(--paint-alpha,1)*100%),transparent);border-radius:12px;background-color:var(--panel);margin-bottom:8px;cursor:pointer}
 .schcard>i{display:none}
 .schcard .scn{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .schcard .scn b{font-size:15px}
@@ -1038,6 +1058,7 @@ input[data-combo]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://
 .schcard .scnow{color:var(--c)}
 .schban{border:1px solid color-mix(in srgb,var(--c) calc(var(--paint-alpha,1)*100%),var(--line));border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;flex-direction:column;gap:8px;background:color-mix(in srgb,var(--c) calc(var(--paint-alpha,1)*12%),transparent);font-size:14px}
 .sched-detail>.subhead{flex-wrap:nowrap}
+:root[data-skin] .sched-detail>.subhead{background:none}
 .sched-calendar{width:min(100%,560px);margin-inline:auto}
 .sched-calendar .navbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;margin-block-end:var(--control-gap)}
 .sched-month{justify-self:center;max-width:100%;text-transform:capitalize;font-weight:600;
@@ -1177,16 +1198,38 @@ div.hline{cursor:default}
   border-color:var(--line);color:var(--fg);
 }
 .tpop .tp-h.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
-.hour-bands{position:absolute;inset:0;display:grid;grid-template:repeat(24,minmax(0,1fr))/minmax(0,1fr);
+.hour-bands{position:absolute;inset:0;display:grid;grid-template:minmax(0,1fr)/repeat(24,minmax(0,1fr));
   border-radius:inherit;overflow:hidden;pointer-events:none}
-.hour-bands>span{grid-column:1;background-color:var(--c);background-image:var(--finish-layer,none);opacity:calc(var(--paint-alpha,1)*.86)}
-.hour-bands>span:not([data-finish]){--finish-layer:none}
+.hour-bands>span{grid-row:1}
+.hour-bands .hour-paint{background-color:var(--c);background-image:var(--finish-layer,none);opacity:calc(var(--paint-alpha,1)*.86)}
+.hour-bands .hour-paint:not([data-finish]){--finish-layer:none}
 .hour-bands>span[data-layer=sleep]{opacity:calc(var(--paint-alpha,1)*.56)}
-:is(.daytile .cal-c,.wk,.sched-day):has(>.hour-bands)>:is(.dn,.sched-hours){
-  position:relative;color:var(--fg);text-shadow:0 0 1px var(--bg),0 0 3px var(--bg);
-  background:color-mix(in srgb,var(--bg) 84%,transparent);border-radius:3px;padding-inline:1px
+.hour-bands>span:has(>.hour-paint){display:flex;flex-direction:column}
+.hour-bands>span>.hour-paint{flex:1}
+:is(.daytile [data-act=pickDay],.sched-day){--day-number-size:14px;--day-dot-size:4px}
+.daytile .cal-c.mini[data-act=pickDay]{--day-number-size:12px}
+:is(.daytile [data-act=pickDay],.sched-day)>.dn{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;
+  background:var(--bg);color:var(--fg);border-radius:3px;padding:0 2px;
+  font-size:var(--day-number-size);line-height:1
 }
-.daytile :is(.cal-c,.wk):has(>.hour-bands).today .dn{color:var(--accent)}
+.daytile [data-act=pickDay].today>.dn{color:var(--accent)}
+[data-skin=graphite] .daytile .cal-c.mini.sel>.dn{color:var(--fg)}
+:is(.daytile .cal-c.mini,.wk)[data-act=pickDay]>.calendar-dot{
+  position:absolute;top:calc(50% + var(--day-number-size) / 2 + 1px);
+  left:50%!important;right:auto!important;transform:translateX(-50%)!important;
+  width:var(--day-dot-size);height:var(--day-dot-size);border-radius:50%;z-index:1
+}
+.sched-day>.sched-hours{
+  position:absolute;inset:2px;display:grid;grid-template-rows:1fr 1fr;align-items:start;justify-items:center;
+  pointer-events:none;color:var(--fg)
+}
+.sched-day>.sched-hours>span{background:color-mix(in srgb,var(--bg) 88%,transparent);border-radius:2px;padding-inline:1px}
+.sched-day>.sched-hours>span:last-child{grid-row:2;align-self:end}
+@media(max-width:360px){
+  .sched-day[data-act]{--day-number-size:10px}
+  .sched-day>.sched-hours{font-size:8px}
+}
 .hour-preview{display:flex;align-items:center;gap:var(--section-gap)}
 .hour-preview-cell{position:relative;width:76px;aspect-ratio:1;flex:none;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)}
 .hour-preview-labels{display:grid;gap:var(--field-gap);min-width:0}
@@ -1445,7 +1488,7 @@ body.phone{--row-control:40px}
 [data-skin=graphite] .daytile .cal-c.mini.today:not(.sel){box-shadow:inset 0 0 0 1px var(--accent)}
 [data-skin=graphite] .daytile .cal-c.mini.sel{background:var(--accent);box-shadow:none}
 [data-skin=graphite] .daytile .cal-c.mini.sel .dn{color:var(--accentink)}
-[data-skin=graphite] .daytile .cal-c.mini.sel i{background:var(--accentink)}
+[data-skin=graphite] .daytile .cal-c.mini.sel i:not(.sphere-dot){background:var(--accentink)}
 [data-skin=graphite] .dayhead .dayh{font-weight:650}
 [data-skin=graphite] .daybox{gap:6px}
 [data-skin=graphite] .phone .tile[data-tile=day] .tile-b{overflow:auto}
@@ -1476,13 +1519,12 @@ body.phone{--row-control:40px}
 .phone .calendar-fixed-nav [data-act=calFull]{padding-inline:var(--field-gap)}
 .datebtn{display:inline-flex;align-items:center;justify-content:center;gap:var(--control-gap)}
 .datebtn .date-chevron{display:grid;place-items:center;margin:0;flex:none;transform:rotate(90deg)}
-.wdot .calendar-dot.subscription,.cal-c.mini .calendar-dot.subscription{background:#f7de57}
-.wdot .calendar-dot.mixed,.cal-c.mini .calendar-dot.mixed{background:#eb9e44;box-shadow:0 0 0 1px #f7de57}
+.wk>.calendar-dot.subscription,.cal-c.mini .calendar-dot.subscription{background:#f7de57}
+.wk>.calendar-dot.mixed,.cal-c.mini .calendar-dot.mixed{background:#eb9e44;box-shadow:0 0 0 1px #f7de57}
 
-:is(.wk .wdot,.cal-c.mini) .calendar-dot.sphere-dot{background-color:var(--c);opacity:var(--paint-alpha,1)}
-:is(.wk .wdot,.cal-c.mini) .calendar-dot.sphere-dot[data-finish]{background-image:var(--finish-layer)}
+:is(.wk,.cal-c.mini)>.calendar-dot.sphere-dot{background-color:var(--c);opacity:var(--paint-alpha,1)}
+:is(.wk,.cal-c.mini)>.calendar-dot.sphere-dot[data-finish]{background-image:var(--finish-layer)}
 .calendar-dot.with-subscription{box-shadow:0 0 0 1px #f7de57}
-.wk .wdot{position:relative}
 .cal-c.mini .calendar-dot{left:auto!important;right:12%!important;transform:translateY(-50%)!important}
 .habits-month-nav{justify-content:center}
 .hab-month{border:0;padding:0;background:transparent;font-weight:600;white-space:nowrap;display:grid;text-align:center}
@@ -1949,9 +1991,19 @@ function timeFld(fid,name,value){
 function tpickHtml(){
   const tp=ui.tpick,rows=[];
   const date=tp.date||today();
-  const occupied=calendarHours(date,entriesOn(date).filter(e=>e.kind!=='task'||sphereById(e.sphere)));
+  const modal=ui.modal;
+  const edited=modal?.type==='sched'||modal?.type==='schedDay';
+  const base=edited?S.sched.find(g=>g.id===modal.id):null;
+  const preview=edited&&(modal.type!=='schedDay'||ui.drafts['sd-on']==='1')?{
+    color:modal.type==='sched'?editorColor(modal):base?.color,
+    colorOpacity:modal.type==='sched'?editorOpacity(modal):base?.colorOpacity,
+    from:ui.drafts[modal.type==='sched'?'sg-from':'sd-from']??base?.from,
+    to:ui.drafts[modal.type==='sched'?'sg-to':'sd-to']??base?.to
+  }:null;
+  const previewHours=new Set(preview?[...shiftHours(preview),...shiftHours(preview,true)]:[]);
+  const occupied=calendarHours(date,entriesOn(date).filter(e=>e.kind!=='task'||sphereById(e.sphere)),{excludeSchedule:base?.id});
   const slotPalette=h=>{
-    const slot=occupied[h].event||occupied[h].sleep;
+    const slot=previewHours.has(h)?preview:occupied[h].event||occupied[h].sleep;
     return slot?` style="${paletteVars(slot,slot.color)}" data-occupied`:'';
   };
   for(let r=0;r<4;r++){
@@ -2449,21 +2501,52 @@ function docEntry(d){return{kind:'doc',id:d.id,title:'Срок: '+d.title,time:'
 function completedCalendarDay(t){
   return Object.hasOwn(t,'calendarDoneDay')?t.calendarDoneDay:t.doneDate||t.date;
 }
+const savedTaskTime=time=>timeMinutes(time)===null?'':time;
+function taskTimeOn(task,date){
+  if(task?.date===date)return savedTaskTime(task.time);
+  if(task?.prev?.date===date)return savedTaskTime(task.prev.time);
+  return '';
+}
+function taskHistoryTiming(task,date){
+  const time=taskTimeOn(task,date);
+  return time?{time,scheduledDate:date}:{time:task.date?savedTaskTime(task.time):'',scheduledDate:task.date||null};
+}
+const historyTime=record=>record.scheduledDate&&record.scheduledDate!==record.date?'':savedTaskTime(record.time);
+function completedTaskTime(task,date,past,records){
+  if(!past||Object.hasOwn(task,'calendarDoneDay'))return savedTaskTime(task.time);
+  const own=task.link?.kind;
+  const historyId=own==='idea'?'h-i-'+task.link.id:own==='shop'?'h-s-'+task.link.id:'h-t-'+task.id;
+  const snapshot=records.get(historyId);
+  return snapshot&&(snapshot.taskId==null||snapshot.taskId===task.id)&&Object.hasOwn(snapshot,'time')?
+    historyTime(snapshot):taskTimeOn(task,date);
+}
 function entriesOn(date){
-  const out=[];
+  const out=[],now=today(),past=date<now,records=new Map();
   const ids=new Set(S.tasks.map(t=>t.id)),seriesOnDay=new Set(),carriedSeries=new Map();
   // A moved occurrence already occupies this date for its series.
   const movedSeries=new Set(S.tasks.filter(t=>t.repeatParent&&t.date===date&&t.repeatDate!==date&&
     (!t.done||completedCalendarDay(t)===date)).map(t=>t.repeatParent));
+  for(const record of S.history){
+    if(record.date===date&&past)records.set(record.id,record);
+    if(record.kind!=='task'||!record.id?.startsWith('h-t-')||!record.date||record.date>=now)continue;
+    const id=record.id.slice(4);
+    if(ids.has(id)||record.taskId&&record.taskId!==id)continue;
+    if(id.startsWith('rt~'))ids.add(id);
+    if(record.date!==date)continue;
+    const [,root,repeatDate]=id.split('~');
+    if(root&&repeatDate!==date)movedSeries.add(root);
+    out.push({kind:'task',id,date,time:historyTime(record),title:record.title,sphere:record.sphere,
+      created:record.created||0,done:true,historyOnly:true});
+  }
   for(const t of S.tasks){
     const series=t.repeatParent||(t.repeat?t.id:null);
     const doneDay=completedCalendarDay(t);
     if(t.done){
-      if(doneDay===date&&(t.date||(!linkedShop(t)&&!linkedMandala(t))))out.push({...taskEntry(t),date});
+      if(doneDay===date&&(t.date||(!linkedShop(t)&&!linkedMandala(t))))out.push({...taskEntry(t),date,time:completedTaskTime(t,date,past,records)});
     }else if(t.date===date){
       out.push(taskEntry(t));
       if(series)seriesOnDay.add(series);
-    }else if(t.date&&t.date<date&&date<=today()&&!t.hidden){
+    }else if(t.date&&t.date<date&&date<=now&&!t.hidden){
       const item={...taskEntry(t),overdue:true};
       if(!series)out.push(item);
       else if(!carriedSeries.has(series)||carriedSeries.get(series).date<item.date)carriedSeries.set(series,item);
@@ -2490,7 +2573,9 @@ function setTaskDone(id,on,skipLink,completionDay=today()){
     if(!on&&n.prev){n.date=n.prev.date||null;n.time=n.prev.time||'';delete n.prev}
   });
   if(!t.link||t.link.kind==='mandAction'){
-    if(on)addHist({id:'h-t-'+id,kind:'task',title:t.title,sphere:taskSphere(t),date:completionDay});else histDel('h-t-'+id);
+    if(on)addHist({id:'h-t-'+id,taskId:id,kind:'task',title:t.title,sphere:taskSphere(t),date:completionDay,
+      ...taskHistoryTiming(t,completionDay),created:taskCreated(t)});
+    else histDel('h-t-'+id);
   }else if(!skipLink){
     if(t.link.kind==='idea')setIdeaDone(t.link.id,on,true,completionDay);
     if(t.link.kind==='shop')setShopDone(t.link.id,on,true,completionDay);
@@ -2499,20 +2584,28 @@ function setTaskDone(id,on,skipLink,completionDay=today()){
 function setIdeaDone(id,on,fromTask,completionDay=today()){
   const i=S.ideas.find(x=>x.id===id);if(!i)return;
   store.upd('ideas',id,n=>{n.done=on});
-  if(on)addHist({id:'h-i-'+id,kind:'idea',title:i.text,sphere:i.sphere,date:completionDay});else histDel('h-i-'+id);
+  if(on){
+    const task=S.tasks.find(t=>t.id===i.taskId);
+    addHist({id:'h-i-'+id,kind:'idea',title:i.text,sphere:i.sphere,date:completionDay,
+      ...(task?{taskId:task.id,...taskHistoryTiming(task,completionDay)}:{})});
+  }else histDel('h-i-'+id);
   if(!fromTask&&i.taskId){const t=S.tasks.find(x=>x.id===i.taskId);if(t&&!!t.done!==on)setTaskDone(t.id,on,true)}
 }
 function setShopDone(id,on,fromTask,completionDay=today()){
   const s=S.shop.find(x=>x.id===id);if(!s)return;
   store.upd('shop',id,n=>{n.done=on;n.doneDate=on?completionDay:null;n.doneAt=on?Date.now():null});
-  if(on)addHist({id:'h-s-'+id,kind:'shop',title:s.title,date:completionDay,detail:s.price?rub(s.price):''});else histDel('h-s-'+id);
+  if(on){
+    const task=S.tasks.find(t=>t.id===s.taskId);
+    addHist({id:'h-s-'+id,kind:'shop',title:s.title,date:completionDay,detail:s.price?rub(s.price):'',
+      ...(task?{taskId:task.id,...taskHistoryTiming(task,completionDay)}:{})});
+  }else histDel('h-s-'+id);
   if(!fromTask&&s.taskId){const t=S.tasks.find(x=>x.id===s.taskId);if(t&&!!t.done!==on)setTaskDone(t.id,on,true)}
 }
 function setSubDone(gid,sid,on){
   const g=S.goals.find(x=>x.id===gid);if(!g)return;
   const s=(g.subs||[]).find(x=>x.id===sid);if(!s)return;
   store.upd('goals',gid,n=>{n.subs.find(x=>x.id===sid).done=on});
-  if(on)addHist({id:'h-g-'+sid,kind:'task',title:s.t+' · цель «'+g.title+'»',sphere:g.sphere});else histDel('h-g-'+sid);
+  if(on)addHist({id:'h-g-'+sid,kind:'task',title:s.t+' · цель «'+g.title+'»',sphere:g.sphere,time:taskTimeOn(s,today())});else histDel('h-g-'+sid);
 }
 function linkTask(kind,item,title,date,time){
   // создаёт (или обновляет) задачу, связанную с идеей/покупкой
@@ -2555,6 +2648,9 @@ function subsHtml(e,color=sphereColor(e.sphere)){
 }
 /* телефон: компактная задача в календаре, по нажатию 4 кнопки, удержание = выбор для переноса */
 function calTaskRow(e,o,c){
+  if(e.historyOnly)return `<div class="item record-line agenda-row done" data-history-task="${esc(e.id)}">
+    <span class="time">${esc(e.time)}</span><span class="tw agenda-main"><span class="t record-title">${esc(e.title)}</span></span>
+    <span class="agenda-end">${recordSphere(e.sphere)}</span></div>`;
   const open=!!o.always||!!ui.rowOpen[e.id];
   const when=o.showDate&&e.date&&e.date<today()?`<span class="when record-extra" hidden>${fmtShort(e.date)}</span>`:'';
   const buf=ui.buf&&ui.buf.id===e.id;
@@ -2847,34 +2943,38 @@ const firstDayHour=()=>{
 };
 const timeMinutes=time=>/^([01]\d|2[0-3]):[0-5]\d$/.test(time||'')?+time.slice(0,2)*60+ +time.slice(3):null;
 const chronological=(a,b)=>(a.created||0)-(b.created||0);
-function calendarHours(date,entries=entriesOn(date),detailSchedule=null){
+function shiftHours(shift,continues=false){
+  if(!shift)return [];
+  const start=timeMinutes(shift.from),end=timeMinutes(shift.to);
+  const overnight=start!==null&&end!==null&&end<start;
+  if(continues)return overnight?Array.from({length:Math.ceil(end/60)},(_,h)=>h):[];
+  const point=start??end;
+  if(point===null)return [];
+  const stop=overnight?1440:end===null||end===point?point+1:end;
+  const first=Math.floor(point/60);
+  return Array.from({length:Math.ceil(stop/60)-first},(_,i)=>first+i);
+}
+function calendarHours(date,entries=entriesOn(date),{includeSchedule,excludeSchedule}={}){
   const hours=Array.from({length:24},()=>({event:null,sleep:null}));
-  const tasks=entries.filter(e=>e.date===date&&!e.done&&(e.kind==='task'||e.kind==='workout')&&timeMinutes(e.time)!==null)
-    .sort((a,b)=>(a.kind==='workout')-(b.kind==='workout')||Boolean(b.imp)-Boolean(a.imp)||chronological(a,b));
+  const past=date<today();
+  const tasks=entries.filter(e=>e.date===date&&(e.kind==='task'?(past||!e.done):e.kind==='workout'&&!e.done)&&timeMinutes(e.time)!==null)
+    .sort((a,b)=>(a.kind==='workout')-(b.kind==='workout')||chronological(a,b));
   for(const entry of tasks){
     const hour=Math.floor(timeMinutes(entry.time)/60),sphere=sphereById(entry.sphere);
-    hours[hour].event??=entry.kind==='workout'?{...entry,color:validHex(entry.color,'var(--fg3)')}:
+    const paint=entry.kind==='workout'?{...entry,color:validHex(entry.color,'var(--fg3)')}:
       {...sphere,color:validHex(sphere?.color,'var(--fg3)')};
+    const slot=hours[hour];
+    if(past&&entry.kind==='task'){
+      (slot.archive??=[]).push(paint);
+    }
+    slot.event??=paint;
   }
   const previous=addDays(date,-1);
-  const schedules=S.sched.filter(g=>g.show!==false||g===detailSchedule).slice().sort(chronological);
+  const schedules=S.sched.filter(g=>g.id!==excludeSchedule&&(schedVisible(g)||g===includeSchedule)).sort(chronological);
   for(const g of schedules){
     const kind=g.kind==='sleep'?'sleep':'event';
     const paint={...g,color:validHex(g.color,'var(--fg3)')};
-    for(const sameDate of [true,false]){
-      const shift=schedOn(g,sameDate?date:previous);
-      if(!shift)continue;
-      const start=timeMinutes(shift.from),end=timeMinutes(shift.to);
-      const overnight=start!==null&&end!==null&&end<start;
-      if(sameDate){
-        const point=start??end;
-        if(point===null)continue;
-        const stop=overnight?1440:end===null||end===point?point+1:end;
-        for(let h=Math.floor(point/60);h<Math.ceil(stop/60);h++)hours[h][kind]??=paint;
-      }else if(overnight&&end>0){
-        for(let h=0;h<Math.ceil(end/60);h++)hours[h][kind]??=paint;
-      }
-    }
+    for(const h of shiftHours(schedOn(g,date)).concat(shiftHours(schedOn(g,previous),true)))hours[h][kind]??=paint;
   }
   return hours;
 }
@@ -2882,12 +2982,16 @@ function hourBands(hours,first=firstDayHour()){
   let bands='';
   for(const layer of ['sleep','event']){
     for(let i=0;i<24;){
-      const hour=(first+i)%24,paint=hours[hour][layer];
+      const hour=(first+i)%24,slot=hours[hour],paint=slot[layer];
       if(!paint){i++;continue}
+      const archive=layer==='event'&&slot.archive?.length>1?slot.archive:null;
       let end=i+1;
-      while(end<24&&hours[(first+end)%24][layer]===paint)end++;
-      bands+=`<span data-layer="${layer}" data-hour="${hour}"${finishAttr(paint.finish)}
-        style="grid-row:${i+1}/${end+1};${paletteVars(paint,paint.color)}"></span>`;
+      while(!archive&&end<24&&hours[(first+end)%24][layer]===paint)end++;
+      const column=`grid-column:${i+1}/${end+1}`;
+      bands+=archive?`<span data-layer="${layer}" data-hour="${hour}" style="${column}">${archive.map(item=>
+        `<span class="hour-paint"${finishAttr(item.finish)} style="${paletteVars(item,item.color)}"></span>`).join('')}</span>`:
+        `<span class="hour-paint" data-layer="${layer}" data-hour="${hour}"${finishAttr(paint.finish)}
+        style="${column};${paletteVars(paint,paint.color)}"></span>`;
       i=end;
     }
   }
@@ -2922,7 +3026,7 @@ function miniCell(date,dn,sel,t,outside=false){
 function weekCell(date,sel,t,i,outside=false,transition=""){
   const entries=entriesOn(date),{dot,edges,detail}=calendarDot(entries,date);
   const bands=hourBands(calendarHours(date,entries));
-  return `<button class="wk${date===t?' today':''}${date===sel?' sel':''}${outside?' outside-month':''}${transition?' '+transition:''}" data-act="pickDay" data-date="${date}" aria-label="${WD[i]}, ${fmtLong(date)}${detail}">${bands}<b class="dn">${+date.slice(8)}</b><span class="wdot">${dot}</span>${edges}</button>`;
+  return `<button class="wk${date===t?' today':''}${date===sel?' sel':''}${outside?' outside-month':''}${transition?' '+transition:''}" data-act="pickDay" data-date="${date}" aria-label="${WD[i]}, ${fmtLong(date)}${detail}">${bands}<b class="dn">${+date.slice(8)}</b>${dot}${edges}</button>`;
 }
 const fullWeekday=new Intl.DateTimeFormat('ru-RU',{weekday:'long'});
 function dateBtn(sel){
@@ -5434,7 +5538,7 @@ function bdRender(){
   if(!l.length)return `<div class="empty"><b>Дней рождения пока нет.</b><br>Нажми «+» в заголовке: имя, дата и заметка. В этот день каждый год в календаре появится запись.</div>`;
   return l.map(({b,d,n})=>{
     const age=b.year?+d.slice(0,4)-b.year:0;
-    return `<button class="bdrow${n===0?' today':n<=7?' soon':''}"${finishAttr(b.finish)} style="${paletteVars(b,bdColor(b))}" data-act="bdEdit" data-id="${b.id}">
+    return `<button class="bdrow${n===0?' today':n<=7?' soon':''}"${finishAttr(b.finish)} data-palette style="${paletteVars(b,bdColor(b))}" data-act="bdEdit" data-id="${b.id}">
       <span class="bdn"><b>${esc(b.name)}</b><small>${fmtLong(d)}${age>0?' · исполнится '+age:''}</small>${b.note?`<small class="bdnote">${esc(b.note)}</small>`:''}</span>
       <span class="bdw">${bdWhen(n)}</span></button>`;
   }).join('');
@@ -5507,9 +5611,9 @@ const SCHED_TEMPLATES={
   study:{name:'Обучение',work:1,off:6,from:'18:00',to:'19:00'}
 };
 const addMonths=(s,n)=>{const d=pdate(s);const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return ymd(d)};
-const schedActive=(g,date)=>g.enabled!==false&&Boolean(g.start&&date>=g.start&&(!g.until||date<=g.until));
+const schedActive=(g,date)=>Boolean(g.start&&date>=g.start&&(!g.until||date<=g.until));
+const schedVisible=g=>g.show!==false&&g.enabled!==false;
 function schedOn(g,date){
-  if(g.enabled===false)return null;
   const o=g.ovr&&g.ovr[date];
   let on=false;
   if(o&&o.on!==undefined)on=!!o.on;
@@ -5518,7 +5622,7 @@ function schedOn(g,date){
   return {from:(o&&o.from)||g.from||'',to:(o&&o.to)||g.to||'',custom:!!(o&&(o.from||o.to||o.on!==undefined))};
 }
 const schedTime=r=>r.from&&r.to?r.from+'–'+r.to:r.from||r.to||'';
-const schedMarks=date=>S.sched.filter(g=>g.show!==false).map(g=>({g,r:schedOn(g,date)})).filter(x=>x.r);
+const schedMarks=date=>S.sched.filter(schedVisible).map(g=>({g,r:schedOn(g,date)})).filter(x=>x.r);
 function schedRows(date){
   const ms=schedMarks(date);
   return ms.length?`<div class="schrows">${ms.map(({g,r})=>`<div class="schrow"${finishAttr(g.finish)} style="${paletteVars(g,g.color)}"><i></i><b>${esc(g.name)}</b><span>${esc(schedTime(r))}</span></div>`).join('')}</div>`:'';
@@ -5528,29 +5632,33 @@ function schedBanners(){
   const t=today();
   return S.sched.filter(g=>g.until&&diffDays(t,g.until)<=7).map(g=>{
     const left=diffDays(t,g.until);
-    return `<div class="schban"${finishAttr(g.finish)} style="${paletteVars(g,g.color)}"><div>${left<0?'График «'+esc(g.name)+'» закончился':'График «'+esc(g.name)+'» заканчивается'+(left===0?' сегодня':' через '+left+' '+plural(left,'день','дня','дней'))}</div>
+    return `<div class="schban" data-palette${finishAttr(g.finish)} style="${paletteVars(g,g.color)}"><div>${left<0?'График «'+esc(g.name)+'» закончился':'График «'+esc(g.name)+'» заканчивается'+(left===0?' сегодня':' через '+left+' '+plural(left,'день','дня','дней'))}</div>
       <div class="fr" style="gap:6px;flex-wrap:wrap"><span class="hint">Продлить на</span>${[1,3,6].map(n=>`<button class="btn sm" data-act="schedExt" data-id="${g.id}" data-n="${n}">${n} мес.</button>`).join('')}</div></div>`}).join('');
 }
 function schedCard(g){
-  const t=today(),w=schedOn(g,t);
-  return `<div class="schcard"${finishAttr(g.finish)} role="button" tabindex="0" style="${paletteVars(g,g.color)}" data-act="schedOpen" data-id="${g.id}">
-    <i></i><div class="scn"><b>${esc(g.name)}</b><small>${g.work}/${g.off}${g.from||g.to?' · '+esc(schedTime({from:g.from,to:g.to})):''} · до ${g.until?fmtLong(g.until):'—'}</small>${g.enabled===false?'<small>выключен</small>':w?`<small class="scnow">${g.kind==='sleep'?'сегодня сон':'сегодня по графику'}${schedTime(w)?', '+esc(schedTime(w)):''}</small>`:''}</div>
-    <button class="btn sm${g.show===false?'':' primary'}" data-act="schedShow" data-id="${g.id}" title="Показывать в календаре">${g.show===false?'Скрыт':'В календаре'}</button></div>`;
+  const w=schedOn(g,today()),shown=schedVisible(g);
+  return `<div class="schcard" data-palette${finishAttr(g.finish)} role="button" tabindex="0" style="${paletteVars(g,g.color)}" data-act="schedOpen" data-id="${g.id}">
+    <i></i><div class="scn"><b>${esc(g.name)}</b><small>${g.work}/${g.off}${g.from||g.to?' · '+esc(schedTime({from:g.from,to:g.to})):''} · до ${g.until?fmtLong(g.until):'—'}</small>${w?`<small class="scnow">сегодня по графику${schedTime(w)?', '+esc(schedTime(w)):''}</small>`:''}</div>
+    ${schedVisibility(g,shown,false)}</div>`;
+}
+function schedVisibility(g,shown,full){
+  const label=full?(shown?'Показывать в календаре':'Не показывать в календаре'):(shown?'В календаре':'Скрыт');
+  return `<button type="button" class="btn sm${full?' sched-visibility':''}${shown?' primary':''}" data-act="schedShow"
+    data-id="${esc(g.id)}" aria-pressed="${shown}">${label}</button>`;
 }
 function schedDetail(g){
   const v=ui.schedMonth||ymOf(today());
   const cell=(d,dn)=>{
     const r=schedOn(g,d);
     const hours=r?[r.from,r.to].filter(Boolean):[];
-    const bands=hourBands(calendarHours(d,entriesOn(d),g));
+    const bands=hourBands(calendarHours(d,entriesOn(d),{includeSchedule:g}));
     const label=fmtLong(d)+(r?' · рабочий день'+(hours.length?' · '+schedTime(r):''):' · выходной');
     return `<button class="cal-c sched-day${d===today()?' today':''}${r?' workday':''}" data-act="schedDay" data-id="${g.id}" data-date="${d}" aria-label="${esc(label)}">${bands}<span class="dn">${dn}</span>${hours.length?`<small class="sched-hours${r.custom?' sched-custom':''}">${hours.map(time=>`<span>${esc(time)}</span>`).join('')}</small>`:''}</button>`;
   };
   const bk='s:sched:'+g.id;
-  const shown=g.show!==false;
+  const shown=schedVisible(g);
   return `<div class="subwrap sched-detail" data-palette${finishAttr(g.finish)} style="${paletteVars(g,g.color)}"><div class="subhead"><button type="button" class="category-title edit-title" data-act="schedEdit" data-id="${g.id}" aria-label="Изменить график: ${esc(g.name)}">${esc(g.name)}</button><span class="sp"></span>${blurBtn(bk,1)}<button class="btn sm" data-act="schedBack">${ic('l',12,2)} Назад</button></div>
-    <div class="subbody${blurOn(bk)?' blur':''}"><button class="btn sm sched-visibility${shown?' primary':''}" data-act="schedShow" data-id="${g.id}" aria-pressed="${shown}">${shown?'Показывать в календаре':'Не показывать в календаре'}</button>
-    ${g.kind==='sleep'?`<button type="button" class="btn sm sched-visibility" data-act="schedEnable" data-id="${esc(g.id)}" aria-pressed="${g.enabled!==false}">${g.enabled===false?'Включить сон':'Выключить сон'}</button>`:''}
+    <div class="subbody${blurOn(bk)?' blur':''}">${schedVisibility(g,shown,true)}
     <div class="sched-calendar"><div class="navbar"><button class="ic sm" data-act="schedNav" data-d="-1" aria-label="Предыдущий месяц">${ic('l',13,2)}</button><button type="button" class="sched-month" data-act="schedToday" title="Вернуться к текущему месяцу">${monthTitle(v)}</button><button class="ic sm" data-act="schedNav" data-d="1" aria-label="Следующий месяц">${ic('r',13,2)}</button></div>
     ${calGrid(v,cell)}</div>
     <div class="hint">Нажми на день, чтобы сделать его рабочим или выходным, или поставить другое время. Отмеченные дни: <span class="sched-custom">другое время</span></div></div></div>`;
@@ -5570,8 +5678,10 @@ acts.schedOpen=el=>{ui.schedSel=el.dataset.id;ui.schedMonth=ymOf(today());if(ui.
 acts.schedBack=()=>{ui.schedSel=null;scheduleRender()};
 acts.schedNav=el=>{ui.schedMonth=ymAdd(ui.schedMonth||ymOf(today()),+el.dataset.d);scheduleRender()};
 acts.schedToday=()=>{ui.schedMonth=ymOf(today());scheduleRender()};
-acts.schedShow=el=>store.upd('sched',el.dataset.id,n=>{n.show=n.show===false});
-acts.schedEnable=el=>store.upd('sched',el.dataset.id,n=>{n.enabled=n.enabled===false});
+acts.schedShow=el=>store.upd('sched',el.dataset.id,n=>{
+  n.show=!schedVisible(n);
+  if(n.show&&n.enabled===false)delete n.enabled;
+});
 acts.schedExt=el=>store.upd('sched',el.dataset.id,n=>{const base=n.until&&n.until>today()?n.until:today();n.until=addMonths(base,+el.dataset.n);toast('График продлён до '+fmtLong(n.until))});
 /* ---- создание и правка графика ---- */
 acts.schedNew=()=>{
@@ -5804,12 +5914,12 @@ function firstHourSettings(back){
   const first=firstDayHour(),hours=Array.from({length:24},()=>({event:null,sleep:null}));
   for(const [,hour,color] of HOUR_EXAMPLES)hours[hour].event={color};
   return `<div class="fr">${back}</div><h3>Первый час дня</h3>
-    <label class="l">Верхняя полоска<select id="first-day-hour" data-chg="firstDayHour">${hours.map((_,hour)=>
+    <label class="l">Левая полоска<select id="first-day-hour" data-chg="firstDayHour">${hours.map((_,hour)=>
       `<option value="${hour}"${hour===first?' selected':''}>${pad(hour)}:00</option>`).join('')}</select></label>
     <div class="hour-preview"><div class="hour-preview-cell" role="img" aria-label="Пример порядка часов">${hourBands(hours,first)}</div>
       <div class="hour-preview-labels">${HOUR_EXAMPLES.map(([name,hour,color])=>
         `<span><i class="sphere-dot" style="--c:${color}"></i> ${pad(hour)}:00 · ${name}</span>`).join('')}</div></div>
-    <p class="hint">Настройка меняет порядок полос внутри ячейки. Даты и время записей остаются прежними.</p>`;
+    <p class="hint">Часы в ячейке идут слева направо. Даты и время записей остаются прежними.</p>`;
 }
 chg.firstDayHour=el=>{
   const hour=Number(el.value);
