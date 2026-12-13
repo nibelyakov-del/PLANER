@@ -1775,7 +1775,13 @@ button.record-sphere:focus-visible,.crow button.task-sphere:focus-visible{outlin
 :root[data-skin=milled] :is(.tile,.modal,.combo,.tpop,.skin){
   background-image:var(--face);box-shadow:var(--bevel);border-color:#17191b
 }
-:root[data-skin=milled] :is(.stile,.schcard)[data-palette]{background-image:var(--palette-wash,none),var(--face);box-shadow:var(--bevel)}
+:root[data-skin=milled] :is(.stile,.schcard)[data-palette]{
+  border-radius:20px;border-color:transparent;background-clip:border-box;
+  background-color:#262a2e;
+  background-image:var(--palette-wash,none),linear-gradient(155deg,#0000000c,transparent 55%,#ffffff05);
+  box-shadow:inset 2px 3px 8px -2px #070a0d99,inset -2px -3px 7px -2px #ffffff12,
+    inset 0 0 5px #0e10132b,0 1px 1px #ffffff26,0 -1px 2px #11141855
+}
 :root[data-skin=milled] :is(.btn,.ic,.hc,.cal-c,.wk,.chk,.tp-h,.tp-m,select,textarea,input:not([type=range],[type=checkbox],[type=radio],[type=file])){
   box-shadow:var(--recess)
 }
@@ -1784,6 +1790,16 @@ button.record-sphere:focus-visible,.crow button.task-sphere:focus-visible{outlin
 }
 :root[data-skin=milled] :is(.btn,.ic){border-radius:999px}
 :root[data-skin=milled] :is(.btn,.ic,.cal-c,.wk):active{box-shadow:inset 1px 2px 5px #0009,0 1px #ffffff1f}
+:root[data-skin=milled] :is(.btn,.ic):enabled:not(.tpop *,[data-act^=tp]){
+  box-shadow:inset 1px 1px 2px #ffffff20,inset -1px -2px 3px #0002,
+    1px 2px 4px #0c0f1270,-1px -1px 3px #ffffff0d
+}
+:root[data-skin=milled] :is(.btn,.ic):enabled:not(.tpop *,[data-act^=tp],.primary,.danger,.on,[aria-pressed=true]){
+  border-color:transparent;background:linear-gradient(150deg,#393e42,#2e3236)
+}
+:root[data-skin=milled] :is(.btn,.ic):enabled:not(.tpop *,[data-act^=tp]):is(:active,.on,[aria-pressed=true],[aria-selected=true]){
+  box-shadow:inset 1px 2px 5px #080b0f80,inset -1px -1px 3px #ffffff0c,0 1px 1px #ffffff1f
+}
 :root[data-skin=milled] :is(.btn,.ic,.cal-c,.wk):focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 </style>
 <div class="app">
