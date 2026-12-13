@@ -458,10 +458,24 @@ table.log td.m{font-family:var(--mono)}
   --palette-solid:linear-gradient(var(--c),var(--c));
   --palette-shade:color-mix(in srgb,var(--c) calc(var(--paint-alpha)*100%),transparent)
 }
-.stile[data-palette]{--edge-position:top;--edge-size:100% 3px;border-top-color:transparent}
-.schcard[data-palette]{--edge-position:left;--edge-size:4px 100%;border-left-color:transparent}
+.stile[data-palette]{--cap:3px;--rail:1px;--edge-paint:100% max(16px,13%);--fade:linear-gradient(to bottom,#000 6px,transparent max(16px,13%));border-top-color:transparent}
+.schcard[data-palette]{--cap:1px;--rail:4px;--edge-paint:19px 100%;--fade:linear-gradient(to right,#000 8px,transparent 19px);border-left-color:transparent}
 .bdrow[data-palette]{--edge-position:left;--edge-size:3px 100%;border-left-color:transparent}
-:is(.stile,.schcard,.bdrow)[data-palette]{
+:is(.stile,.schcard)[data-palette]{
+  position:relative;overflow:visible;background-image:var(--palette-wash,none);background-clip:padding-box
+}
+.palette-edge{
+  position:absolute;inset:calc(-1 * var(--cap)) -1px -1px calc(-1 * var(--rail));
+  border-radius:inherit;pointer-events:none;opacity:var(--paint-alpha);
+  -webkit-mask-image:var(--fade);mask-image:var(--fade)
+}
+.palette-edge::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:var(--cap) 1px 1px var(--rail);
+  background:var(--finish-layer,var(--palette-solid)) top left/var(--edge-paint) no-repeat;
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude
+}
+.bdrow[data-palette]{
   --finish-opacity:calc(var(--paint-alpha)*100%);
   background-image:var(--palette-wash,none),var(--finish-layer,linear-gradient(var(--palette-shade),var(--palette-shade)));
   background-origin:padding-box,border-box;background-clip:padding-box,border-box;
@@ -826,7 +840,7 @@ body{background-image:var(--bgimg,none);background-attachment:fixed}
 :root[data-skin=paper] .modal{box-shadow:4px 6px 0 rgba(120,90,40,.25)}
 
 /* Облако: цвет категории плавным фейдом сверху вниз вместо полоски */
-:root[data-skin=cloud] .stile[data-palette]{--edge-size:100% 1px;border-top-width:1px;
+:root[data-skin=cloud] .stile[data-palette]{--cap:1px;border-top-width:1px;
   --palette-wash:linear-gradient(180deg,color-mix(in srgb,var(--c,#8b6cf0) calc(var(--paint-alpha,1)*24%),transparent) 0%,color-mix(in srgb,var(--c,#8b6cf0) calc(var(--paint-alpha,1)*7%),transparent) 32%,rgba(255,255,255,.78) 100%)}
 @media (hover:hover) and (pointer:fine){
   :root[data-skin=cloud]:not(.touch-input) .stile[data-palette]:hover{--palette-wash:linear-gradient(180deg,color-mix(in srgb,var(--c,#8b6cf0) calc(var(--paint-alpha,1)*32%),transparent) 0%,color-mix(in srgb,var(--c,#8b6cf0) calc(var(--paint-alpha,1)*11%),transparent) 36%,rgba(255,255,255,.88) 100%)}
@@ -1051,11 +1065,19 @@ input[data-combo]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://
 .schrow i{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none;opacity:var(--paint-alpha,1)}
 .schrow span{margin-left:auto;white-space:nowrap;font-family:var(--mono);color:var(--fg2)}
 .schcard{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid color-mix(in srgb,var(--c) calc(var(--paint-alpha,1)*100%),transparent);border-radius:12px;background-color:var(--panel);margin-bottom:8px;cursor:pointer}
-.schcard>i{display:none}
-.schcard .scn{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.schcard .scn>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.schcard [data-act=schedShow]{flex:none;min-width:12ch;justify-content:center}
+.schcard .scn small{font-variant-numeric:tabular-nums}
+.schcard .scn{container-type:inline-size;flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .schcard .scn b{font-size:15px}
 .schcard small{color:var(--fg3);font-size:12px}
 .schcard .scnow{color:var(--c)}
+.schcard .compact-end{display:none}
+@container(max-width:215px){
+  .schcard .schedule-period{display:none}
+  .schcard .compact-end{display:inline}
+}
+:root[data-skin] .btn.primary[data-act=schedShow]{background:#e2b552;color:#211908;border-color:#e2b552}
 .schban{border:1px solid color-mix(in srgb,var(--c) calc(var(--paint-alpha,1)*100%),var(--line));border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;flex-direction:column;gap:8px;background:color-mix(in srgb,var(--c) calc(var(--paint-alpha,1)*12%),transparent);font-size:14px}
 .sched-detail>.subhead{flex-wrap:nowrap}
 :root[data-skin] .sched-detail>.subhead{background:none}
@@ -1072,6 +1094,13 @@ input[data-combo]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://
 .cal-c.sched-day{width:100%;aspect-ratio:1;align-self:start;align-items:center;justify-content:center;gap:1px;
   padding:1px;border-radius:10px;font:inherit}
 .sched-day .dn{color:var(--fg);line-height:1}
+.cal-c.sched-day>.dn{white-space:nowrap;overflow-wrap:normal;width:max-content;min-width:calc(2ch + 4px);
+  text-align:center;font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:0}
+.sched-calendar{container-type:inline-size}
+@container(max-width:350px){
+  .sched-calendar .cal-c.sched-day>.dn{font-size:11px}
+  .sched-calendar .sched-day .sched-hours{font-size:clamp(8px,2.8cqi,10px)}
+}
 .sched-day.today .dn{font-weight:600}
 .sched-hours{display:grid;text-align:center;white-space:nowrap;font:10px/1 var(--mono)}
 .sched-custom{text-decoration:underline;text-underline-offset:2px}
@@ -1198,13 +1227,13 @@ div.hline{cursor:default}
   border-color:var(--line);color:var(--fg);
 }
 .tpop .tp-h.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
-.hour-bands{position:absolute;inset:0;display:grid;grid-template:minmax(0,1fr)/repeat(24,minmax(0,1fr));
+.hour-bands{position:absolute;inset:0;display:grid;grid-template:repeat(24,minmax(0,1fr))/minmax(0,1fr);
   border-radius:inherit;overflow:hidden;pointer-events:none}
-.hour-bands>span{grid-row:1}
+.hour-bands>span{grid-column:1}
 .hour-bands .hour-paint{background-color:var(--c);background-image:var(--finish-layer,none);opacity:calc(var(--paint-alpha,1)*.86)}
 .hour-bands .hour-paint:not([data-finish]){--finish-layer:none}
 .hour-bands>span[data-layer=sleep]{opacity:calc(var(--paint-alpha,1)*.56)}
-.hour-bands>span:has(>.hour-paint){display:flex;flex-direction:column}
+.hour-bands>span:has(>.hour-paint){display:flex}
 .hour-bands>span>.hour-paint{flex:1}
 :is(.daytile [data-act=pickDay],.sched-day){--day-number-size:14px;--day-dot-size:4px}
 .daytile .cal-c.mini[data-act=pickDay]{--day-number-size:12px}
@@ -1733,6 +1762,29 @@ button.record-sphere:focus-visible,.crow button.task-sphere:focus-visible{outlin
 .subscription-total> b:first-child{color:var(--tile-add-ink)}
 .subscription-sheet{display:grid;grid-template-columns:26px minmax(0,1fr) 4ch minmax(8ch,max-content) 26px}
 .subscription-sheet .subscription-row{grid-column:1/-1;grid-template-columns:subgrid}
+/* Точёный графит. Свет падает сверху слева. */
+:root[data-skin=milled]{
+  --bg:#191c1f;--panel:#292d31;--panel2:#34393e;--line:#51575c;--line2:#40464b;
+  --fg:#f0f2f3;--fg2:#cbd1d6;--fg3:#a7afb6;--accent:#f1c365;--accentink:#251a07;
+  --acc-rgb:241,195,101;--tile-add-ink:var(--accent);--hov:#ffffff0b;
+  --bgimg:linear-gradient(145deg,#292d30,#15171a 70%);
+  --face:linear-gradient(150deg,#ffffff0e,transparent 42%,#00000016);
+  --bevel:inset 1px 1px 1px #ffffff20,inset -1px -1px 1px #0006,0 2px 6px #0003;
+  --recess:inset 1px 2px 4px #05080b99,inset -1px -1px 1px #ffffff0f,0 1px 0 #ffffff24;
+}
+:root[data-skin=milled] :is(.tile,.modal,.combo,.tpop,.skin){
+  background-image:var(--face);box-shadow:var(--bevel);border-color:#17191b
+}
+:root[data-skin=milled] :is(.stile,.schcard)[data-palette]{background-image:var(--palette-wash,none),var(--face);box-shadow:var(--bevel)}
+:root[data-skin=milled] :is(.btn,.ic,.hc,.cal-c,.wk,.chk,.tp-h,.tp-m,select,textarea,input:not([type=range],[type=checkbox],[type=radio],[type=file])){
+  box-shadow:var(--recess)
+}
+:root[data-skin=milled] :is(.btn,.ic):not(.primary,.on,.danger,[aria-pressed=true]):not(:disabled){
+  background-image:linear-gradient(155deg,#0002,#ffffff08);background-color:#24282c
+}
+:root[data-skin=milled] :is(.btn,.ic){border-radius:999px}
+:root[data-skin=milled] :is(.btn,.ic,.cal-c,.wk):active{box-shadow:inset 1px 2px 5px #0009,0 1px #ffffff1f}
+:root[data-skin=milled] :is(.btn,.ic,.cal-c,.wk):focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 </style>
 <div class="app">
   <header class="top">
@@ -2954,7 +3006,7 @@ function shiftHours(shift,continues=false){
   const first=Math.floor(point/60);
   return Array.from({length:Math.ceil(stop/60)-first},(_,i)=>first+i);
 }
-function calendarHours(date,entries=entriesOn(date),{includeSchedule,excludeSchedule}={}){
+function calendarHours(date,entries=entriesOn(date),{excludeSchedule}={}){
   const hours=Array.from({length:24},()=>({event:null,sleep:null}));
   const past=date<today();
   const tasks=entries.filter(e=>e.date===date&&(e.kind==='task'?(past||!e.done):e.kind==='workout'&&!e.done)&&timeMinutes(e.time)!==null)
@@ -2970,7 +3022,7 @@ function calendarHours(date,entries=entriesOn(date),{includeSchedule,excludeSche
     slot.event??=paint;
   }
   const previous=addDays(date,-1);
-  const schedules=S.sched.filter(g=>g.id!==excludeSchedule&&(schedVisible(g)||g===includeSchedule)).sort(chronological);
+  const schedules=S.sched.filter(g=>g.id!==excludeSchedule&&schedVisible(g)).sort(chronological);
   for(const g of schedules){
     const kind=g.kind==='sleep'?'sleep':'event';
     const paint={...g,color:validHex(g.color,'var(--fg3)')};
@@ -2987,11 +3039,11 @@ function hourBands(hours,first=firstDayHour()){
       const archive=layer==='event'&&slot.archive?.length>1?slot.archive:null;
       let end=i+1;
       while(!archive&&end<24&&hours[(first+end)%24][layer]===paint)end++;
-      const column=`grid-column:${i+1}/${end+1}`;
-      bands+=archive?`<span data-layer="${layer}" data-hour="${hour}" style="${column}">${archive.map(item=>
+      const row=`grid-row:${i+1}/${end+1}`;
+      bands+=archive?`<span data-layer="${layer}" data-hour="${hour}" style="${row}">${archive.map(item=>
         `<span class="hour-paint"${finishAttr(item.finish)} style="${paletteVars(item,item.color)}"></span>`).join('')}</span>`:
         `<span class="hour-paint" data-layer="${layer}" data-hour="${hour}"${finishAttr(paint.finish)}
-        style="${column};${paletteVars(paint,paint.color)}"></span>`;
+        style="${row};${paletteVars(paint,paint.color)}"></span>`;
       i=end;
     }
   }
@@ -3852,7 +3904,7 @@ function subTile(tile,s,m){
   const handles=scrollable&&m==='f'&&PHONE.matches?
     '<button type="button" tabindex="-1" class="sub-resize" data-edge="bottom" aria-label="Изменить высоту карточки"></button>':'';
   return `<div class="stile" role="button" tabindex="0"${finishAttr(s.finish)} data-palette style="${paletteVars(s,s.color)}${size?';--sub-card-height:'+size+'px':''}" data-act="${m==='c'?'subJump':'subOpen'}" data-tile="${tile}" data-key="${esc(s.key)}" ${tile==='dela'&&m==='f'&&!s.special?'data-sphere-sort':''}>
-    <div class="st-h"><b>${esc(s.name)}</b><span class="st-n${blurOn(bk)?' blur':''}">${esc(d.badge(s.key))}</span>${blurBtn(bk)}</div>
+    <i class="palette-edge" aria-hidden="true"></i><div class="st-h"><b>${esc(s.name)}</b><span class="st-n${blurOn(bk)?' blur':''}">${esc(d.badge(s.key))}</span>${blurBtn(bk)}</div>
     <div class="st-b${scrollable?' sub-preview':''}${blurOn(bk)?' blur':''}" ${scrollable?`data-scroll="preview-${tile}-${m}-${esc(s.key)}"`:''}>${pv.map(x=>x.divider?'<hr class="dela-divider">':`<div class="pv${x.done?' done':''}${x.imp?' imp':''}">${esc(x.t)}</div>`).join('')||'<div class="pv hint">пусто</div>'}</div>${handles}</div>`;
 }
 function subTilesView(tile,m){
@@ -5638,12 +5690,12 @@ function schedBanners(){
 function schedCard(g){
   const w=schedOn(g,today()),shown=schedVisible(g);
   return `<div class="schcard" data-palette${finishAttr(g.finish)} role="button" tabindex="0" style="${paletteVars(g,g.color)}" data-act="schedOpen" data-id="${g.id}">
-    <i></i><div class="scn"><b>${esc(g.name)}</b><small>${g.work}/${g.off}${g.from||g.to?' · '+esc(schedTime({from:g.from,to:g.to})):''} · до ${g.until?fmtLong(g.until):'—'}</small>${w?`<small class="scnow">сегодня по графику${schedTime(w)?', '+esc(schedTime(w)):''}</small>`:''}</div>
+    <i class="palette-edge" aria-hidden="true"></i><div class="scn"><b>${esc(g.name)}</b><small>${g.work}/${g.off}<span class="schedule-period">${schedTime(g)?' · '+esc(schedTime(g)):''} · до ${g.until?fmtLong(g.until):'—'}</span><span class="compact-end"> · до ${g.until?fmtDMY(g.until):'—'}</span></small><small class="scnow">${w?'Сегодня '+(schedTime(w)?esc(schedTime(w)):'по графику'):'Выходной'+(schedTime(g)?' · '+esc(schedTime(g)):'')}</small></div>
     ${schedVisibility(g,shown,false)}</div>`;
 }
 function schedVisibility(g,shown,full){
-  const label=full?(shown?'Показывать в календаре':'Не показывать в календаре'):(shown?'В календаре':'Скрыт');
-  return `<button type="button" class="btn sm${full?' sched-visibility':''}${shown?' primary':''}" data-act="schedShow"
+  const label=full?(shown?'Не показывать в календаре':'Показывать в календаре'):(shown?'Скрыть':'В календарь');
+  return `<button type="button" class="btn sm${full?' sched-visibility':''}${shown?'':' primary'}" data-act="schedShow"
     data-id="${esc(g.id)}" aria-pressed="${shown}">${label}</button>`;
 }
 function schedDetail(g){
@@ -5651,7 +5703,7 @@ function schedDetail(g){
   const cell=(d,dn)=>{
     const r=schedOn(g,d);
     const hours=r?[r.from,r.to].filter(Boolean):[];
-    const bands=hourBands(calendarHours(d,entriesOn(d),{includeSchedule:g}));
+    const bands=hourBands(calendarHours(d));
     const label=fmtLong(d)+(r?' · рабочий день'+(hours.length?' · '+schedTime(r):''):' · выходной');
     return `<button class="cal-c sched-day${d===today()?' today':''}${r?' workday':''}" data-act="schedDay" data-id="${g.id}" data-date="${d}" aria-label="${esc(label)}">${bands}<span class="dn">${dn}</span>${hours.length?`<small class="sched-hours${r.custom?' sched-custom':''}">${hours.map(time=>`<span>${esc(time)}</span>`).join('')}</small>`:''}</button>`;
   };
@@ -5671,8 +5723,8 @@ function schedRender(m){
 }
 TILES.push({id:'sched',title:'График',
   add:['schedNew','Новый график'],
-  meta:()=>{const t=today(),n=S.sched.filter(g=>schedActive(g,t)).length;
-    return n?`${n} ${plural(n,'активный график','активных графика','активных графиков')}`:'нет активных графиков'},
+  meta:()=>{const t=today(),n=S.sched.filter(g=>schedVisible(g)&&schedActive(g,t)).length;
+    return n?`${n} ${plural(n,'активный график','активных графика','активных графиков')}`:'Нет активных графиков'},
   render:schedRender});
 acts.schedOpen=el=>{ui.schedSel=el.dataset.id;ui.schedMonth=ymOf(today());if(ui.open!=='sched')ui.open='sched';scheduleRender()};
 acts.schedBack=()=>{ui.schedSel=null;scheduleRender()};
@@ -5905,7 +5957,8 @@ const SKINS=[
   {id:'apple',name:'Яблоко',desc:'в стиле Apple: светлый, матовое стекло, синий акцент',bg:'#f2f2f7',p:'#ffffff',a:'#007aff'},
   {id:'paper',name:'Бумага',desc:'тёплый блокнот: кремовая бумага, шрифт с засечками',bg:'#efe6d2',p:'#faf4e4',a:'#b3472d'},
   {id:'graphite',name:'Графит',desc:'тонкие линии, золотой акцент и месяц над задачами',bg:'#10141a',p:'#171d25',a:'#edb850'},
-  {id:'metal',name:'Серый металлик',desc:'Серые поверхности с мягким бликом',bg:'#1c1e20',p:'#323639',a:'#f4cd60'}
+  {id:'metal',name:'Серый металлик',desc:'Серые поверхности с мягким бликом',bg:'#1c1e20',p:'#323639',a:'#f4cd60'},
+  {id:'milled',name:'Точёный графит',desc:'Углублённые кнопки и ячейки, светлая фаска',bg:'#17191b',p:'#35393c',a:'#f1c365'}
 ];
 const curSkin=()=>{const p=S.prefs.find(x=>x.id==='theme');const v=p&&p.v;return SKINS.some(k=>k.id===v)?v:'dark'};
 function applySkin(){const v=curSkin();if(document.documentElement.dataset.skin!==v)document.documentElement.dataset.skin=v}
@@ -5914,12 +5967,12 @@ function firstHourSettings(back){
   const first=firstDayHour(),hours=Array.from({length:24},()=>({event:null,sleep:null}));
   for(const [,hour,color] of HOUR_EXAMPLES)hours[hour].event={color};
   return `<div class="fr">${back}</div><h3>Первый час дня</h3>
-    <label class="l">Левая полоска<select id="first-day-hour" data-chg="firstDayHour">${hours.map((_,hour)=>
+    <label class="l">Верхняя полоска<select id="first-day-hour" data-chg="firstDayHour">${hours.map((_,hour)=>
       `<option value="${hour}"${hour===first?' selected':''}>${pad(hour)}:00</option>`).join('')}</select></label>
     <div class="hour-preview"><div class="hour-preview-cell" role="img" aria-label="Пример порядка часов">${hourBands(hours,first)}</div>
       <div class="hour-preview-labels">${HOUR_EXAMPLES.map(([name,hour,color])=>
         `<span><i class="sphere-dot" style="--c:${color}"></i> ${pad(hour)}:00 · ${name}</span>`).join('')}</div></div>
-    <p class="hint">Часы в ячейке идут слева направо. Даты и время записей остаются прежними.</p>`;
+    <p class="hint">Часы в ячейке идут сверху вниз. Даты и время записей остаются прежними.</p>`;
 }
 chg.firstDayHour=el=>{
   const hour=Number(el.value);
