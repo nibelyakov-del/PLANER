@@ -1764,17 +1764,48 @@ button.record-sphere:focus-visible,.crow button.task-sphere:focus-visible{outlin
 .subscription-sheet .subscription-row{grid-column:1/-1;grid-template-columns:subgrid}
 /* Точёный графит. Свет падает сверху слева. */
 :root[data-skin=milled]{
-  --bg:#191c1f;--panel:#292d31;--panel2:#34393e;--line:#51575c;--line2:#40464b;
   --fg:#f0f2f3;--fg2:#cbd1d6;--fg3:#a7afb6;--accent:#f1c365;--accentink:#251a07;
   --acc-rgb:241,195,101;--tile-add-ink:var(--accent);--hov:#ffffff0b;
-  --bgimg:linear-gradient(145deg,#292d30,#15171a 70%);
-  --face:linear-gradient(150deg,#ffffff0e,transparent 42%,#00000016);
-  --bevel:inset 1px 1px 1px #ffffff20,inset -1px -1px 1px #0006,0 2px 6px #0003;
   --recess:inset 1px 2px 4px #05080b99,inset -1px -1px 1px #ffffff0f,0 1px 0 #ffffff24;
+  --bg:#202428;--panel:#30353a;--panel2:#373c41;--line:#52585d;--line2:#41464b;
+  --bgimg:radial-gradient(ellipse at 12% 0%,#464c51,transparent 72%),linear-gradient(145deg,#303539,#23272b);
+  --face:linear-gradient(145deg,#ffffff0c,transparent 51%,#00000012);
+  --joint:inset 0 1px 1px #ffffff18,0 1px 1px #ffffff12;
+  --well:inset 1px 2px 5px #080b0f80,inset -1px -1px 3px #ffffff0c,0 1px 1px #ffffff1f;
+  --raised:inset 1px 1px 2px #ffffff20,inset -1px -2px 3px #0002,
+    1px 2px 4px #0c0f1270,-1px -1px 3px #ffffff0d;
+  --key:linear-gradient(150deg,#40454a,#32373b)
 }
-:root[data-skin=milled] :is(.tile,.modal,.combo,.tpop,.skin){
-  background-image:var(--face);box-shadow:var(--bevel);border-color:#17191b
+:root[data-skin=milled] :is(.tile,.modal,.combo,.tpop){
+  background-color:var(--panel);background-image:var(--face);
+  box-shadow:var(--joint);border-color:#202428
 }
+:root[data-skin=milled] :is(.modal,.combo,.tpop){
+  box-shadow:var(--joint),0 12px 32px #080b0f66
+}
+:root[data-skin=milled] :is(.tile-h,.tabbar){
+  background:linear-gradient(165deg,#ffffff09,transparent 82%);
+  border-color:#202428;box-shadow:var(--joint)
+}
+:root[data-skin=milled] .top{color:var(--fg);text-shadow:0 1px 1px #0004}
+:root[data-skin=milled] :is(.tile-head-info,.subwrap,.prog,.ncard,.dcard,.bar,.seg,.hour-preview-cell){
+  box-shadow:var(--well)
+}
+:root[data-skin=milled] .tile-head-info{background-color:#2a2e32;border-color:transparent;color:var(--fg2)}
+:root[data-skin=milled] :is(.tabbar .tab.on,.seg input:checked+span,.slot.sel,.skin.on,.setrow:active,.combo .co:active){
+  box-shadow:var(--well)
+}
+:root[data-skin=milled] .tabbar .tab.on{background-color:#292d31}
+:root[data-skin=milled] :is(.setrow,.skin,.slot):not(.on,.sel,.fixed,.dis,:active){
+  background-image:var(--key);border-color:transparent;box-shadow:var(--raised)
+}
+:root[data-skin=milled] :is(.skin.on,.slot.sel){border-color:var(--accent)}
+:root[data-skin=milled] :is(.tfield,.dtxt,textarea,select,input:not([type=checkbox],[type=radio],[type=color],[type=range],[type=file])){
+  background-color:#24282c;box-shadow:var(--well)
+}
+:root[data-skin=milled] :is(.cal-c,.wk,.hc,.chk){box-shadow:var(--well)}
+:root[data-skin=milled] :is(.wk,.cal-c).sel{box-shadow:inset 0 0 0 2px var(--accent),var(--well)}
+:root[data-skin=milled] .cal-c.out{box-shadow:none}
 :root[data-skin=milled] :is(.stile,.schcard)[data-palette]{
   border-radius:20px;border-color:transparent;background-clip:border-box;
   background-color:#262a2e;
@@ -1782,23 +1813,14 @@ button.record-sphere:focus-visible,.crow button.task-sphere:focus-visible{outlin
   box-shadow:inset 2px 3px 8px -2px #070a0d99,inset -2px -3px 7px -2px #ffffff12,
     inset 0 0 5px #0e10132b,0 1px 1px #ffffff26,0 -1px 2px #11141855
 }
-:root[data-skin=milled] :is(.btn,.ic,.hc,.cal-c,.wk,.chk,.tp-h,.tp-m,select,textarea,input:not([type=range],[type=checkbox],[type=radio],[type=file])){
-  box-shadow:var(--recess)
-}
-:root[data-skin=milled] :is(.btn,.ic):not(.primary,.on,.danger,[aria-pressed=true]):not(:disabled){
-  background-image:linear-gradient(155deg,#0002,#ffffff08);background-color:#24282c
-}
+:root[data-skin=milled] :is(.btn,.ic,.tp-h,.tp-m){box-shadow:var(--recess)}
 :root[data-skin=milled] :is(.btn,.ic){border-radius:999px}
-:root[data-skin=milled] :is(.btn,.ic,.cal-c,.wk):active{box-shadow:inset 1px 2px 5px #0009,0 1px #ffffff1f}
-:root[data-skin=milled] :is(.btn,.ic):enabled:not(.tpop *,[data-act^=tp]){
-  box-shadow:inset 1px 1px 2px #ffffff20,inset -1px -2px 3px #0002,
-    1px 2px 4px #0c0f1270,-1px -1px 3px #ffffff0d
+:root[data-skin=milled] :is(.btn,.ic):enabled:not(.tpop *){box-shadow:var(--raised)}
+:root[data-skin=milled] :is(.btn,.ic):enabled:not(.tpop *,.discard-actions *,.primary,.danger,.on,[aria-pressed=true]){
+  border-color:transparent;background-image:var(--key)
 }
-:root[data-skin=milled] :is(.btn,.ic):enabled:not(.tpop *,[data-act^=tp],.primary,.danger,.on,[aria-pressed=true]){
-  border-color:transparent;background:linear-gradient(150deg,#393e42,#2e3236)
-}
-:root[data-skin=milled] :is(.btn,.ic):enabled:not(.tpop *,[data-act^=tp]):is(:active,.on,[aria-pressed=true],[aria-selected=true]){
-  box-shadow:inset 1px 2px 5px #080b0f80,inset -1px -1px 3px #ffffff0c,0 1px 1px #ffffff1f
+:root[data-skin=milled] :is(.btn,.ic):enabled:is(:active,.on,[aria-pressed=true],[aria-selected=true]){
+  box-shadow:var(--well)
 }
 :root[data-skin=milled] :is(.btn,.ic,.cal-c,.wk):focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 </style>
