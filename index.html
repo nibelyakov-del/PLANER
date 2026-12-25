@@ -1823,6 +1823,20 @@ button.record-sphere:focus-visible,.crow button.task-sphere:focus-visible{outlin
   box-shadow:var(--well)
 }
 :root[data-skin=milled] :is(.btn,.ic,.cal-c,.wk):focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+body.can-remark :is(.tile,.top,.tabbar,.modal){-webkit-touch-callout:none}
+#maintenance{color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+  width:min(580px,94vw);max-height:88dvh;overflow:auto;padding:16px;box-shadow:0 12px 40px #0005}
+#maintenance[open]{display:flex;flex-direction:column;gap:12px}
+#maintenance::backdrop{background:var(--scrim);backdrop-filter:blur(4px)}
+#maintenance.remark-pop{width:max-content;padding:6px}
+#maintenance>*{flex:none;overflow-wrap:anywhere}
+#maintenance h2{flex:1;font-size:16px;margin:0}
+#maintenance textarea{min-height:145px;resize:vertical;padding:10px;font-size:16px}
+#maintenance .remark-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#maintenance .remark-row>*{flex:1;min-width:max-content}
+#maintenance .setrow span{white-space:pre-wrap;min-width:0}
+#maintenance [role=status]:empty{display:none}
+.remark-target{outline:2px solid var(--accent)!important;outline-offset:-2px}
 </style>
 <div class="app">
   <header class="top">
@@ -2829,11 +2843,14 @@ document.addEventListener('change',e=>{const b=e.target.closest&&e.target.closes
     const r=e.target.closest&&e.target.closest('[data-press]');if(!r)return;
     sx=e.clientX;sy=e.clientY;stop();
     timer=setTimeout(()=>{
-      timer=null;if(hasTextSelection())return;blockGestureClick=true;const t=taskForAction(r.dataset.press);if(!t)return;
-      ui.buf={id:t.id,title:t.title,from:t.date};ui.suppressTap=true;
-      setTimeout(()=>{ui.suppressTap=false},700);
-      if(navigator.vibrate)try{navigator.vibrate(30)}catch(_){}
-      scheduleRender();
+      timer=null;if(hasTextSelection())return;
+      maintenance.deferTransfer(()=>{
+        blockGestureClick=true;const t=taskForAction(r.dataset.press);if(!t)return;
+        ui.buf={id:t.id,title:t.title,from:t.date};ui.suppressTap=true;
+        setTimeout(()=>{ui.suppressTap=false},700);
+        if(navigator.vibrate)try{navigator.vibrate(30)}catch(_){}
+        scheduleRender();
+      });
     },1000);
   });
   document.addEventListener('pointermove',e=>{if(timer&&Math.hypot(e.clientX-sx,e.clientY-sy)>10)stop()});
@@ -6185,6 +6202,7 @@ const SYNC={
     const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:'+kind+'?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:pw,returnSecureToken:true})});
     const j=await r.json();
     if(!r.ok)throw new Error(this.authErr((j.error&&j.error.message)||''));
+    maintenance.signedIn();
     const last=localStorage.getItem('planner.lastuid');
     if(last&&last!==j.localId)this.wipeLocal();
     try{localStorage.setItem('planner.lastuid',j.localId)}catch(e){}
@@ -6232,6 +6250,7 @@ const SYNC={
     try{
       if(!navigator.onLine)throw new Error('offline');
       await this.token();
+      void maintenance.check();
       const first=this.last===0;
       await this.pull();
       if(!this.migrated){if(first&&this.last===0)await this.migrateOld();this.migrated=true;this.save()}
@@ -6347,7 +6366,7 @@ const SYNC={
       this.save();
     }
   },
-  logout(){this.on=false;clearInterval(this.pt);this.tok='';this.rt='';this.uid='';this.inited=false;this.migrated=false;this.last=0;this.u={};this.q={};this.save();this.status='';scheduleRender()},
+  logout(){maintenance.reset();this.on=false;clearInterval(this.pt);this.tok='';this.rt='';this.uid='';this.inited=false;this.migrated=false;this.last=0;this.u={};this.q={};this.save();this.status='';scheduleRender()},
   label(){
     if(!STANDALONE)return 'доступна только в версии вне Claude';
     if(!this.rt)return 'не подключена';
@@ -7414,6 +7433,284 @@ acts.friendRevoke=el=>{
     m.shared=m.shared.filter(x=>x.id!==id);
   }));
 };
+
+/* Личная плитка. Изолирована от COLL, копий, друзей и общего рендера. */
+const maintenance=(()=>{
+  // TODO: restrict this tile to the verified owner after the Firestore policy is deployed.
+  const labels={new:'Новое',working:'В работе',done:'Готово'};
+  const panel=document.createElement('dialog');
+  panel.id='maintenance';
+  document.body.append(panel);
+  let scope='',stale=false,hold,voice,rows=[],pending=false,place,source;
+  const guest='guest';
+  // A stored UID alone cannot open a notebook. Wait for a successful login or token refresh.
+  const identity=()=>stale?'':!SYNC.rt?guest:SYNC.on&&SYNC.tok&&SYNC.uid?'uid:'+SYNC.uid:'';
+  const allowed=()=>!!scope&&scope===identity();
+  function stopVoice(){
+    const active=voice;voice=null;
+    if(active)try{active.abort()}catch{}
+  }
+  function hide(){
+    view++;current=null;stopVoice();panel.close();panel.replaceChildren();rows=[];source=null;place=null;pending=false;
+  }
+  function reset(){
+    scope='';cancel();hide();
+    document.querySelectorAll('[data-maintenance]').forEach(x=>x.remove());
+    document.body.classList.remove('can-remark');
+  }
+  function mount(){
+    if(!allowed())return;
+    document.body.classList.add('can-remark');
+    const bar=$(PHONE.matches?'#tabbar':'#hdrtiles');
+    if(bar.querySelector('[data-maintenance]'))return;
+    const b=document.createElement('button');
+    b.className=PHONE.matches?'tab':'btn sm htile';
+    b.dataset.maintenance='';
+    b.innerHTML=(PHONE.matches?'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 4h9M5 4v16h14v-8M9 15l1-4 9-9 3 3-9 9z"/></svg>':'')+'<span>Доработки</span>';
+    b.onclick=()=>list();bar.append(b);
+  }
+  function check(){
+    const next=identity();
+    if(scope!==next){reset();scope=next}
+    mount();
+  }
+  document.addEventListener('planner-render',check);
+  window.addEventListener('storage',e=>{
+    if(e.key!=='planner.sync'&&e.key!==null)return;
+    let next;try{next=JSON.parse(e.newValue)}catch{}
+    if(!!next?.rt!==!!SYNC.rt||(next?.rt&&next.uid!==SYNC.uid)){
+      stale=true;reset();
+      toast('Аккаунт изменился в другой вкладке. Обнови страницу.');
+    }
+  });
+  window.addEventListener('pagehide',reset);
+  window.addEventListener('pageshow',e=>{if(e.persisted)check()});
+
+  // Guest records expire with the tab. Signed-in records use an independent IndexedDB
+  // transaction per account, outside all planner synchronization and backup paths.
+  function notebook(change){
+    if(!allowed())throw Error('session');
+    const key=scope;
+    if(key===guest){
+      const items=JSON.parse(sessionStorage.getItem('planer.remarks.guest')||'[]');
+      if(change){change(items);sessionStorage.setItem('planer.remarks.guest',JSON.stringify(items))}
+      return items;
+    }
+    return new Promise((resolve,reject)=>{
+      const open=indexedDB.open('planer-local-remarks',1);
+      open.onupgradeneeded=()=>open.result.createObjectStore('notebooks');
+      open.onerror=()=>reject(open.error);
+      open.onsuccess=()=>{
+        const db=open.result;
+        if(!allowed()||scope!==key){db.close();reject(Error('session'));return}
+        const tx=db.transaction('notebooks',change?'readwrite':'readonly');
+        const store=tx.objectStore('notebooks'),read=store.get(key);
+        let items,failure;
+        read.onsuccess=()=>{
+          try{
+            if(!allowed()||scope!==key)throw Error('session');
+            items=read.result||[];
+            if(change){change(items);store.put(items,key)}
+          }catch(err){failure=err;tx.abort()}
+        };
+        tx.oncomplete=()=>{db.close();resolve(items)};
+        tx.onabort=()=>{db.close();reject(failure||tx.error)};
+      };
+    });
+  }
+  const attrs=['data-act','data-id','data-key','data-date','data-day','data-record','data-press','data-chg','data-submit','data-d','data-tab','data-k','data-m','data-i','name','id'];
+  function selector(el){
+    const parts=[];
+    for(let n=el;n&&n!==document.body;n=n.parentElement){
+      const ids=attrs.filter(a=>!(a==='data-m'&&n.matches('.tile'))&&n.hasAttribute(a)&&n.getAttribute(a).length<96)
+        .map(a=>'['+a+'="'+CSS.escape(n.getAttribute(a))+'"]').join('');
+      let step=n.localName+ids;
+      if(!ids&&n.classList.length)step+='.'+CSS.escape(n.classList[0]);
+      if(!ids&&n.parentElement?.querySelectorAll(':scope > '+step).length>1)
+        step+=':nth-child('+([...n.parentElement.children].indexOf(n)+1)+')';
+      parts.unshift(step);
+      if(n.matches('.tile,#modal,#tabbar,.top,#overlay,.combo'))break;
+    }
+    return parts.join(' > ');
+  }
+  function context(el){
+    const tile=el.closest('.tile')?.dataset.tile||ui.modal?.tile||ui.open||'';
+    const modal=ui.modal;
+    const section=tileById(tile)?.title||'Главный экран';
+    const tab=tile==='training'?ui.trTab:tile==='recipes'?ui.rationTab:'';
+    const sub=modal?.key||ui.sub[tile]||'';
+    const page=modal?.type==='settings'?ui.setPage||'':'';
+    const anchor=el.closest('button,input,textarea,select,[data-act],[data-record],[data-press]')||el;
+    const element=anchor.dataset.act||anchor.name||anchor.id||anchor.classList[0]||anchor.localName;
+    const label=anchor.matches('.tile-add')?anchor.getAttribute('aria-label'):null;
+    return {screen:section,compact:el.closest('.tile')?.dataset.m==='c',route:[section,sub,tab,modal?.type,page,label||element].filter(Boolean).join(' → '),
+      tile,sub,tab,element,selector:selector(anchor),modal:modal?.type||'',id:modal?.id||(modal?.draft&&!modal.draft.isNew?modal.draft.id:'')||'',page,modalDate:modal?.date,
+      date:ui.selDay||today(),month:ui.month,full:!!ui.calFull,schedule:ui.schedSel||'',scheduleMonth:ui.schedMonth,
+      viewport:[innerWidth,innerHeight],theme:curSkin(),mode:PHONE.matches?'phone':'desktop'};
+  }
+  function highlight(el){
+    el.scrollIntoView({block:'center',inline:'nearest'});
+    el.classList.add('remark-target');setTimeout(()=>el.classList.remove('remark-target'),2300);
+  }
+  function back(p){
+    if(source?.isConnected&&place===p){const el=source;hide();highlight(el);return}
+    if(ui.modal&&(ui.modal.type!==p.modal||(ui.modal.id||'')!==p.id)){message('Сначала закрой открытый редактор.');return}
+    hide();
+    if(p.tile&&tileById(p.tile)){
+      ui.open=p.compact&&!PHONE.matches?null:p.tile;ui.sub[p.tile]=p.sub||null;
+      if(p.tile==='day'){ui.selDay=p.date;ui.month=p.month||ymOf(p.date);ui.calFull=p.full}
+      if(p.tile==='training')ui.trTab=p.tab;
+      if(p.tile==='recipes')ui.rationTab=p.tab;
+      if(p.tile==='sched'){ui.schedSel=p.schedule;ui.schedMonth=p.scheduleMonth}
+    }else if(!PHONE.matches)ui.open=null;
+    if(!ui.modal){
+      const editors={habitEdit:['habits','habEdit'],shop:['shop','shopEdit'],noteEdit:['notes','noteEdit'],insight:['insights','insEdit'],
+        subscrEdit:['subs','subscrEdit'],bday:['bdays','bdEdit'],doc:['docs','docEdit'],recipeEdit:['recipes','recipeEdit']};
+      const editor=Object.hasOwn(editors,p.modal)&&editors[p.modal];
+      if(editor&&S[editor[0]].some(x=>x.id===p.id))acts[editor[1]]({dataset:{id:p.id}});
+      if(['habitNew','insNew','subscrNew','noteNew'].includes(p.modal))openModal({type:p.modal});
+      if(p.modal==='schedDay'&&p.modalDate&&S.sched.some(g=>g.id===p.id))acts.schedDay({dataset:{id:p.id,date:p.modalDate}});
+      if(p.modal==='settings'){ui.setPage=p.page;openModal({type:'settings',wide:true,cls:'setmod'})}
+      if(p.modal==='task'&&S.tasks.some(t=>t.id===p.id))openModal({type:'task',id:p.id,calendarDay:p.date});
+      if(p.modal==='taskNew')openModal({type:'taskNew',date:p.date});
+      if(p.modal==='sched'&&S.sched.some(g=>g.id===p.id))acts.schedEdit({dataset:{id:p.id}});
+      if(p.modal==='subEdit'&&SUBDEF[p.tile]&&p.sub)openModal({type:'subEdit',tile:p.tile,key:p.sub});
+    }
+    flushRender();
+    requestAnimationFrame(()=>{
+      let found;
+      try{found=[...document.querySelectorAll(p.selector)].find(n=>n.getClientRects().length&&(!p.tile||!n.closest('.tile')||n.closest('.tile').dataset.tile===p.tile))}catch{}
+      if(found)highlight(found);else toast('Точное место недоступно. '+p.route);
+    });
+  }
+  function show(markup,mini=false){
+    if(!allowed())return;
+    stopVoice();panel.className=mini?'remark-pop':'remark-panel';
+    panel.innerHTML=mini?markup:'<div class="tile-head-row"><h2>Доработки</h2><button class="ic" aria-label="Закрыть" data-op="close">'+ic('x',16)+'</button></div>'+markup+'<div role="status" class="hint"></div>';
+    if(!mini){
+      const info=document.createElement('small');info.className='hint';
+      info.textContent=scope===guest?'Без входа · заметки доступны до закрытия вкладки':'Только в этом браузере · без синхронизации';
+      panel.firstElementChild.after(info);
+    }
+    if(!panel.open)panel.showModal();
+    panel.scrollTop=0;
+  }
+  const message=text=>{const out=panel.querySelector('[role=status]');if(out)out.textContent=text};
+  function button(op,label,primary=false){
+    return '<button class="btn'+(primary?' primary':'')+'" data-op="'+op+'">'+esc(label)+'</button>';
+  }
+  let view=0;
+  async function list(){
+    source=null;place=current=null;
+    const ticket=++view;
+    show('<p>Загрузка…</p>');
+    try{
+      const next=await notebook();
+      if(!panel.open||ticket!==view||!allowed())return;
+      rows=next.sort((a,b)=>b.updated-a.updated);
+      show('<div class="remark-row">'+button('new','+ Заметка',true)+(rows.length?button('export','Скачать для Codex'):'')+'</div>'+
+        (rows.map((n,i)=>'<button class="setrow" data-op="edit" data-index="'+i+'"><span><small>'+esc(labels[n.status])+' · '+esc(n.place.route)+'</small><br>'+esc(n.text)+'</span></button>').join('')||'<p>Удерживай нужное место 5 секунд, чтобы привязать заметку.</p>'));
+    }catch{if(ticket===view&&panel.open)show('<p>Не удалось загрузить замечания.</p>'+button('list','Повторить'))}
+  }
+  let current;
+  function edit(note){
+    current=note;place=note?.place||place;
+    show('<div class="hint">'+esc(place.route)+'</div><textarea maxlength="8000" aria-label="Текст замечания" placeholder="Что нужно изменить?">'+esc(note?.text||'')+'</textarea>'+
+      '<div class="remark-row">'+button('mic','Микрофон')+(note?'<select aria-label="Статус">'+Object.entries(labels).map(([v,t])=>'<option value="'+v+'"'+(note.status===v?' selected':'')+'>'+t+'</option>').join('')+'</select>':'<span>Новое</span>')+'</div>'+
+      '<div class="remark-row">'+button('back','К месту')+button('list','Список')+button('save','Готово',true)+'</div>');
+    panel.querySelector('textarea').focus();
+  }
+  function dirty(){const field=panel.querySelector('textarea');return field&&(field.value!==(current?.text||'')||panel.querySelector('select')?.value!==current?.status)}
+  function dictate(){
+    if(voice){voice.stop();return}
+    const field=panel.querySelector('textarea'),mic=panel.querySelector('[data-op=mic]');
+    const fallback=()=>{field.focus();message('Для диктовки нажми микрофон на клавиатуре. Можно ввести текст вручную.')};
+    const Engine=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!Engine)return fallback();
+    try{
+      const r=voice=new Engine();r.lang='ru-RU';r.interimResults=false;
+      r.onresult=e=>{
+        if(voice!==r)return;
+        const words=e.results[e.resultIndex][0].transcript;
+        field.value+=(field.value?' ':'')+words;message('Проверь распознанный текст.');
+      };
+      r.onerror=()=>{if(voice===r)fallback()};
+      r.onend=()=>{if(voice===r){voice=null;mic.textContent='Микрофон';if(!field.value)fallback()}};
+      r.start();mic.textContent='Остановить';message('Слушаю…');
+    }catch{stopVoice();fallback()}
+  }
+  async function save(){
+    const text=panel.querySelector('textarea').value.trim();
+    if(!text||text.length>8000)return message('Введи от 1 до 8000 символов.');
+    if(voice)return message('Сначала останови диктовку.');
+    pending=true;message('Сохраняю…');
+    const ticket=++view;
+    try{
+      const prior=current;
+      const note={id:prior?.id||uid(),version:uid(),text,place,status:panel.querySelector('select')?.value||'new',updated:Date.now()};
+      await notebook(items=>{
+        if(!prior){items.push(note);return}
+        const i=items.findIndex(x=>x.id===prior.id);
+        if(items[i]?.version!==prior.version)throw Error('conflict');
+        items[i]=note;
+      });
+      if(ticket===view&&panel.open){pending=false;await list()}
+    }catch(e){if(ticket===view)message(e.message==='conflict'?'Запись изменилась. Скопируй текст и обнови список.':'Не удалось сохранить. Текст остался в редакторе.')}
+    finally{if(ticket===view)pending=false}
+  }
+  panel.addEventListener('click',e=>{
+    e.stopPropagation();
+    if(!allowed()||pending)return;
+    const b=e.target.closest('[data-op]'),op=b?.dataset.op;
+    if(!op){if(panel.classList.contains('remark-pop')&&e.target===panel)hide();return}
+    if(['close','list','back'].includes(op)&&dirty()&&!confirm('Закрыть без сохранения?'))return;
+    if(op==='write')edit();
+    if(op==='new'){source=null;place=context(document.querySelector('.top'));edit()}
+    if(op==='edit'){source=null;edit(rows[+b.dataset.index])}
+    if(op==='mic')dictate();
+    if(op==='save')save();
+    if(op==='list')list();
+    if(op==='back')back(place);
+    if(op==='close')hide();
+    if(op==='export'){
+      const a=document.createElement('a');
+      a.download='planer-remarks.json';
+      a.href=URL.createObjectURL(new Blob([JSON.stringify(rows.map(({id,text,status,place})=>({id,text,status:labels[status],place})),null,2)],{type:'application/json'}));
+      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+    }
+  });
+  panel.addEventListener('keydown',e=>e.stopPropagation());
+  panel.addEventListener('cancel',e=>{e.preventDefault();if(!pending&&(!dirty()||confirm('Закрыть без сохранения?')))hide()});
+  function cancel(){clearTimeout(hold?.timer);hold=null}
+  // Existing one-second task gesture wins on early release. A five-second hold leaves the buffer intact.
+  function deferTransfer(run){
+    if(!hold||!allowed()){run();return}
+    hold.transfer=run;
+  }
+  window.addEventListener('pointerup',e=>{
+    if(hold?.id===e.pointerId)hold.transfer?.();
+  },true);
+  window.addEventListener('pointerdown',e=>{
+    cancel();
+    if(panel.open)return;
+    if(!allowed()||!e.isPrimary||e.button!==0||ui.dragging||e.target.closest('[data-maintenance],.sub-resize,[data-tph],.hdiv,input[type=password],#sy'))return;
+    const el=e.target;
+    hold={x:e.clientX,y:e.clientY,id:e.pointerId,timer:setTimeout(()=>{
+      cancel();
+      if(!allowed()||ui.dragging||document.hidden||!el.isConnected||panel.open||hasTextSelection())return;
+      source=el;place=context(el);
+      show(button('write','Написать заметку'),true);
+      blockGestureClick=true;
+    },5000)};
+  },true);
+  window.addEventListener('pointermove',e=>{if(hold&&(e.pointerId!==hold.id||Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>8))cancel()},true);
+  window.addEventListener('blur',cancel);
+  for(const name of ['scroll','wheel','pointerup','pointercancel','dragstart','touchcancel','pagehide','visibilitychange'])
+    window.addEventListener(name,cancel,true);
+  window.addEventListener('touchstart',e=>{if(e.touches.length>1)cancel()},{capture:true,passive:true});
+  window.addEventListener('contextmenu',e=>{if(hold&&!e.target.closest('input,textarea'))e.preventDefault()},true);
+  return {check,reset,deferTransfer,signedIn(){reset();stale=false}};
+})();
 
 /* ===== запуск ===== */
 (function boot(){
