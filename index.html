@@ -1890,7 +1890,7 @@ body:not(.phone) .modal .sphere-field input[data-combo]{padding-right:calc(var(-
 .daytile .sec>.calendar-actions.tbtns>.btn{width:100%!important;max-width:none!important;min-width:0!important;height:var(--sq)!important;justify-content:center}
 .daytile .daybox .divl{margin:0}
 .daytile .daybox .agenda-section>.sec-h{margin-bottom:var(--field-gap)}
-.stile[data-tile=goals][data-key]{border:1px solid var(--line)!important;background:var(--panel2)!important;box-shadow:none!important}
+.stile[data-tile=goals][data-key]{border:1px solid transparent!important;background:color-mix(in srgb,var(--c) 13%,var(--panel2))!important;box-shadow:none!important}
 .stile[data-tile=goals]>.palette-edge{display:none}
 .stile[data-tile=goals] .st-h{border-bottom:1px solid var(--line);padding-bottom:var(--field-gap)}
 .stile[data-tile=goals] .st-n{color:var(--accent);font-variant-numeric:tabular-nums}
@@ -1934,7 +1934,7 @@ form[data-submit=editProgram] .dayblk-h input{flex-basis:100px}
 .phone form[data-submit=editProgram] table.ex tr td:is(:first-child,:last-child){grid-column:1/-1}
 .phone form[data-submit=editProgram] table.ex td input{padding:0 6px;height:var(--row-control)}
 .phone form[data-submit=editProgram] table.ex td.n::before{display:block;color:var(--fg2);font-size:var(--type-detail);margin-bottom:var(--field-gap);text-align:center;content:attr(data-caption)}
-#modal .task-heading{display:grid;grid-template-columns:auto minmax(0,1fr) 29%;gap:var(--field-gap);align-items:center;width:100%}
+#modal .task-heading{display:grid;grid-template-columns:auto minmax(0,1fr) 32px;gap:var(--field-gap);align-items:center;width:100%}
 #modal .task-heading :is(input,.sphere-field){min-width:0;width:100%!important}
 #modal .task-heading .chosen-time{padding:0 4px;font-size:12px;min-width:0}
 #modal .task-heading input[data-combo]{padding-left:5px!important;padding-right:25px!important}
@@ -1943,7 +1943,7 @@ form[data-submit=editProgram] .dayblk-h input{flex-basis:100px}
 #modal .hours{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--field-gap)}
 #modal .quick-clock .btn{width:100%;min-width:0;padding:0;height:var(--row-control);font-size:13px;font-variant-numeric:tabular-nums}
 #modal .quick-clock [aria-pressed=true]{background:var(--accent);color:var(--bg)}
-#modal .quick-clock+section[hidden],#modal .quick-clock+.draft-steps[hidden]{display:none!important}
+#modal [data-mode=task] section[hidden],#modal .draft-steps[hidden]{display:none!important}
 #modal .tag-list{display:flex;flex-wrap:wrap;gap:var(--field-gap);padding-block:var(--field-gap)}
 .tag-chip{font-size:12px;padding:2px 6px;border-radius:6px;background:color-mix(in srgb,currentColor 12%,transparent);overflow-wrap:anywhere}
 .tag-picker summary{cursor:pointer;line-height:2}
@@ -1965,6 +1965,28 @@ form[data-submit=editProgram] .dayblk-h input{flex-basis:100px}
 #modal .modal:has(>.edit-bar) .editor-footer-actions{grid-column:1/-1}
 #modal .modal:has(>.edit-bar)>*,#modal .modal:has(>.edit-bar) form{min-width:0;max-width:100%}
 #modal [data-mode=shop] form .fr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#modal .settings-root>.setrow{box-sizing:border-box;height:48px;min-height:48px;padding-block:0;gap:6px}
+#modal .settings-root small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+#modal .settings-root span{flex-shrink:0}
+#modal .settings-root .settings-primary{justify-content:center;text-align:center;background:#e2b552;color:#17130d}
+#modal .settings-root .settings-primary span{text-align:center;color:inherit}
+#maintenance .remark-edit:has([data-op=stop]:not([hidden])) h2{display:none}
+#maintenance .assistant-info{display:block;color:var(--fg2);border-top:1px solid var(--line);margin-top:8px;padding-top:8px;white-space:pre-wrap}
+#maintenance .remark-delete{width:100%;border:0;background:transparent;color:var(--fg);text-align:center;min-height:42px}
+.phone .daytile .agenda-row.crow:not(.open),.phone .daytile .agenda-row.crow:not(.open) .task-sphere.record-sphere{min-block-size:28px}
+#modal .task-heading .chosen-time{display:flex;flex-direction:column;gap:0;line-height:1.1;font-size:12px;width:50px;height:var(--row-control);justify-content:center}
+#modal .task-heading .sphere-field{height:var(--row-control)}
+#modal .task-heading .sphere-arrow{width:100%;height:100%;right:0}
+#modal .task-heading .sphere-arrow svg,#modal .task-heading input[data-combo]{display:none}
+#modal .task-heading .sphere-arrow::after{content:'';display:block;width:15px;height:15px;border-radius:50%;background:var(--choice,var(--fg3))}
+#modal :is([data-mode=taskNew],[data-mode=task]) :is(details,[data-submit=editRepeat]){width:100%;margin:0;padding:0;border:none;min-width:0}
+#modal :is([data-mode=taskNew],[data-mode=task]) details>summary{display:flex;position:relative;align-items:center;justify-content:center;height:var(--row-control);padding:0;border:1px solid var(--line);border-radius:var(--r);background:var(--panel2);font:inherit}
+#modal :is([data-mode=taskNew],[data-mode=task]) details>summary::before{position:absolute;right:6px}
+#modal .task-fold>:not(summary){width:100%;margin-top:var(--field-gap)}
+#modal .task-fold .task-schedule{grid-template-columns:1fr}
+#modal .task-fold .task-schedule>div{grid-template-rows:auto;grid-template-columns:1fr 1fr}
+#modal :is([data-mode=taskNew],[data-mode=task]) .modal-swipe-row:not([data-edge]){display:none}
+.phone #modal .modal-swipe-row[data-edge=top] [data-task-swipe]{min-height:26px}
 </style>
 <div class="app">
   <header class="top">
@@ -2245,10 +2267,10 @@ function fld(fid,name,o={}){
 }
 const fmtDMY=d=>/^\d{4}-\d\d-\d\d$/.test(d)?d.slice(8)+'.'+d.slice(5,7)+'.'+d.slice(0,4):'';
 /* поле времени: кнопка, по нажатию выбор часа, затем минут (шаг 10) */
-function timeFld(fid,name,value){
+function timeFld(fid,name,value,hiddenOnly=false){
   const id=fid+'-'+name;
   const v=ui.drafts[id]!==undefined?ui.drafts[id]:(value||'');
-  return `<input type="hidden" id="${id}" name="${name}" value="${esc(v)}" data-draft><button type="button" class="tfield${v?'':' empty'}" data-act="tpOpen" data-id="${id}">${v?esc(v):'Время'}</button>`;
+  return `<input type="hidden" id="${id}" name="${name}" value="${esc(v)}" data-draft>`+(hiddenOnly?'':`<button type="button" class="tfield${v?'':' empty'}" data-act="tpOpen" data-id="${id}">${v?esc(v):'Время'}</button>`);
 }
 function tpickHtml(){
   const tp=ui.tpick,rows=[];
@@ -2537,8 +2559,8 @@ const acts={},chg={},forms={};
 function taskClock(m,t={}){
   const key=m.type==='taskNew'?'tn-time':'tk-'+m.id+'-sch-time';
   const start=ui.drafts[key]??t.time??'',end=m.type==='task'?t.endTime:m.endTime;
-  const time=start?(end?start+'–'+end:start):'–:–';
-  return {time:'<button type="button" class="btn chosen-time" data-act="tpOpen" data-id="'+esc(key)+'">'+esc(time)+'</button>',
+  const time=start?[start,end].filter(Boolean):['–:–'];
+  return {time:'<button type="button" class="btn chosen-time" data-act="tpOpen" data-id="'+esc(key)+'">'+time.map(v=>'<span>'+esc(v)+'</span>').join('')+'</button>',
     hours:`<div class="quick-clock"><button type="button" class="btn" aria-label="Подзадачи" aria-expanded="${!!m.stepsOpen}" data-act="clockSteps"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5H21M3 10H21M3 15H11M13 16L17 20L21 16"/></svg></button>
     <div class="hours">${Array.from({length:20},(_,i)=>{const h=pad(i+4)+':00';return '<button type="button" class="btn" data-act="quickTime" data-hour="'+h+'" aria-pressed="'+(h===(m.pickEnd?end:start))+'">'+h+'</button>'}).join('')}</div>
     <button type="button" class="btn" data-act="pickEnd" aria-label="Время окончания" title="Время окончания" aria-pressed="${!!m.pickEnd}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V4A16 16 0 0 1 20 20Z"/></svg></button></div>`};
@@ -2551,9 +2573,9 @@ acts.pickEnd=()=>{
 };
 acts.quickTime=el=>{
   const m=ui.modal,key=m.type==='taskNew'?'tn-time':'tk-'+m.id+'-sch-time';
-  const value=el.dataset.hour;
+  const value=el.getAttribute('aria-pressed')==='true'?'':el.dataset.hour;
   if(m.pickEnd){
-    if(value<=$('#modal input[name=time]').value)return toast('Окончание должно быть позже начала',1);
+    if(value&&value<=$('#modal input[name=time]').value)return toast('Окончание должно быть позже начала',1);
     m.endTime=value;m.endChanged=true;m.pickEnd=false;
     if(m.type==='task')editCalendarTask(m.id,()=>store.upd('tasks',m.id,t=>{t.endTime=value}));
   }else{ui.drafts[key]=value;tpSaved(key)}
@@ -2680,6 +2702,16 @@ function editorMarkup(m,html){
     const tags=document.createElement('template');tags.innerHTML=tagPicker(m);
     const anchor=box.querySelector('.new-repeats,[data-submit=editRepeat],.editor-footer,.editor-remove');
     if(anchor)anchor.before(tags.content);else box.append(tags.content);
+  }
+  if(m.type==='task'||m.type==='taskNew'){
+    const sphere=box.querySelector('.sphere-field');
+    const name=sphere.querySelector('input').value;
+    const chosen=name&&(sphereByName(name)||CATEGORY_COLLECTIONS.flatMap(k=>S[k]).find(x=>norm(x.name)===norm(name)));
+    sphere.style.setProperty('--choice',chosen?sphereColor(chosen.id):'var(--fg3)');
+    sphere.querySelector('button').title=chosen?.name||'Без сферы';
+    box.querySelector('.tag-picker summary').textContent='Метки';
+    const repeats=box.querySelector('.repeat-controls summary');
+    if(repeats)repeats.textContent='Повторы';
   }
   const bar='<div class="edit-bar"><button type="button" class="btn" data-act="editCancel">Отмена</button><strong>'+esc(title)+'</strong><button type="button" class="btn primary" data-act="editSave" '+(save.disabled?'disabled':'')+'>Сохранить</button></div>';
   return bar+root.innerHTML;
@@ -3320,6 +3352,7 @@ document.addEventListener('change',e=>{const b=e.target.closest&&e.target.closes
     input.value=b.dataset.v;
     input.dispatchEvent(new Event('input',{bubbles:true}));
     input.dispatchEvent(new Event('change',{bubbles:true}));
+    if(input.closest('.task-heading'))scheduleRender();
   },mode,input.dataset.sphereCategories);
   acts.sphereList=el=>{
     const input=el.parentElement.querySelector('[data-combo=sph]');
@@ -3689,15 +3722,16 @@ MODALS.taskNew=m=>{
   const steps=m.steps||[0];
   return `<form aria-label="Новая задача" id="${fid}" data-submit="addTask" style="display:flex;flex-direction:column;gap:12px">
     <div class="task-heading">${clock.time}${fld(fid,'title',{ph:'Новая задача',attrs:'aria-label="Новая задача"',req:1,af:1})}${sphereField(sphereSel(fid,''))}</div>
-    ${clock.hours}
     <div class="draft-steps" ${m.stepsOpen?'':'hidden'}>${steps.map((id,i)=>`<div>
       ${fld(fid,'sub'+id,{ph:'Подзадача '+(i+1),attrs:'enterkeyhint="next" aria-label="Подзадача '+(i+1)+'"'})}
       <button type="button" class="ic" data-act="draftStep" data-index="${i}" aria-label="${i===steps.length-1?'Добавить подзадачу':'Удалить подзадачу'}">${i===steps.length-1?'+':'×'}</button>
     </div>`).join('')}</div>
-    <label class="l">Место${fld(fid,'place',{ph:'Адрес или название'})}</label>
-    ${contactBlock(fid,'')}
-    <div class="task-schedule"><label class="l">Дата${fld(fid,'date',{type:'date',value:m.date,req:1})}</label>
-      <div class="l">Время${timeFld(fid,'time','')}</div></div>
+    ${timeFld(fid,'time','',true)}
+    ${clock.hours}
+    <details class="task-fold"><summary>Место</summary>${fld(fid,'place',{ph:'Адрес или название'})}</details>
+    <details class="task-fold"><summary>Связаться</summary>${fld(fid,'contact',{ph:'Номер телефона или ссылка',attrs:'inputmode="url"'})}
+      ${hasPicker()?`<button type="button" class="btn" data-act="contactPick" data-fid="${fid}">Выбрать из контактов</button>`:''}</details>
+    <details class="task-fold"><summary>Дата</summary>${fld(fid,'date',{type:'date',value:m.date,req:1})}</details>
     ${repeatControls(fid)}
     <div class="fr task-footer"><button type="button" class="btn" data-act="mclose">Отмена</button><button type="button" class="btn primary" data-act="addTask">Добавить</button></div></form>`;
 };
@@ -3744,22 +3778,23 @@ MODALS.task=m=>{
   return `<h3>Задача</h3>
   <div class="task-heading">${clock.time}<input id="${fid}-title" aria-label="Название" data-chg="taskField" data-id="${t.id}" data-f="title" value="${esc(t.title)}" data-af>
   ${sphereField(`<input id="${fid}-sphere" placeholder="Сфера" aria-label="Сфера" data-combo="sph" autocomplete="off" data-chg="taskField" data-id="${t.id}" data-f="sphere" value="${esc(sphereName(taskSphere(t)))}">`)}</div>
-  ${clock.hours}
   <section class="sec" ${m.stepsOpen?'':'hidden'}><div class="sec-h">Подзадачи<b>${(t.subs||[]).length}</b></div>
     ${(t.subs||[]).map(s=>taskSubtaskHtml(t,s,m.subtaskEdit===s.id)).join('')}
     <form class="qa-row" id="${fid}-sf" data-submit="addSubtask" data-id="${t.id}" style="margin-top:6px">${fld(fid+'-sf','t',{ph:'Новая подзадача…'})}<button class="btn" aria-label="Добавить подзадачу">${ic('plus',13,2.2)}</button></form></section>
-  <label class="l">Место<input id="${fid}-place" data-chg="taskField" data-id="${t.id}" data-f="place" value="${esc(t.place||'')}" placeholder="Адрес или название"></label>
-  ${t.contact||ui.drafts[fid+'-cton']?`<label class="l">Связаться: номер телефона или ссылка<input id="${fid}-contact" data-chg="taskField" data-id="${t.id}" data-f="contact" value="${esc(t.contact||'')}" placeholder="+7 900 000-00-00 или t.me/ник" inputmode="url"></label>`:`<button type="button" class="btn sm" data-act="contactEditOn" data-fid="${fid}" style="align-self:flex-start">Нужно ли связаться?</button>`}
-  ${taskRepeatsForm(t)}
-  <form class="sec" id="${fid}-sch" data-submit="schedTask" data-id="${t.id}"><div class="sec-h">В календаре${t.date?`<b>${fmtLong(t.date)}${t.time?', '+t.time:''}</b>`:'<b>не стоит</b>'}</div>
+  ${clock.hours}
+  <details class="task-fold"><summary>Место</summary><input id="${fid}-place" data-chg="taskField" data-id="${t.id}" data-f="place" value="${esc(t.place||'')}" placeholder="Адрес или название"></details>
+  <details class="task-fold"><summary>Связаться</summary><input id="${fid}-contact" data-chg="taskField" data-id="${t.id}" data-f="contact" value="${esc(t.contact||'')}" placeholder="+7 900 000-00-00 или t.me/ник" inputmode="url"></details>
+  <details class="task-fold"><summary>Дата</summary>
+  <form id="${fid}-sch" data-submit="schedTask" data-id="${t.id}">
+    ${timeFld(fid+'-sch','time',t.time||'',true)}
     <div class="task-schedule">
-      <div><label class="l">Дата${fld(fid+'-sch','date',{type:'date',value:t.date||'',attrs:'data-chg="taskSched" data-id="'+t.id+'"'})}</label>
-        <button type="button" class="btn" data-act="unschedTask" data-id="${t.id}"${t.date?'':' disabled'}>Убрать из календаря</button></div>
-      <div><div class="l">Время${timeFld(fid+'-sch','time',t.time||'')}</div>
-        <button type="button" class="btn" data-act="clearTaskTime" data-id="${t.id}"${t.time?'':' disabled'}>Убрать время</button></div>
+      ${fld(fid+'-sch','date',{type:'date',value:t.date||'',attrs:'data-chg="taskSched" data-id="'+t.id+'"'})}
+      <div><button type="button" class="btn" data-act="unschedTask" data-id="${t.id}"${t.date?'':' disabled'}>Убрать из календаря</button>
+      <button type="button" class="btn" data-act="clearTaskTime" data-id="${t.id}"${t.time?'':' disabled'}>Убрать время</button></div>
     </div>
     ${!t.date&&t.calendarRestore?.date?`<button type="button" class="btn primary task-schedule-restore" data-act="restoreTaskCalendar" data-id="${t.id}">Вернуть в календарь</button>`:''}
-    <span class="hint">Время можно не указывать, тогда дело ляжет в «Без времени».</span></form>
+  </form></details>
+  ${taskRepeatsForm(t)}
   ${editorFooter({action:'taskFinish',remove:delBtn('task-'+t.id,'taskDel','data-id="'+t.id+'"'),extra:`<button class="btn" data-act="taskDone" data-id="${t.id}">${ic('check',13,2.2)} ${t.done?'Вернуть в работу':'Выполнено'}</button>`})}`;
 };
 chg.taskField=el=>{
@@ -5765,7 +5800,7 @@ const tGroups=k=>S.tgroups.filter(g=>g.trip===k).sort((a,b)=>(a.created||0)-(b.c
 function tripStat(k){const it=S.tripitems.filter(i=>i.trip===k);return [it.filter(i=>i.ck).length,it.length]}
 function tripContent(k){
   const gs=tGroups(k);const fid='tg-'+k;
-  let h=`<form class="inline-entry" id="${fid}" data-submit="addTGroup" data-trip="${esc(k)}">${inlineHeader('Новая группа')}${fld(fid,'name',{ph:'Новая группа: одежда, документы, техника…',req:1})}</form>
+  let h=`<form class="qa-row" id="${fid}" data-submit="addTGroup" data-trip="${esc(k)}">${fld(fid,'name',{ph:'Новая группа: одежда, документы, техника…',req:1})}<button class="btn primary" aria-label="Добавить группу">${ic('plus',14,2.2)}</button></form>
     <button class="btn trip-import" data-act="tgImport" data-trip="${esc(k)}">Добавить готовую группу</button>`;
   if(!gs.length)h+='<div class="empty"><b>Групп пока нет.</b><br>Создай группу, раскрой её стрелкой и впиши вещи.</div>';
   gs.forEach(g=>{
@@ -5775,7 +5810,7 @@ function tripContent(k){
     if(open){
       h+=items.map(i=>`<div class="titem${i.ck?' done':''}" data-record="${esc(i.id)}"><button class="chk ${i.ck?'on':''}" data-act="tCk" data-id="${i.id}" aria-label="Взял">${ic('check',11,2.4)}</button><span class="tt">${esc(i.text)}</span>${recordSphere(i.sphere||categorySphere('trips',k))}</div>`).join('');
       const f2='ti-'+g.id;
-      h+=`<form class="inline-entry" id="${f2}" data-submit="addTItem" data-grp="${g.id}" data-trip="${esc(k)}">${inlineHeader('Новая вещь')}${fld(fid+'x'+g.id,'text',{ph:'Добавить вещь…',req:1})}</form>`;
+      h+=`<form class="qa-row" id="${f2}" data-submit="addTItem" data-grp="${g.id}" data-trip="${esc(k)}">${fld(fid+'x'+g.id,'text',{ph:'Добавить вещь…',req:1})}<button class="btn" aria-label="Добавить вещь">${ic('plus',14,2.2)}</button></form>`;
     }
     h+='</div>';
   });
@@ -5980,13 +6015,13 @@ function startInlineNote(id=null,origin=null){
   field?.focus({preventScroll:true});
   field?.setSelectionRange(field.value.length,field.value.length);
 }
-function addInlineNote(){acts.noteNew()}
+function addInlineNote(){startInlineNote()}
 acts.inlineNoteEdit=el=>{
   const note=notesOf('').find(n=>n.id===el.dataset.id);
   if(!note||hasTextSelection())return;
   showNoteDelete();
   ui.open='notes';ui.sub.notes=null;
-  acts.noteEdit(el);
+  startInlineNote(note.id,el);
 };
 function createNote(text,cat){
   store.put('notes',{id:uid(),cat,text,one:1,at:new Date().toISOString()});
@@ -6049,7 +6084,7 @@ window.visualViewport?.addEventListener('resize',()=>{
   }
 });
 acts.noteNew=el=>{
-  if(ui.open==='notes'&&!ui.sub.notes&&ui.noteComposer){$('#grid .note-composer textarea')?.focus();return}
+  if(ui.open==='notes'&&!ui.sub.notes&&!el?.dataset.cat)return startInlineNote();
   const cat=el?.dataset.cat||ui.sub.notes||'';
   ui.drafts['nn-cat']=S.notecats.some(c=>c.id===cat)?cat:'';
   openModal({type:'noteNew'});
@@ -6351,7 +6386,7 @@ forms.saveSched=(f,fd)=>{
     const ni={id:uid(),...rec,show:true,kind:modal.template||'',ovr:{},created:Date.now()};
     store.put('sched',ni);ui.schedSel=ni.id;ui.schedMonth=fd.start.slice(0,7);
   }
-  if(modal.saveBySwipe)animateEditorUp($('#modal .modal'),()=>{if(ui.modal===modal)closeModal()});
+  if(modal.saveBySwipe)animateEditorDown($('#modal .modal'),()=>{if(ui.modal===modal)closeModal()});
   else closeModal();
 };
 acts.schedDel=el=>ask('sg-'+el.dataset.id,()=>{store.del('sched',el.dataset.id);if(ui.schedSel===el.dataset.id)ui.schedSel=null;clearDrafts('sg');closeModal()});
@@ -6585,16 +6620,17 @@ MODALS.settings=()=>{
       <span class="sk-prev" style="background:${k.bg}"><i style="background:${k.p}"></i><i style="background:${k.p}"></i><i style="background:${k.a}"></i></span>
       <b>${k.name}</b><small>${k.desc}</small></button>`).join('')}</div>`;
   }
-  return `<h3>Настройки</h3><div class="setlist">
+  return `<h3>Настройки</h3><div class="setlist settings-root">
+    <button class="setrow settings-primary" data-act="syncOpen"><span>Синхронизация</span></button>
+    <button class="setrow settings-primary" data-act="reloadApp"><span>Обновить приложение</span></button>
+    <button class="setrow settings-primary" data-act="backupSave"><span>Сохранить копию</span></button>
+    <button class="setrow settings-primary" data-act="backupLoad"><span>Загрузить копию</span></button>
+    </button>
     <button class="setrow" data-act="setPage" data-p="layout"><span>Расположение плиток</span><small>перестановка плиток</small>${ic('r',14,2)}</button>
     <button class="setrow" data-act="setPage" data-p="navigation"><span>Навигация по планеру</span>${ic('r',14,2)}</button>
     <button class="setrow" data-act="setPage" data-p="skin"><span>Дизайн</span><small>${SKINS.find(k=>k.id===curSkin()).name}</small>${ic('r',14,2)}</button>
     <button class="setrow" data-act="setPage" data-p="firstHour"><span>Первый час дня</span><small>${pad(firstDayHour())}:00</small>${ic('r',14,2)}</button>
     <button class="setrow" data-act="friendsOpen"><span>Друзья</span><small>заявки и общие записи</small></button>
-    <button class="setrow" data-act="syncOpen"><span>Синхронизация</span><small>${SYNC.label()}</small>${ic('r',14,2)}</button>
-    <button class="setrow" data-act="reloadApp"><span>Обновить приложение</span><small>загрузить свежую версию</small>${ic('r',14,2)}</button>
-    <button class="setrow" data-act="backupSave"><span>Сохранить копию</span><small>данные и фото в файл</small></button>
-    <button class="setrow" data-act="backupLoad"><span>Загрузить копию</span><small>из файла .json</small></button>
     <div class="setrow dis" aria-disabled="true"><span>Язык</span><small>Русский · смена языка появится позже</small></div></div>`;
 };
 acts.blur=el=>{
@@ -7618,7 +7654,7 @@ acts.taskDiscard=()=>{
   if(!modal?.discard)return;
   if(modal.swipeDiscard){
     $('.discard-overlay')?.remove();
-    animateEditorUp($('#modal .modal'),()=>{if(ui.modal===modal)closeModal()});
+    animateEditorDown($('#modal .modal'),()=>{if(ui.modal===modal)closeModal()});
   }else closeModal();
 };
 function requestModalClose(confirmDiscard=false){
@@ -7635,11 +7671,11 @@ function requestModalClose(confirmDiscard=false){
   $('#modal [data-act=taskKeep]').focus({preventScroll:true});
 }
 
-function animateEditorUp(editor,done){
+function animateEditorDown(editor,done){
   if(!editor||matchMedia('(prefers-reduced-motion:reduce)').matches){done();return}
   if(editor.classList.contains('swipe-exiting'))return;
   editor.classList.add('swipe-exiting');
-  editor.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-100%)',opacity:0}],
+  editor.animate([{transform:getComputedStyle(editor).transform,opacity:1},{transform:'translateY(100vh)',opacity:0}],
     {duration:210,easing:'ease-in',fill:'forwards'}).finished.then(done,done);
 }
 let editorSwipe=null;
@@ -7653,27 +7689,33 @@ document.addEventListener('pointerdown',e=>{
   const editor=handle?.closest('.modal,.note-composer');
   if(!editor||e.target.closest('a,button')||ui.modal?.discard||editor.classList.contains('swipe-exiting'))return;
   e.preventDefault();
-  editorSwipe={id:e.pointerId,x:e.clientX,y:e.clientY,editor,modal:ui.modal};
+  editorSwipe={id:e.pointerId,x:e.clientX,y:e.clientY,editor,modal:ui.modal,drag:!!handle.closest('[data-edge=top]')};
   e.target.setPointerCapture(e.pointerId);
+});
+document.addEventListener('pointermove',e=>{
+  const a=editorSwipe;
+  if(a?.id!==e.pointerId||!a.drag||a.modal!==ui.modal)return;
+  a.editor.style.transform='translateY('+Math.max(0,e.clientY-a.y)+'px)';
 });
 document.addEventListener('pointerup',e=>{
   const current=editorSwipe;
   if(current?.id!==e.pointerId)return;
   editorSwipe=null;
   const {editor,modal}=current;
-  const dy=current.y-e.clientY,dx=e.clientX-current.x;
+  const dy=e.clientY-current.y,dx=e.clientX-current.x;
+  if(current.drag&&(dy<50||dy<=Math.abs(dx)*1.3||modal!==ui.modal||ui.tpick||modalHasDraft(modal)))editor.style.removeProperty('transform');
   if(modal!==ui.modal||!editor.isConnected||dy<50||dy<=Math.abs(dx)*1.3)return;
   blockGestureClick=true;
   if(ui.tpick){acts.tpBack();return}
   if(editor.matches('.note-composer')){
     const note=ui.noteComposer,value=$('textarea',editor)?.value;
-    animateEditorUp(editor,()=>{if(ui.noteComposer===note)finishInlineNote(value)});
+    animateEditorDown(editor,()=>{if(ui.noteComposer===note)finishInlineNote(value)});
   }else if(modalHasDraft(modal)){
     modal.swipeDiscard=true;
     requestModalClose(true);
-  }else animateEditorUp(editor,()=>{if(ui.modal===modal)closeModal()});
+  }else animateEditorDown(editor,()=>{if(ui.modal===modal)closeModal()});
 });
-document.addEventListener('pointercancel',e=>{if(editorSwipe?.id===e.pointerId)editorSwipe=null});
+document.addEventListener('pointercancel',e=>{if(editorSwipe?.id===e.pointerId){editorSwipe.editor.style.removeProperty("transform");editorSwipe=null}});
 
 // Native pan cancels pointer events on iOS. Track the background separately,
  // leaving scrollable content and the dedicated handles to their own handlers.
@@ -7682,10 +7724,10 @@ document.addEventListener('pointercancel',e=>{if(editorSwipe?.id===e.pointerId)e
   document.addEventListener('touchstart',e=>{
     swipe=null;
     const editor=e.target.closest('.modal,.note-composer,#maintenance');
-    if(!PHONE.matches||!editor||e.touches.length!==1||ui.modal?.discard||ui.tpick||
+    if(!PHONE.matches||!editor||editor.matches('[data-mode=taskNew],[data-mode=task]')||e.touches.length!==1||ui.modal?.discard||ui.tpick||
       e.target.closest('input,textarea,select,button,a,[contenteditable],[data-task-swipe],.docview .dv-img,.sphere-picker,summary'))return;
     for(let n=e.target;n&&editor.contains(n);n=n.parentElement){
-      if(n.scrollHeight-n.clientHeight-n.scrollTop>2&&/auto|scroll/.test(getComputedStyle(n).overflowY))return;
+      if(n.scrollTop>2&&/auto|scroll/.test(getComputedStyle(n).overflowY))return;
     }
     const t=e.touches[0];
     swipe={editor,modal:ui.modal,id:t.identifier,x:t.clientX,y:t.clientY,top:editor.scrollTop};
@@ -7695,7 +7737,7 @@ document.addEventListener('pointercancel',e=>{if(editorSwipe?.id===e.pointerId)e
     const a=swipe;swipe=null;
     const t=e.changedTouches[0];
     if(!a||!t||t.identifier!==a.id||a.modal!==ui.modal||!a.editor.isConnected||
-      Math.abs(a.top-a.editor.scrollTop)>3||a.y-t.clientY<55||a.y-t.clientY<1.4*Math.abs(a.x-t.clientX))return;
+      Math.abs(a.top-a.editor.scrollTop)>3||t.clientY-a.y<55||t.clientY-a.y<1.4*Math.abs(a.x-t.clientX))return;
     blockGestureClick=true;
     if(a.editor.id==='maintenance')a.editor.querySelector('[data-op=close]')?.click();
     else if(a.editor.matches('.note-composer'))finishInlineNote($('textarea',a.editor)?.value);
@@ -8042,9 +8084,9 @@ const maintenance=(()=>{
     const b=document.createElement('button');
     b.className='setrow';
     b.dataset.maintenance='';
-    b.textContent='Доработки';
+    b.innerHTML='<span>Доработки</span>'+ic('r',14,2);
     b.onclick=()=>allowed()?list():toast(stale?'Аккаунт изменился. Обнови страницу.':'Дождись входа в аккаунт или проверь подключение.');
-    bar.insertBefore(b,bar.querySelector('[data-act=backupSave]'));
+    bar.insertBefore(b,bar.querySelector('[data-act=friendsOpen]'));
   }
   function check(){
     const next=identity();
@@ -8278,8 +8320,7 @@ const maintenance=(()=>{
     panel.innerHTML=mini?markup:'<div class="tile-head-row"><h2>Доработки</h2><button class="btn danger" data-op="stop" hidden>Стоп</button><button class="ic" aria-label="Закрыть" data-op="close">'+ic('x',16)+'</button></div>'+markup+'<div role="status" class="hint"></div>';
     if(!mini){
       if(panel.querySelector('textarea')){
-        const bar=panel.firstElementChild,stop=bar.querySelector('[data-op=stop]');
-        panel.querySelector('[data-op=mic]').after(stop);
+        const bar=panel.firstElementChild;
         bar.classList.add('remark-edit');
         bar.querySelector('[data-op=close]').remove();
         bar.insertAdjacentHTML('afterbegin',button('cancel','Отмена'));
@@ -8296,6 +8337,13 @@ const maintenance=(()=>{
     return '<button class="btn'+(primary?' primary':'')+'" data-op="'+op+'">'+esc(label)+'</button>';
   }
   let view=0,archive=false,shots=[],encoding=false;
+  function assistantInfo(note){
+    const reply=note?.assistant;
+    if(!reply?.status)return '';
+    return '<span class="assistant-info">Ассистент · '+esc(reply.status)+
+      (reply.reason?'<br>Причина — '+esc(reply.reason):'')+
+      (reply.needed?'<br>Нужно — '+esc(reply.needed):'')+'</span>';
+  }
   async function list(refresh=true){
     source=null;place=current=null;shots=[];encoding=false;
     const ticket=++view;
@@ -8307,22 +8355,23 @@ const maintenance=(()=>{
       if(refresh)syncNotes();
       const visible=rows.map((n,i)=>({n,i})).filter(({n})=>(n.status==='done')===archive);
       show('<div class="remark-row">'+button('new','+ Заметка',true)+button('archive',archive?'Активные':'Архив ('+rows.filter(n=>n.status==='done').length+')')+(rows.length?button('export','Скачать для Codex'):'')+'</div>'+(rows.length?'<p class="hint">Файл содержит все заметки и места нажатий. Проверь его перед отправкой и прикрепи к чату вручную.</p>':'')+
-        (visible.map(({n,i})=>'<button class="setrow" data-op="edit" data-note-id="'+esc(n.id)+'" data-index="'+i+'"><span><small>'+(rows.some(other=>other!==n&&other.id===n.id)?'Версия · ':'')+esc(labels[n.status])+' · '+esc(n.place.route)+'</small><br>'+esc(n.text)+'</span></button>').join('')||(archive?'<p>Архив пуст.</p>':'<p>Удерживай нужное место 3 секунды, чтобы привязать заметку.</p>')));
+        (visible.map(({n,i})=>'<button class="setrow" data-op="edit" data-note-id="'+esc(n.id)+'" data-index="'+i+'"><span><small>'+(rows.some(other=>other!==n&&other.id===n.id)?'Версия · ':'')+esc(labels[n.status])+' · '+esc(n.place.route)+'</small><br>'+esc(n.text)+assistantInfo(n)+'</span></button>').join('')||(archive?'<p>Архив пуст.</p>':'<p>Удерживай нужное место 3 секунды, чтобы привязать заметку.</p>')));
     }catch{if(ticket===view&&panel.open)show('<p>Не удалось загрузить замечания.</p>'+button('list','Повторить'))}
   }
   let current;
   function edit(note){
     current=note;place=note?.place||place;
     shots=imagesOf(note);encoding=false;
-    show('<div class="hint">'+esc(place.route)+'</div><textarea maxlength="8000" aria-label="Текст замечания" placeholder="Что нужно изменить?">'+esc(note?.text||'')+'</textarea>'+
+    show('<div class="hint">'+esc(place.route)+'</div><textarea maxlength="8000" aria-label="Текст замечания" placeholder="Что нужно изменить?">'+esc(note?.text||'')+'</textarea>'+assistantInfo(note)+
       '<div class="remark-row">'+button('mic','Микрофон')+(note?'<select aria-label="Статус">'+Object.entries(labels).map(([v,t])=>'<option value="'+v+'"'+(note.status===v?' selected':'')+'>'+t+'</option>').join('')+'</select>':'')+'</div>'+
       '<input type="file" accept="image/png,image/jpeg,image/webp" multiple hidden id="remark-file">'+
       '<div class="remark-row">'+button('attach','Прикрепить скрин')+'</div>'+
       '<div class="shots"></div>'+
       (note?'<small class="hint">ID '+esc(note.id)+' · Готово — в архив после проверки публикации. Для возврата выбери «Новое».</small>':'')+
-      '<div class="remark-row">'+button('back','К месту')+button('list','Список')+'</div>');
+      '<div class="remark-row">'+button('back','К месту')+button('list','Список')+'</div>'+
+      (note&&note.status!=='done'?'<button type="button" class="remark-delete" data-op="remove">Удалить</button>':''));
     renderShot();
-    panel.querySelector('textarea').focus();
+    if(!PHONE.matches)panel.querySelector('textarea').focus();
   }
   function imagesOf(note){
     return [note?.screenshot,...(Array.isArray(note?.extraScreenshots)?note.extraScreenshots:[])].filter(Boolean);
@@ -8429,17 +8478,18 @@ const maintenance=(()=>{
       r.start();
     }catch{stopVoice();message('Микрофон недоступен. '+fallback)}
   }
-  async function save(){
+  async function save(removing=false){
     if(encoding)return message('Дождись подготовки скриншота');
-    const text=panel.querySelector('textarea').value.trim();
-    if(!text||text.length>8000)return message('Введи от 1 до 8000 символов.');
+    const text=removing?current.text:panel.querySelector('textarea').value;
+    if(!removing&&(!text.trim()||text.length>8000))return message('Введи от 1 до 8000 символов.');
 
     pending=true;message('Сохраняю…');
     const ticket=++view;
     try{
       const prior=current;
-      const note={id:prior?.id||uid(),version:uid(),parents:prior?[...(prior.parents||[]),prior.version]:[],text,place,status:panel.querySelector('select')?.value||'new',updated:Date.now()};
-      if(shots.length){
+      const note={...prior,id:prior?.id||uid(),version:uid(),parents:prior?[...(prior.parents||[]),prior.version]:[],text,place,status:removing?'done':panel.querySelector('select')?.value||'new',updated:Date.now()};
+      if(!removing){delete note.screenshot;delete note.extraScreenshots}
+      if(!removing&&shots.length){
         const remaining=63900-new Blob([JSON.stringify(note)]).size;
         const budget=shots.reduce((n,x)=>n+x.length,0)<=remaining?remaining:Math.floor(remaining/shots.length);
         const list=await Promise.all(shots.map(x=>x.length<=budget?x:fitShot(x,budget)));
@@ -8467,6 +8517,8 @@ const maintenance=(()=>{
     if(!allowed())return;
     const b=e.target.closest('[data-op]'),op=b?.dataset.op;
     if(!op){if(panel.classList.contains('remark-pop')&&e.target===panel)hide();return}
+    const armed=panel.querySelector('[data-op=confirmRemove]');
+    if(armed&&armed!==b){armed.dataset.op='remove';armed.textContent='Удалить'}
     if(op==='stop'){finishVoice();return}
     if(op!=='mic')interrupt();
     if(pending&&op!=='close')return;
@@ -8481,7 +8533,12 @@ const maintenance=(()=>{
     if(op==='save')save();
     if(op==='list')list();
     if(op==='back')back(place);
-    if(op==='close'||op==='cancel')hide();
+    if(op==='close')hide();
+    if(op==='cancel')list(false);
+    if(op==='remove'&&current){
+      b.dataset.op='confirmRemove';b.textContent='Подтвердить удаление в архив';
+    }
+    if(op==='confirmRemove'&&current)save(true);
     if(op==='export'){
       const a=document.createElement('a');
       a.download='planer-remarks.json';
