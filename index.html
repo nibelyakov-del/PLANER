@@ -1726,6 +1726,15 @@ body:not(.phone) .stile[data-tile=dela] .pv{font-size:1.0625rem}
 body:not(.phone) .daytile .agenda-row .calendar-actions .btn{
   width:26px;min-width:26px;height:26px!important;min-height:26px!important;padding:0
 }
+/* Only timed mobile rows need a leading column. */
+.phone .daytile .agenda-row:has(>.time:empty){--agenda-time:0px}
+.phone .daytile .agenda-row>.time:empty{display:none}
+.phone .daytile .agenda-row>.agenda-main,
+.phone .daytile .agenda-row>.agenda-end{border-inline-start:0}
+.phone .daytile .agenda-row>.agenda-main{padding-inline-start:0;flex-wrap:nowrap}
+.phone .daytile .agenda-row>.time{padding-inline-start:0}
+.phone .daytile .agenda-row.open>.agenda-main{padding-block:var(--field-gap)}
+.phone .daytile .agenda-section>*{flex-shrink:0}
 .phone .daytile .calendar-actions{margin:0!important;padding:var(--field-gap) 0;gap:var(--field-gap)}
 .daytile .agenda-row .task-sphere,.task-sphere.record-sphere{
   display:inline-grid;place-items:center;min-inline-size:var(--sphere-cell,26px);min-block-size:26px;padding:0!important
@@ -2866,7 +2875,18 @@ acts.calendarSubtasks=el=>{
 };
 acts.taskTap=el=>{
   if(ui.suppressTap){ui.suppressTap=false;return}
-  const was=!!ui.rowOpen[el.dataset.id];ui.rowOpen=was?{}:{[el.dataset.id]:true};scheduleRender();
+  const id=el.dataset.id,was=!!ui.rowOpen[id];
+  ui.rowOpen=was?{}:{[id]:true};
+  if(was||!PHONE.matches){scheduleRender();return}
+  flushRender();
+  const row=document.querySelector('.daytile .crow.open');
+  if(!row||row.dataset.id!==id)return;
+  const list=row.closest('.overbox,.daylist');
+  if(!list||list.scrollHeight<=list.clientHeight)return;
+  const actions=row.parentElement.querySelector('.calendar-actions');
+  const box=list.getBoundingClientRect(),top=row.getBoundingClientRect().top;
+  const bottom=(actions||row).getBoundingClientRect().bottom;
+  if(top<box.top||bottom>box.bottom)list.scrollTop+=Math.min(top-box.top,bottom-box.bottom);
 };
 acts.calDone=el=>{
   const id=el.dataset.id,t=S.tasks.find(x=>x.id===id);if(!t)return;
