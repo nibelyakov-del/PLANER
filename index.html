@@ -1868,6 +1868,22 @@ body.mobile-view{--device-width:412px;width:var(--device-width);margin-inline:au
   position:fixed;top:12px;left:calc(50% + var(--device-width)/2 + 8px);
   display:inline-flex;z-index:31;padding-inline:8px;font-size:12px
 }
+html,body,body *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none}
+body :is(input,textarea):not([readonly]):not(:disabled),body [contenteditable=true],body [contenteditable=true] *{
+ -webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default
+}
+body:not(.phone) .modal .sphere-field .sphere-arrow{right:var(--field-gap)}
+body:not(.phone) .modal .sphere-field input[data-combo]{padding-right:calc(var(--sq) + 2 * var(--field-gap))!important}
+.daytile .sec>.calendar-actions{justify-content:center;align-items:center}
+.phone .daytile .sec>.calendar-actions{justify-content:space-between}
+#tn-title{width:calc(100% - var(--sq) - var(--field-gap))}
+#tn .draft-steps{display:grid;gap:var(--field-gap)}
+#tn .draft-steps>div{display:flex;align-items:center;gap:var(--field-gap)}
+#tn .draft-steps input{flex:1;min-width:0}
+.phone .modal-swipe-row [data-task-swipe]{width:100%}
+#maintenance .remark-image{display:block;max-width:100%;max-height:36vh;margin:auto;object-fit:contain}
+#maintenance .remark-image[hidden],#maintenance [data-op=detach][hidden]{display:none}
+#maintenance .remark-image.zoom{max-height:none}
 </style>
 <div class="app">
   <header class="top">
@@ -3332,16 +3348,40 @@ function contactBlock(fid,value){
 acts.contactToggle=el=>{const k=el.dataset.fid+'-cton';const cur=ui.drafts[k];
   const on=cur!==undefined?cur:false;
   ui.drafts[k]=!on;if(on)ui.drafts[el.dataset.fid+'-contact']='';scheduleRender()};
+function addDraftStep(index){
+  const m=ui.modal;
+  if(m?.type!=='taskNew')return;
+  const steps=m.steps??=[0];
+  const id=(m.stepSeq||0)+1;
+  m.stepSeq=id;
+  steps.splice(index+1,0,id);
+  flushRender();
+  document.getElementById('tn-sub'+id)?.focus();
+}
+acts.draftStep=el=>{
+  const m=ui.modal,index=Number(el.dataset.index);
+  if(!m.steps||index===m.steps.length-1)return addDraftStep(index);
+  const [id]=m.steps.splice(index,1);
+  delete ui.drafts['tn-sub'+id];flushRender();
+};
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||e.isComposing||!e.target.matches('#tn .draft-steps input'))return;
+  e.preventDefault();
+  addDraftStep([...document.querySelectorAll('#tn .draft-steps input')].indexOf(e.target));
+});
 MODALS.taskNew=m=>{
   const fid='tn';
   const imp=ui.drafts[fid+'-imp']!==undefined?ui.drafts[fid+'-imp']:false;
-  return `<h3>Новая задача</h3>
-  <form id="${fid}" data-submit="addTask" style="display:flex;flex-direction:column;gap:12px">
-    <label class="l">Название${fld(fid,'title',{ph:'Что сделать',req:1,af:1})}</label>
+  const steps=m.steps||[0];
+  return `<form aria-label="Новая задача" id="${fid}" data-submit="addTask" style="display:flex;flex-direction:column;gap:12px">
+    ${fld(fid,'title',{ph:'Новая задача',attrs:'aria-label="Новая задача"',req:1,af:1})}
     <div class="fr"><label class="l">Дата${fld(fid,'date',{type:'date',value:m.date,req:1})}</label>
       <div class="l">Время (необязательно)${timeFld(fid,'time','')}</div></div>
     <div class="fr sphrow"><label class="l">Сфера${sphereField(sphereSel(fid,''))}</label>${impBox(`id="${fid}-imp" name="imp" data-draft`,imp)}</div>
-    <label class="l">Подзадача (необязательно)${fld(fid,'sub',{type:'textarea',ph:'Текст подзадачи или заметка'})}</label>
+    <div class="draft-steps">${steps.map((id,i)=>`<div>
+      ${fld(fid,'sub'+id,{ph:'Подзадача '+(i+1),attrs:'enterkeyhint="next" aria-label="Подзадача '+(i+1)+'"'})}
+      <button type="button" class="ic" data-act="draftStep" data-index="${i}" aria-label="${i===steps.length-1?'Добавить подзадачу':'Удалить подзадачу'}">${i===steps.length-1?'+':'×'}</button>
+    </div>`).join('')}</div>
     <label class="l">Место (необязательно)${fld(fid,'place',{ph:'Например: Студия, ул. Ленина 5'})}</label>
     ${contactBlock(fid,'')}
     ${repeatControls(fid)}
@@ -3357,7 +3397,7 @@ forms.addTask=(f,fd)=>{
   const title=(fd.title||'').trim();if(!title)return;
   if(!fd.date){toast('Нужна дата',1);return}
   const repeat=readRepeat(fd);if(repeat===false)return;
-  store.put('tasks',{id:uid(),created:Date.now(),title,repeat,date:fd.date,time:fd.time||'',...taskPlacement(fd.sphere),imp:fd.imp!==undefined,place:(fd.place||'').trim(),contact:(fd.contact||'').trim(),subs:(fd.sub||'').trim()?[{id:uid(),t:fd.sub.trim(),done:false}]:[],done:false});
+  store.put('tasks',{id:uid(),created:Date.now(),title,repeat,date:fd.date,time:fd.time||'',...taskPlacement(fd.sphere),imp:fd.imp!==undefined,place:(fd.place||'').trim(),contact:(fd.contact||'').trim(),subs:[...f.querySelectorAll('.draft-steps input')].map(el=>el.value.trim()).filter(Boolean).map(t=>({id:uid(),t,done:false})),done:false});
   // For a backdated open task, show it in today's overdue list immediately.
   const day=today();
   ui.selDay=fd.date<day?day:fd.date;ui.month=ymOf(ui.selDay);ui.wkOff=0;
@@ -7222,10 +7262,6 @@ document.addEventListener('pointerdown',e=>{
   const handle=e.target.closest('[data-task-swipe],.docview .dv-img');
   const editor=handle?.closest('.modal,.note-composer');
   if(!editor||e.target.closest('a,button')||ui.modal?.discard||editor.classList.contains('swipe-exiting'))return;
-  if(hasEditorSelection(editor)){
-    e.preventDefault();
-    return;
-  }
   e.preventDefault();
   editorSwipe={id:e.pointerId,x:e.clientX,y:e.clientY,editor,modal:ui.modal};
   e.target.setPointerCapture(e.pointerId);
@@ -7236,17 +7272,12 @@ document.addEventListener('pointerup',e=>{
   editorSwipe=null;
   const {editor,modal}=current;
   const dy=current.y-e.clientY,dx=e.clientX-current.x;
-  if(modal!==ui.modal||!editor.isConnected||hasEditorSelection(editor)||dy<50||dy<=Math.abs(dx)*1.3)return;
+  if(modal!==ui.modal||!editor.isConnected||dy<50||dy<=Math.abs(dx)*1.3)return;
   blockGestureClick=true;
   if(ui.tpick){acts.tpBack();return}
   if(editor.matches('.note-composer')){
     const note=ui.noteComposer,value=$('textarea',editor)?.value;
     animateEditorUp(editor,()=>{if(ui.noteComposer===note)finishInlineNote(value)});
-  }else if(modal?.type==='sched'){
-    const form=$('#sg',editor);
-    if(!form)return;
-    modal.saveBySwipe=true;
-    try{form.requestSubmit()}finally{modal.saveBySwipe=false}
   }else if(modalHasDraft(modal)){
     modal.swipeDiscard=true;
     requestModalClose(true);
@@ -7254,6 +7285,33 @@ document.addEventListener('pointerup',e=>{
 });
 document.addEventListener('pointercancel',e=>{if(editorSwipe?.id===e.pointerId)editorSwipe=null});
 
+// Native pan cancels pointer events on iOS. Track the background separately,
+ // leaving scrollable content and the dedicated handles to their own handlers.
+(function(){
+  let swipe;
+  document.addEventListener('touchstart',e=>{
+    swipe=null;
+    const editor=e.target.closest('.modal,.note-composer,#maintenance');
+    if(!PHONE.matches||!editor||e.touches.length!==1||ui.modal?.discard||ui.tpick||
+      e.target.closest('input,textarea,select,button,a,[contenteditable],[data-task-swipe],.docview .dv-img,.sphere-picker,summary'))return;
+    for(let n=e.target;n&&editor.contains(n);n=n.parentElement){
+      if(n.scrollHeight-n.clientHeight-n.scrollTop>2&&/auto|scroll/.test(getComputedStyle(n).overflowY))return;
+    }
+    const t=e.touches[0];
+    swipe={editor,modal:ui.modal,id:t.identifier,x:t.clientX,y:t.clientY,top:editor.scrollTop};
+  },{capture:true,passive:true});
+  document.addEventListener('touchcancel',()=>{swipe=null},true);
+  document.addEventListener('touchend',e=>{
+    const a=swipe;swipe=null;
+    const t=e.changedTouches[0];
+    if(!a||!t||t.identifier!==a.id||a.modal!==ui.modal||!a.editor.isConnected||
+      Math.abs(a.top-a.editor.scrollTop)>3||a.y-t.clientY<55||a.y-t.clientY<1.4*Math.abs(a.x-t.clientX))return;
+    blockGestureClick=true;
+    if(a.editor.id==='maintenance')a.editor.querySelector('[data-op=close]')?.click();
+    else if(a.editor.matches('.note-composer'))finishInlineNote($('textarea',a.editor)?.value);
+    else if(a.modal)requestModalClose(true);
+  },true);
+})();
 function orderedDelaSpheres(items){
   const order=S.prefs.find(p=>p.id==='delaOrder')?.keys||[];
   const rank=new Map(order.map((id,i)=>[id,i]));
@@ -7568,10 +7626,10 @@ const maintenance=(()=>{
   document.addEventListener('freeze',interrupt);
   panel.addEventListener('close',()=>{if(!panel.open)interrupt()});
   function hide(){
-    view++;current=null;stopVoice();panel.close();panel.replaceChildren();rows=[];source=null;place=null;pending=false;
+    view++;current=null;archive=false;shot='';encoding=false;stopVoice();panel.close();panel.replaceChildren();rows=[];source=null;place=null;pending=false;
   }
   function reset(){
-    clearInterval(syncTimer);flight=null;syncState='';scope='';cancel();hide();
+    archive=false;clearInterval(syncTimer);flight=null;syncState='';scope='';cancel();hide();
     document.querySelectorAll('[data-maintenance]').forEach(x=>x.remove());
     document.body.classList.remove('can-remark');
   }
@@ -7827,9 +7885,9 @@ const maintenance=(()=>{
   function button(op,label,primary=false){
     return '<button class="btn'+(primary?' primary':'')+'" data-op="'+op+'">'+esc(label)+'</button>';
   }
-  let view=0;
+  let view=0,archive=false,shot='',encoding=false;
   async function list(refresh=true){
-    source=null;place=current=null;
+    source=null;place=current=null;shot='';encoding=false;
     const ticket=++view;
     show('<p>Загрузка…</p>');
     try{
@@ -7837,19 +7895,63 @@ const maintenance=(()=>{
       if(!panel.open||ticket!==view||!allowed())return;
       rows=next.sort((a,b)=>b.updated-a.updated);
       if(refresh)syncNotes();
-      show('<div class="remark-row">'+button('new','+ Заметка',true)+(rows.length?button('export','Скачать для Codex'):'')+'</div>'+(rows.length?'<p class="hint">Файл содержит все заметки и места нажатий. Проверь его перед отправкой и прикрепи к чату вручную.</p>':'')+
-        (rows.map((n,i)=>'<button class="setrow" data-op="edit" data-index="'+i+'"><span><small>'+(rows.some(other=>other!==n&&other.id===n.id)?'Версия · ':'')+esc(labels[n.status])+' · '+esc(n.place.route)+'</small><br>'+esc(n.text)+'</span></button>').join('')||'<p>Удерживай нужное место 5 секунд, чтобы привязать заметку.</p>'));
+      const visible=rows.map((n,i)=>({n,i})).filter(({n})=>(n.status==='done')===archive);
+      show('<div class="remark-row">'+button('new','+ Заметка',true)+button('archive',archive?'Активные':'Архив ('+rows.filter(n=>n.status==='done').length+')')+(rows.length?button('export','Скачать для Codex'):'')+'</div>'+(rows.length?'<p class="hint">Файл содержит все заметки и места нажатий. Проверь его перед отправкой и прикрепи к чату вручную.</p>':'')+
+        (visible.map(({n,i})=>'<button class="setrow" data-op="edit" data-note-id="'+esc(n.id)+'" data-index="'+i+'"><span><small>'+(rows.some(other=>other!==n&&other.id===n.id)?'Версия · ':'')+esc(labels[n.status])+' · '+esc(n.place.route)+'</small><br>'+esc(n.text)+'</span></button>').join('')||(archive?'<p>Архив пуст.</p>':'<p>Удерживай нужное место 3 секунды, чтобы привязать заметку.</p>')));
     }catch{if(ticket===view&&panel.open)show('<p>Не удалось загрузить замечания.</p>'+button('list','Повторить'))}
   }
   let current;
   function edit(note){
     current=note;place=note?.place||place;
+    shot=note?.screenshot||'';encoding=false;
     show('<div class="hint">'+esc(place.route)+'</div><textarea maxlength="8000" aria-label="Текст замечания" placeholder="Что нужно изменить?">'+esc(note?.text||'')+'</textarea>'+
       '<div class="remark-row">'+button('mic',iosKeyboard()?'Диктовка с клавиатуры':'Микрофон')+(note?'<select aria-label="Статус">'+Object.entries(labels).map(([v,t])=>'<option value="'+v+'"'+(note.status===v?' selected':'')+'>'+t+'</option>').join('')+'</select>':'')+'</div>'+
+      '<input type="file" accept="image/png,image/jpeg,image/webp" hidden id="remark-file">'+
+      '<div class="remark-row">'+button('attach','Прикрепить скрин')+button('detach','Убрать скрин')+'</div>'+
+      '<img class="remark-image" hidden alt="Скриншот">'+
+      (note?'<small class="hint">ID '+esc(note.id)+' · Готово — в архив после проверки публикации. Для возврата выбери «Новое».</small>':'')+
       '<div class="remark-row">'+button('back','К месту')+button('list','Список')+button('save','Готово',true)+'</div>');
+    renderShot();
     panel.querySelector('textarea').focus();
   }
-  function dirty(){const field=panel.querySelector('textarea');return field&&(field.value!==(current?.text||'')||panel.querySelector('select')?.value!==current?.status)}
+  function renderShot(){
+    const img=panel.querySelector('.remark-image');
+    img.hidden=panel.querySelector('[data-op=detach]').hidden=!shot;
+    if(/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(shot))img.src=shot;
+    else img.removeAttribute('src');
+    img.onclick=()=>img.classList.toggle('zoom');
+  }
+  panel.addEventListener('change',async e=>{
+    if(e.target.id!=='remark-file')return;
+    const field=e.target,file=field.files[0];
+    if(!file||encoding||pending)return;
+    field.value='';encoding=true;message('Подготовка скриншота…');
+    try{
+      if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>20000000)throw Error();
+      const img=new Image();
+      img.src=await new Promise((resolve,reject)=>{
+        const reader=new FileReader();
+        reader.onload=()=>resolve(reader.result);
+        reader.onerror=reader.onabort=reject;
+        reader.readAsDataURL(file);
+      });
+      await img.decode();
+      if(!field.isConnected)return;
+      const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+      for(let scale=Math.min(1,1600/Math.max(img.width,img.height));scale*Math.max(img.width,img.height)>=1;scale*=.8){
+        canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+        ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        const data=canvas.toDataURL('image/jpeg',.78);
+        if(data.startsWith('data:image/jpeg;base64,')&&data.length<=46000){
+          shot=data;renderShot();message('Скриншот прикреплён');return;
+        }
+      }
+      throw Error();
+    }catch{if(field.isConnected)message('Не удалось прикрепить. Выбери PNG, JPEG или WebP до 20 МБ.')}
+    finally{if(field.isConnected)encoding=false}
+  });
+  function dirty(){const field=panel.querySelector('textarea');return field&&(encoding||shot!==(current?.screenshot||'')||field.value!==(current?.text||'')||panel.querySelector('select')?.value!==current?.status)}
   const iosKeyboard=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   function dictate(){
     if(voice){stopVoice('Диктовка остановлена.');return}
@@ -7891,6 +7993,7 @@ const maintenance=(()=>{
     }catch{stopVoice('Микрофон недоступен. '+fallback);field.focus()}
   }
   async function save(){
+    if(encoding)return message('Дождись подготовки скриншота');
     const text=panel.querySelector('textarea').value.trim();
     if(!text||text.length>8000)return message('Введи от 1 до 8000 символов.');
 
@@ -7899,6 +8002,8 @@ const maintenance=(()=>{
     try{
       const prior=current;
       const note={id:prior?.id||uid(),version:uid(),parents:prior?[...(prior.parents||[]),prior.version]:[],text,place,status:panel.querySelector('select')?.value||'new',updated:Date.now()};
+      if(shot)note.screenshot=shot;
+      if(JSON.stringify(note).length>64000)return message('Слишком большая запись. Сократи текст или убери скриншот.');
       await notebook(items=>{
         if(!prior){items.push(note);return}
         const i=items.findIndex(x=>x.id===prior.id&&x.version===prior.version);
@@ -7906,7 +8011,7 @@ const maintenance=(()=>{
         items[i]=note;
       });
       syncNotes();
-      if(ticket===view&&panel.open){pending=false;await list(false)}
+      if(ticket===view&&panel.open){archive=false;pending=false;await list(false)}
     }catch(e){if(ticket===view)message(e.message==='conflict'?'Запись изменилась. Скопируй текст и обнови список.':'Не удалось сохранить. Текст остался в редакторе.')}
     finally{if(ticket===view)pending=false}
   }
@@ -7922,8 +8027,11 @@ const maintenance=(()=>{
     if(op!=='mic')interrupt();
     if(pending&&op!=='close')return;
     if(['close','list','back'].includes(op)&&dirty()&&!confirm('Закрыть без сохранения?'))return;
+    if(op==='attach'&&!encoding)panel.querySelector('#remark-file').click();
+    if(op==='detach'&&!encoding){shot='';renderShot();message('')}
+    if(op==='archive'){archive=!archive;list(false)}
     if(op==='write')edit();
-    if(op==='new'){source=null;place=context(document.querySelector('.top'));edit()}
+    if(op==='new'){archive=false;source=null;place=context(document.querySelector('.top'));edit()}
     if(op==='edit'){source=null;edit(rows[+b.dataset.index])}
     if(op==='mic')dictate();
     if(op==='save')save();
@@ -7940,7 +8048,7 @@ const maintenance=(()=>{
   panel.addEventListener('keydown',e=>e.stopPropagation());
   panel.addEventListener('cancel',e=>{e.preventDefault();interrupt();if(!dirty()||confirm('Закрыть без сохранения?'))hide()});
   function cancel(){clearTimeout(hold?.timer);hold=null}
-  // Existing one-second task gesture wins on early release. A five-second hold leaves the buffer intact.
+  // Existing one-second task gesture wins on early release. A three-second hold leaves the buffer intact.
   function deferTransfer(run){
     if(!hold||!allowed()){run();return}
     hold.transfer=run;
@@ -7972,7 +8080,7 @@ const maintenance=(()=>{
       awaitingRelease=true;
       show(button('write','Написать заметку'),true);
       blockGestureClick=true;
-    },5000)};
+    },3000)};
   },true);
   window.addEventListener('pointermove',e=>{if(hold&&(e.pointerId!==hold.id||Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>8))cancel()},true);
   window.addEventListener('blur',cancel);
