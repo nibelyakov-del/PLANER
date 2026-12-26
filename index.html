@@ -1912,6 +1912,28 @@ body:not(.phone) .modal .sphere-field input[data-combo]{padding-right:calc(var(-
 .phone #modal [data-mode=workout] table.ex :is(th,td){min-width:0;width:20%;padding:2px;letter-spacing:0;overflow-wrap:anywhere;font-size:10px}
 .phone #modal [data-mode=workout] table.ex input{width:100%;min-width:0;padding:2px}
 #modal .modal .task-heading .chosen-time{font-variant-numeric:tabular-nums}
+form.inline-entry{display:flex;flex-direction:column;align-items:stretch;gap:var(--field-gap);min-width:0;width:100%;flex:none}
+.inline-head{display:grid;grid-template-columns:30% minmax(0,1fr) 30%;gap:var(--field-gap);align-items:center;width:100%;flex:none}
+.inline-head strong{font-size:var(--type-category);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.inline-head .btn,.btn.inline-remove{width:100%;max-width:100%;min-width:0;height:var(--row-control);padding:0 2px;font-size:clamp(11px,3.2vw,14px)}
+.food-water.inline-entry input{flex:none;align-self:center}
+.prog[data-submit=editProgram] .prog-h .nm{min-width:0;flex:1 1 100%;width:100%}
+.prog .dayblk-h input{min-width:0;flex:1}
+.prog-new>.fr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.prog-new>.fr>input:first-child{grid-column:1/-1}
+.prog-new>.fr :is(.tfield,select){width:100%;min-width:0}
+form[data-submit=editProgram] table.ex{min-width:0;table-layout:fixed}
+form[data-submit=editProgram] table.ex :is(th,td){min-width:0;width:auto;padding:2px;letter-spacing:0;overflow-wrap:anywhere}
+form[data-submit=editProgram] table.ex input{width:100%;min-width:0;padding:2px}
+form[data-submit=editProgram] .dayblk-h{flex-wrap:wrap}
+form[data-submit=editProgram] .dayblk-h input{flex-basis:100px}
+.phone .inline-head strong{font-size:var(--type-detail);letter-spacing:0}
+.phone form[data-submit=editProgram] table.ex :is(tbody,tr){display:grid;gap:var(--field-gap)}
+.phone form[data-submit=editProgram] table.ex thead{display:none}
+.phone form[data-submit=editProgram] table.ex tr{grid-template-columns:repeat(3,minmax(0,1fr))}
+.phone form[data-submit=editProgram] table.ex tr td:is(:first-child,:last-child){grid-column:1/-1}
+.phone form[data-submit=editProgram] table.ex td input{padding:0 6px;height:var(--row-control)}
+.phone form[data-submit=editProgram] table.ex td.n::before{display:block;color:var(--fg2);font-size:var(--type-detail);margin-bottom:var(--field-gap);text-align:center;content:attr(data-caption)}
 #modal .task-heading{display:grid;grid-template-columns:auto minmax(0,1fr) 29%;gap:var(--field-gap);align-items:center;width:100%}
 #modal .task-heading :is(input,.sphere-field){min-width:0;width:100%!important}
 #modal .task-heading .chosen-time{padding:0 4px;font-size:12px;min-width:0}
@@ -2452,7 +2474,7 @@ function renderModal(mount){
   const markup=modalHtml()+(ui.tpick?tpickHtml():'');
   mount.hidden=!ui.modal&&!ui.tpick;
   if(ui.modal===renderedModal&&markup===renderedModalMarkup)return;
-  if(ui.modal===renderedModal&&(['task','taskNew','recipeEdit'].includes(ui.modal?.type)||
+  if(ui.modal===renderedModal&&(['task','taskNew','recipeEdit','shop'].includes(ui.modal?.type)||
       ['subEdit','subNew','sched','bday'].includes(ui.modal?.type))){
     const next=mount.cloneNode(false);
     next.innerHTML=markup;
@@ -4781,10 +4803,29 @@ function deloRow(t){
     <span class="r">${recordExtra(t.date||(t.done&&t.doneDate)?fmtShort(t.date||t.doneDate):'','pill warn')}${recordExtra(subs.length?sd+'/'+subs.length:'','pill')}</span>
     ${taskSphereButton(t)}</div>`;
 }
+function inlineHeader(title,formId=''){
+  const link=formId?' form="'+esc(formId)+'"':'';
+  return `<div class="inline-head">
+    <button type="button" class="btn" data-act="inlineCancel"${link}>Отмена</button>
+    <strong>${esc(title)}</strong>
+    <button type="submit" class="btn primary"${link}>Сохранить</button>
+  </div>`;
+}
+function inlineRemove(key,act,attrs,label='Удалить'){
+  return `<button type="button" class="btn danger inline-remove" data-act="${act}" ${attrs}>${ui.confirm===key?'Подтвердить удаление':label}</button>`;
+}
+acts.inlineCancel=el=>{
+  const f=el.form;if(!f)return;
+  for(const field of f.elements)if(field.id&&field.hasAttribute('data-draft'))delete ui.drafts[field.id];
+  if(f.dataset.submit==='addProgram')clearDrafts('pnew-');
+  if(f.dataset.submit==='editProgram')programDrafts.delete(f.dataset.id);
+  if(f.dataset.submit==='cycleEntry')delete ui.drafts['sym-'+f.dataset.date];
+  ui.confirm=null;f.reset();flushRender();
+};
 function deloForm(fid,key){
-  return `<form class="qa-row" id="${fid}" data-submit="addDelo" data-key="${esc(key)}">
+  return `<form class="inline-entry" id="${fid}" data-submit="addDelo" data-key="${esc(key)}">${inlineHeader('Новое дело')}
     ${fld(fid,'title',{ph:key===NONE?'Скинуть дело из головы…':'Новое дело…',req:1,af:0})}
-    <button class="btn primary" aria-label="Добавить" title="Добавить">${ic('plus',14,2.2)}</button></form>`;
+    </form>`;
 }
 forms.addDelo=(f,fd)=>{
   const title=(fd.title||'').trim();if(!title)return;
@@ -4941,7 +4982,7 @@ function spendRow(s){
     <button class="chk ${s.done?'on':''}" data-act="shopToggle" data-id="${s.id}" aria-label="Куплено">${ic('check',11,2.4)}</button>
     <span class="nm"><button type="button" class="expense-title record-title edit-title" data-act="shopEdit" data-id="${esc(s.id)}" title="${esc(s.title)}">${esc(s.title)}${recordTags(s)}</button></span>
     ${link?`<a class="expense-link" href="${esc(link)}" target="_blank" rel="noopener noreferrer" aria-label="Открыть ссылку: ${esc(s.title)}">↗</a>`:''}
-    <span class="pr">${ui.priceEdit===s.id?`<input class="priceinp" id="pe-${s.id}" inputmode="decimal" data-chg="shopPrice" data-id="${s.id}" value="${esc(s.price??'')}" placeholder="₽">`:`<button class="pricebtn${s.price?'':' none'}" data-act="priceEdit" data-id="${s.id}" aria-label="Цена" title="Изменить цену">${s.price?rub(s.price):'₽'}</button>`}</span>
+    <span class="pr"><button class="pricebtn${s.price?'':' none'}" data-act="priceEdit" data-id="${s.id}" aria-label="Цена" title="Изменить цену">${s.price?rub(s.price):'₽'}</button></span>
     ${recordSphere(recordCategorySphere(s,'cats'))}</div>`;
 }
 const SUBS='_subs';
@@ -4971,7 +5012,7 @@ function spendContent(cat){
   const items=spendItems(cat);
   const open=S.shop.filter(s=>spendMatches(s,cat)&&!s.done);
   const sum=open.reduce((a,s)=>a+(num(s.price)||0),0);
-  return `${cat===PRIORITY_SPEND?'':`<form class="qa-row" id="${fid}" data-submit="addShopQ" data-cat="${esc(cat)}">${fld(fid,'title',{ph:'Новая трата…',req:1})}<button class="btn primary" aria-label="Добавить" title="Добавить">${ic('plus',14,2.2)}</button></form>`}
+  return `${cat===PRIORITY_SPEND?'':`<form class="inline-entry" id="${fid}" data-submit="addShopQ" data-cat="${esc(cat)}">${inlineHeader('Новая трата')}${fld(fid,'title',{ph:'Новая трата…',req:1})}</form>`}
     ${items.map(spendRow).join('')||(cat===PRIORITY_SPEND?'<div class="empty">Отметь трату кнопкой «!» в окне редактирования.</div>':'<div class="empty"><b>Здесь пусто.</b><br>Добавь позицию: название, ссылка, цена. Купил, отметил, и она уйдёт в историю.</div>')}
     <div class="total sticky-b"><span>К оплате: ${open.length} поз.</span><b>${rub(sum)}</b></div>`;
 }
@@ -5072,9 +5113,11 @@ forms.addShopQ=(f,fd)=>{
   store.put('shop',{id:uid(),title,url:'',price:null,cat:f.dataset.cat,sphere:null,done:false});
   clearDrafts(f.id+'-');
 };
-acts.priceEdit=el=>{ui.priceEdit=el.dataset.id;scheduleRender();setTimeout(()=>{const i=document.getElementById('pe-'+el.dataset.id);if(i){i.focus();i.select()}},60)};
-chg.shopPrice=el=>{ui.priceEdit=null;store.upd('shop',el.dataset.id,n=>{n.price=num(el.value)})};
-document.addEventListener('focusout',e=>{if(e.target.classList&&e.target.classList.contains('priceinp'))setTimeout(()=>{if(ui.priceEdit){ui.priceEdit=null;scheduleRender()}},150)});
+acts.priceEdit=el=>{
+  acts.shopEdit(el);flushRender();
+  const field=document.getElementById('sh-'+el.dataset.id+'-price');
+  field?.focus({preventScroll:true});
+};
 
 /* ===== Плитка «Тренировки»: программы, тело, прогресс ===== */
 const BODY_FIELDS=[['weight','Вес тела','кг'],['waist','Талия','см'],['chest','Грудь','см'],['shoulders','Плечи','см'],['biceps','Бицепс','см'],['hips','Бёдра','см']];
@@ -5134,7 +5177,15 @@ TILES.push({id:'training',title:'Тренировки',add:['subNew','Новая
   return S.programs.filter(p=>p.enabled&&dates.some(date=>progDayFor(p,date))).map(p=>p.name).join(' · ')||'Нет активных тренировок';
 },render:trainingRender});
 acts.trTab=el=>{ui.trTab=el.dataset.v;scheduleRender()};
-acts.progToggle=el=>store.upd('programs',el.dataset.id,n=>{n.enabled=!n.enabled});
+const programDrafts=new Map();
+acts.progToggle=el=>progUpd(el.dataset.id,n=>{n.enabled=!n.enabled});
+forms.editProgram=f=>{
+  const id=f.dataset.id,draft=programDrafts.get(id);
+  if(!draft)return;
+  if(S.programs.find(p=>p.id===id)!==draft.base)return toast('Программа изменилась. Отмени правку и открой её снова.',1);
+  if(!draft.value.name||draft.value.days.some(d=>!d.name))return toast('Укажи название программы и дней',1);
+  programDrafts.delete(id);ui.confirm=null;store.put('programs',draft.value);
+};
 
 /* ---------- программы ---------- */
 function programsView(){return subsRender('training','f')}
@@ -5143,12 +5194,12 @@ function trainContent(cat){
   const fid='pnew';
   return `${ps.map(progCard).join('')||'<div class="empty">В этой сфере программ нет. Создай ниже.</div>'}
   <form class="prog prog-new" id="${fid}" data-submit="addProgram" data-cat="${esc(cat)}">
-    <div class="sec-h">Новая программа</div>
+    ${inlineHeader('Новая программа')}
     <div class="fr">${fld(fid,'name',{ph:'Название, например «Сила»',req:1})}
       <select id="${fid}-days" name="days" data-draft aria-label="Тренировочных дней">${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${(ui.drafts[fid+'-days']||'3')==n?'selected':''}>${n} трен. дн.</option>`).join('')}</select>
       ${timeFld(fid,'time','')}</div>
     <div class="l">Дни недели ${weekChips(fid,[0,2,4])}</div>
-    <div class="fr"><button class="btn primary">Создать программу</button></div></form>`;
+    </form>`;
 }
 SUBDEF.training={tile:'training',coll:'tcats',noun:'Сфера тренировок',addLabel:'Новая сфера',ph:'Например: Зал, Дом, Улица, Растяжка',
   emptyTitle:'Сфер тренировок нет.',emptyText:'Нажми «+» в заголовке: например «Зал» или «Дом».',colorHint:'Цвет виден в календаре у тренировок этой сфере.',
@@ -5164,53 +5215,80 @@ forms.addProgram=(f,fd)=>{
   clearDrafts('pnew-');
 };
 function progCard(p){
-  return `<div class="prog${p.enabled?'':' off'}" data-record="${esc(p.id)}">
+  p=programDrafts.get(p.id)?.value||p;
+  return `<form data-submit="editProgram" data-id="${esc(p.id)}" class="prog${p.enabled?'':' off'}" data-record="${esc(p.id)}">
+    ${inlineHeader('Программа')}
     <div class="prog-h"><input class="nm" id="pn-${p.id}" data-chg="progField" data-id="${p.id}" data-f="name" value="${esc(p.name)}" aria-label="Название программы">
       <label class="hint" style="display:flex;align-items:center;gap:6px">время <input type="time" style="width:96px" id="pt-${p.id}" data-chg="progField" data-id="${p.id}" data-f="time" value="${esc(p.time||'')}"></label>
-      <button class="sw ${p.enabled?'on':''}" data-act="progToggle" data-id="${p.id}" aria-label="Включить или выключить"></button><span class="hint">${p.enabled?'включена':'выключена'}</span>
-      ${delBtn('prog-'+p.id,'progDel','data-id="'+p.id+'"')}${recordSphere(recordCategorySphere(p,'tcats'))}</div>
+      <button type="button" class="sw ${p.enabled?'on':''}" data-act="progToggle" data-id="${p.id}" aria-label="Включить или выключить"></button><span class="hint">${p.enabled?'включена':'выключена'}</span>
+      ${recordSphere(recordCategorySphere(p,'tcats'))}</div>
     <div class="l">Дни недели ${weekChips('pw-'+p.id,p.weekdays||[],{chg:'progWd',id:p.id})}
       <span class="hint">День 1, День 2… идут по очереди на эти дни недели.</span></div>
     ${(p.days||[]).map(d=>dayBlock(p,d)).join('')}
-    <div><button class="btn sm" data-act="dayAdd" data-id="${p.id}">${ic('plus',12,2.2)} День</button></div></div>`;
+    <div><button type="button" class="btn sm" data-act="dayAdd" data-id="${p.id}">${ic('plus',12,2.2)} День</button></div>
+    ${inlineRemove('prog-'+p.id,'progDel','data-id="'+esc(p.id)+'"')}</form>`;
 }
 function dayBlock(p,d){
+  const original=(programDrafts.get(p.id)?.base||p).days.find(day=>day.id===d.id);
   const key=`${p.id}-${d.id}`;
   return `<div class="dayblk"><div class="dayblk-h"><input id="dn-${key}" data-chg="dayField" data-prog="${p.id}" data-day="${d.id}" value="${esc(d.name)}" aria-label="Название дня">
-    <button class="btn sm primary" data-act="startWorkout" data-prog="${p.id}" data-day="${d.id}" data-date="${today()}">Начать тренировку</button>
-    <span style="margin-left:auto">${delBtn('day-'+key,'dayDel','data-prog="'+p.id+'" data-day="'+d.id+'"')}</span></div>
-    <div class="tw"><table class="ex"><thead><tr><th>Упражнение</th><th class="c-n">Подходы</th><th class="c-n">Повторы</th><th class="c-n">Кг</th><th>Комментарий</th><th class="c-x"></th></tr></thead><tbody>
+    <button type="button" class="btn sm primary" data-act="startWorkout" data-prog="${p.id}" data-day="${d.id}" data-date="${today()}">Начать тренировку</button>
+    </div>
+    <div class="tw"><table class="ex"><thead><tr><th>Упражнение</th><th class="c-n">Подходы</th><th class="c-n">Повторы</th><th class="c-n">Кг</th><th>Комментарий</th></tr></thead><tbody>
     ${(d.exercises||[]).map(x=>{const k=key+'-'+x.id;const a=`data-chg="exField" data-prog="${p.id}" data-day="${d.id}" data-ex="${x.id}"`;
       return `<tr><td><input id="en-${k}" ${a} data-f="name" value="${esc(x.name)}" placeholder="Название" aria-label="Упражнение"></td>
-      <td class="n"><input id="es-${k}" ${a} data-f="sets" value="${esc(x.sets)}" inputmode="numeric" aria-label="Подходы"></td>
-      <td class="n"><input id="er-${k}" ${a} data-f="reps" value="${esc(x.reps)}" inputmode="numeric" aria-label="Повторы"></td>
-      <td class="n"><input id="ek-${k}" ${a} data-f="kg" value="${esc(x.kg)}" inputmode="decimal" aria-label="Килограммы"></td>
-      <td><input id="ec-${k}" ${a} data-f="comment" value="${esc(x.comment)}" aria-label="Комментарий"></td>
-      <td><button class="ic sm" data-act="exDel" data-prog="${p.id}" data-day="${d.id}" data-ex="${x.id}" aria-label="Убрать упражнение">${ic('x',12)}</button></td></tr>`}).join('')}
+      <td class="n" data-caption="Подходы"><input id="es-${k}" ${a} data-f="sets" value="${esc(x.sets)}" inputmode="numeric" aria-label="Подходы"></td>
+      <td class="n" data-caption="Повторы"><input id="er-${k}" ${a} data-f="reps" value="${esc(x.reps)}" inputmode="numeric" aria-label="Повторы"></td>
+      <td class="n" data-caption="Кг"><input id="ek-${k}" ${a} data-f="kg" value="${esc(x.kg)}" inputmode="decimal" aria-label="Килограммы"></td>
+      <td><input id="ec-${k}" ${a} data-f="comment" placeholder="Комментарий" value="${esc(x.comment)}" aria-label="Комментарий"></td>
+      </tr><tr><td colspan="5">${!original?.exercises.some(e=>e.id===x.id)?`<button type="button" class="btn" data-act="cancelExercise" data-prog="${esc(p.id)}" data-day="${esc(d.id)}" data-ex="${esc(x.id)}">Отменить упражнение</button>`:inlineRemove('ex-'+k,'exDel','data-prog="'+esc(p.id)+'" data-day="'+esc(d.id)+'" data-ex="'+esc(x.id)+'"','Удалить упражнение')}</td></tr>`}).join('')}
     </tbody></table></div>
-    <div><button class="btn sm" data-act="exAdd" data-prog="${p.id}" data-day="${d.id}">${ic('plus',12,2.2)} Упражнение</button></div></div>`;
+    <div><button type="button" class="btn sm" data-act="exAdd" data-prog="${p.id}" data-day="${d.id}">${ic('plus',12,2.2)} Упражнение</button></div>
+    ${!original?`<button type="button" class="btn" data-act="cancelDay" data-prog="${esc(p.id)}" data-day="${esc(d.id)}">Отменить день</button>`:inlineRemove('day-'+key,'dayDel','data-prog="'+esc(p.id)+'" data-day="'+esc(d.id)+'"','Удалить день')}</div>`;
 }
-const progUpd=(id,fn)=>store.upd('programs',id,fn);
-chg.progField=el=>{const f=el.dataset.f,v=el.value.trim();progUpd(el.dataset.id,n=>{if(f==='name'){if(v)n.name=v}else n[f]=v})};
+function progUpd(id,fn,redraw=true){
+  const base=S.programs.find(p=>p.id===id);if(!base)return;
+  if(!programDrafts.has(id))programDrafts.set(id,{base,value:clone(base)});
+  fn(programDrafts.get(id).value);
+  if(redraw)scheduleRender();
+}
+document.addEventListener('input',e=>{
+  const el=e.target;
+  if(el.closest('form[data-submit=editProgram]')&&el.dataset.chg)chg[el.dataset.chg]?.(el);
+});
+document.addEventListener('planner-render',()=>{
+  if(!programDrafts.size)return;
+  const visible=new Set($$('form[data-submit=editProgram]').map(f=>f.dataset.id));
+  for(const id of programDrafts.keys())if(!visible.has(id))programDrafts.delete(id);
+});
+chg.progField=el=>{const f=el.dataset.f,v=el.value.trim();progUpd(el.dataset.id,n=>{n[f]=v},false)};
 chg.progWd=el=>{
   const days=$$('input',el.closest('.wchips')).map((i,k)=>i.checked?k:-1).filter(k=>k>=0);
-  progUpd(el.dataset.id,n=>{n.weekdays=days});
+  progUpd(el.dataset.id,n=>{n.weekdays=days},false);
 };
-chg.dayField=el=>{const v=el.value.trim();progUpd(el.dataset.prog,n=>{const d=n.days.find(x=>x.id===el.dataset.day);if(d&&v)d.name=v})};
+chg.dayField=el=>{const v=el.value.trim();progUpd(el.dataset.prog,n=>{const d=n.days.find(x=>x.id===el.dataset.day);if(d)d.name=v},false)};
 chg.exField=el=>progUpd(el.dataset.prog,n=>{
   const x=n.days.find(d=>d.id===el.dataset.day)?.exercises.find(e=>e.id===el.dataset.ex);if(x)x[el.dataset.f]=el.value.trim();
-});
+},false);
 acts.exAdd=el=>progUpd(el.dataset.prog,n=>{n.days.find(d=>d.id===el.dataset.day).exercises.push({id:uid(),name:'',sets:'',reps:'',kg:'',comment:''})});
-acts.exDel=el=>progUpd(el.dataset.prog,n=>{const d=n.days.find(x=>x.id===el.dataset.day);d.exercises=d.exercises.filter(e=>e.id!==el.dataset.ex)});
+acts.cancelExercise=el=>progUpd(el.dataset.prog,n=>{
+  const d=n.days.find(x=>x.id===el.dataset.day);
+  d.exercises=d.exercises.filter(e=>e.id!==el.dataset.ex);
+});
+acts.exDel=el=>ask('ex-'+el.dataset.prog+'-'+el.dataset.day+'-'+el.dataset.ex,()=>acts.cancelExercise(el));
 acts.dayAdd=el=>progUpd(el.dataset.id,n=>{n.days.push({id:uid(),name:'День '+(n.days.length+1),exercises:[{id:uid(),name:'',sets:'',reps:'',kg:'',comment:''}]})});
-acts.dayDel=el=>ask('day-'+el.dataset.prog+'-'+el.dataset.day,()=>progUpd(el.dataset.prog,n=>{n.days=n.days.filter(d=>d.id!==el.dataset.day)}));
+acts.cancelDay=el=>progUpd(el.dataset.prog,n=>{n.days=n.days.filter(d=>d.id!==el.dataset.day)});
+acts.dayDel=el=>ask('day-'+el.dataset.prog+'-'+el.dataset.day,()=>acts.cancelDay(el));
 acts.progDel=el=>ask('prog-'+el.dataset.id,()=>store.del('programs',el.dataset.id));
 
 /* ---------- запись тренировки ---------- */
 function lastSession(progId,dayId,beforeDate){
   return S.sessions.filter(s=>s.progId===progId&&s.dayId===dayId&&(!beforeDate||s.date<=beforeDate)).sort((a,b)=>b.date.localeCompare(a.date)||b.at.localeCompare(a.at))[0];
 }
-acts.startWorkout=el=>openModal({type:'workout',progId:el.dataset.prog,dayId:el.dataset.day,date:el.dataset.date||today(),wide:true});
+acts.startWorkout=el=>{
+  if(programDrafts.has(el.dataset.prog))return toast('Сохрани или отмени изменения программы',1);
+  openModal({type:'workout',progId:el.dataset.prog,dayId:el.dataset.day,date:el.dataset.date||today(),wide:true});
+};
 MODALS.workout=m=>{
   const p=S.programs.find(x=>x.id===m.progId);const d=p&&p.days.find(x=>x.id===m.dayId);
   if(!d)return '<h3>День не найден</h3>';
@@ -5269,11 +5347,9 @@ function bodyView(){
   const mobile=PHONE.matches;
   const date=fld(fid,'date',{type:'date',req:1,value:today(),attrs:'aria-label="Дата замера"'});
   const fields=BODY_FIELDS.map(([k,n,u])=>`<label class="l">${n}, ${u}${fld(fid,k,{attrs:'inputmode="decimal"'})}</label>`).join('');
-  const save='<button class="btn primary">Сохранить</button>';
   const controls=`<div class="tabs ${mobile?'body-icon-tabs':'body-field-tabs'}">${BODY_FIELDS.map(([k,n])=>`<button class="tab ${sel[0]===k?'on':''}" data-act="bodySel" data-v="${k}" aria-pressed="${sel[0]===k}" aria-label="${n}">${mobile?`<svg viewBox="0 0 48 48" fill="none" aria-hidden="true">${BODY_ICONS[k]}</svg>`:n}</button>`).join('')}</div>`;
-  return `<div class="body-form-scroll" data-scroll="body-form" tabindex="0" role="region" aria-label="Ввод замеров"><div class="body-form-layout"><form class="prog" id="${fid}" data-submit="addBody">
-    <div class="sec-h">Новый замер</div>
-    ${mobile?`<div class="body-mobile-date">${date}${save}</div><div class="body-mobile-values">${fields}</div>`:`<div class="fr body-form-fields">${date}${fields}${save}</div>`}</form>
+  return `${inlineHeader('Новый замер',fid)}<div class="body-form-scroll" data-scroll="body-form" tabindex="0" role="region" aria-label="Ввод замеров"><div class="body-form-layout"><form class="prog" id="${fid}" data-submit="addBody">
+    ${mobile?`<div class="body-mobile-date">${date}</div><div class="body-mobile-values">${fields}</div>`:`<div class="fr body-form-fields">${date}${fields}</div>`}</form>
     ${mobile?'':controls}</div></div>${mobile?controls:''}
   <div class="prog body-chart"><figure><figcaption><b>${metric}</b>${summary}</figcaption>${chart}</figure></div>
   ${recs.length?`<h3 class="body-history" id="body-history">История замеров</h3><div class="tw" tabindex="0" role="region" aria-labelledby="body-history"><table class="log"><thead><tr><th scope="col">Дата</th>${BODY_FIELDS.map(([,name,unit])=>`<th scope="col">${name}, ${unit}</th>`).join('')}<th scope="col" aria-label="Действия"></th></tr></thead><tbody>
@@ -5689,7 +5765,7 @@ const tGroups=k=>S.tgroups.filter(g=>g.trip===k).sort((a,b)=>(a.created||0)-(b.c
 function tripStat(k){const it=S.tripitems.filter(i=>i.trip===k);return [it.filter(i=>i.ck).length,it.length]}
 function tripContent(k){
   const gs=tGroups(k);const fid='tg-'+k;
-  let h=`<form class="qa-row" id="${fid}" data-submit="addTGroup" data-trip="${esc(k)}">${fld(fid,'name',{ph:'Новая группа: одежда, документы, техника…',req:1})}<button class="btn primary" aria-label="Добавить группу">${ic('plus',14,2.2)}</button></form>
+  let h=`<form class="inline-entry" id="${fid}" data-submit="addTGroup" data-trip="${esc(k)}">${inlineHeader('Новая группа')}${fld(fid,'name',{ph:'Новая группа: одежда, документы, техника…',req:1})}</form>
     <button class="btn trip-import" data-act="tgImport" data-trip="${esc(k)}">Добавить готовую группу</button>`;
   if(!gs.length)h+='<div class="empty"><b>Групп пока нет.</b><br>Создай группу, раскрой её стрелкой и впиши вещи.</div>';
   gs.forEach(g=>{
@@ -5699,7 +5775,7 @@ function tripContent(k){
     if(open){
       h+=items.map(i=>`<div class="titem${i.ck?' done':''}" data-record="${esc(i.id)}"><button class="chk ${i.ck?'on':''}" data-act="tCk" data-id="${i.id}" aria-label="Взял">${ic('check',11,2.4)}</button><span class="tt">${esc(i.text)}</span>${recordSphere(i.sphere||categorySphere('trips',k))}</div>`).join('');
       const f2='ti-'+g.id;
-      h+=`<form class="qa-row" id="${f2}" data-submit="addTItem" data-grp="${g.id}" data-trip="${esc(k)}">${fld(fid+'x'+g.id,'text',{ph:'Добавить вещь…',req:1})}<button class="btn" aria-label="Добавить вещь">${ic('plus',14,2.2)}</button></form>`;
+      h+=`<form class="inline-entry" id="${f2}" data-submit="addTItem" data-grp="${g.id}" data-trip="${esc(k)}">${inlineHeader('Новая вещь')}${fld(fid+'x'+g.id,'text',{ph:'Добавить вещь…',req:1})}</form>`;
     }
     h+='</div>';
   });
@@ -6356,6 +6432,7 @@ function cycRender(){
     const cyc=nx?diffDays(p.s,nx.s):0;
     return `<div class="cyrow"><b>${fmtShort(p.s)}${p.e!==p.s?' – '+fmtShort(p.e):''}</b><span>${p.len} ${plural(p.len,'день','дня','дней')}</span><span class="dim">${cyc?'цикл '+cyc+' дн.':'идёт'}</span></div>`}).join('');
   const nt=S.cycn.find(n=>n.date===sel)||{};
+  const symbols=ui.drafts['sym-'+sel]??nt.sym??[];
   const inP=M.days.has(sel),virt=M.virt.has(sel);
   const kind=inP?'Месячные':M.predDays.has(sel)?'Ожидаются месячные':M.ovu.has(sel)?'Овуляция (по расчёту)':M.fert.has(sel)?'Окно зачатия (по расчёту)':'';
   return `<div class="cyhead">${cycHead(M)}</div>
@@ -6365,8 +6442,11 @@ function cycRender(){
   <div class="cylegend"><span><i class="lp"></i>месячные</span><span><i class="lq"></i>прогноз</span><span><i class="lf"></i>окно</span><span><i class="lo"></i>овуляция</span></div>
   <div class="cyday"><div class="cyt"><b>${fmtLong(sel)}</b><span class="dim">${kind}</span></div>
     ${virt?`<div class="hint">Месячные идут. Дни отметятся, когда нажмёшь «Закончились».</div>`:`<button class="btn sm${inP?'':' primary'}" data-act="cycToggle">${inP?'Снять отметку месячных':'Отметить как месячные'}</button>`}
-    <div class="fr" style="gap:6px;flex-wrap:wrap">${CYC_SYM.map(s=>`<button class="btn sm${(nt.sym||[]).includes(s)?' primary':''}" data-act="cycSym" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div>
-    <textarea id="cy-note-${sel}" rows="2" placeholder="Заметка на день" data-chg="cycNote" data-date="${sel}">${esc(nt.text||'')}</textarea></div>
+    <form class="inline-entry" data-submit="cycleEntry" data-date="${sel}">
+    ${inlineHeader('Заметка на день')}
+    <div class="fr" style="gap:6px;flex-wrap:wrap">${CYC_SYM.map(s=>`<button type="button" class="btn sm${symbols.includes(s)?' primary':''}" data-act="cycSym" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+    <textarea id="cy-note-${sel}" rows="2" placeholder="Заметка на день" data-draft name="text">${esc(ui.drafts['cy-note-'+sel]??nt.text??'')}</textarea>
+    ${nt.id?inlineRemove('cycn-'+nt.id,'cycleDelete','data-id="'+esc(nt.id)+'" data-date="'+sel+'"'):''}</form></div>
   <div class="cystat">Средний цикл: <b>${M.cycle}</b> дн. · месячные: <b>${M.plen}</b> дн.${M.st.auto&&M.lens.length?'':' (по умолчанию)'}</div>
   ${periodsRev?`<div class="cyhist"><div class="hint">Прошлые циклы</div>${periodsRev}</div>`:''}`;
 }
@@ -6378,14 +6458,21 @@ acts.cycToggle=()=>{
   if(ex)store.del('cyc',ex.id);else store.put('cyc',{id:'d'+d,date:d});
 };
 acts.cycSym=el=>{
-  const d=ui.cycSel||today();const cur=S.cycn.find(n=>n.date===d)||{id:'n'+d,date:d,text:'',sym:[]};
-  const sym=(cur.sym||[]).includes(el.dataset.s)?cur.sym.filter(x=>x!==el.dataset.s):[...(cur.sym||[]),el.dataset.s];
-  store.put('cycn',{...cur,sym});
+  const d=el.form.dataset.date,k='sym-'+d;
+  const sym=ui.drafts[k]??S.cycn.find(n=>n.date===d)?.sym??[];
+  ui.drafts[k]=sym.includes(el.dataset.s)?sym.filter(x=>x!==el.dataset.s):[...sym,el.dataset.s];
+  scheduleRender();
 };
-chg.cycNote=el=>{
-  const d=el.dataset.date;const cur=S.cycn.find(n=>n.date===d)||{id:'n'+d,date:d,text:'',sym:[]};
-  store.put('cycn',{...cur,text:el.value.trim()});
+function clearCycleDraft(d){delete ui.drafts['sym-'+d];delete ui.drafts['cy-note-'+d]}
+forms.cycleEntry=(f,fd)=>{
+  const d=f.dataset.date,cur=S.cycn.find(n=>n.date===d)||{id:'n'+d,date:d};
+  const text=fd.text.trim(),sym=ui.drafts['sym-'+d]??cur.sym??[];
+  if(!text&&!sym.length)return toast('Введи заметку или выбери симптомы',1);
+  clearCycleDraft(d);ui.confirm=null;store.put('cycn',{...cur,text,sym});
 };
+acts.cycleDelete=el=>ask('cycn-'+el.dataset.id,()=>{
+  clearCycleDraft(el.dataset.date);store.del('cycn',el.dataset.id);
+});
 /* начались / закончились */
 acts.cycStart=()=>{ui.drafts['cs-date']=today();openModal({type:'cycStart'})};
 acts.cycEnd=()=>{ui.drafts['ce-date']=today();openModal({type:'cycEnd'})};
@@ -6942,7 +7029,7 @@ function nutritionView(){
   const records=S.foodLog.filter(x=>x.date===date);
   const totals=foodTotal(records);
   const goal=nutritionGoal();
-  const water=S.waterLog.find(x=>x.id===date)?.ml||0;
+  const water=S.waterLog.find(x=>x.id===date);
   return `<div class="food-stack">
     <div class="fr food-tools">${foodButton('foodDay','←','data-d="-1" aria-label="Предыдущий день"')}
       <input type="date" aria-label="День дневника" data-chg="foodDay" value="${date}">
@@ -6958,14 +7045,21 @@ function nutritionView(){
         ${items.map(x=>foodRow(x.title,foodNumber(x.amount)+(x.unit==='recipe'?' порц.':' г')+' · '+foodSummary(x),foodButton('foodPortion','Изменить','data-id="'+esc(x.id)+'"')+delBtn('nutrition-'+x.id,'foodRemove','data-id="'+esc(x.id)+'"'))).join('')}
       </section>`;
     }).join('')}
-    <form class="food-water" data-submit="foodWater"><b>Вода</b>${foodField('ml','Мл',water||'')}${foodSubmit('Сохранить воду')}</form>
+    <form class="food-water inline-entry" data-submit="foodWater" data-date="${date}">
+      ${inlineHeader('Вода')}
+      <input id="water-${date}" name="ml" data-draft type="number" step="any" min="0" required aria-label="Вода, мл" placeholder="Мл" value="${esc(ui.drafts['water-'+date]??water?.ml??'')}">
+      ${water?inlineRemove('water-'+date,'waterDelete','data-date="'+date+'"'):''}</form>
   </div>`;
 }
 acts.foodDay=el=>{ui.foodDay=addDays(nutritionDay(),Number(el.dataset.d));scheduleRender()};
 chg.foodDay=el=>{if(el.value)ui.foodDay=el.value;scheduleRender()};
 acts.foodToday=()=>{ui.foodDay=today();scheduleRender()};
+acts.waterDelete=el=>ask('water-'+el.dataset.date,()=>{
+  delete ui.drafts['water-'+el.dataset.date];store.del('waterLog',el.dataset.date);
+});
 forms.foodWater=(f,fd)=>{
-  store.put('waterLog',{id:nutritionDay(),ml:Number(fd.ml)});
+  const id=f.dataset.date;delete ui.drafts['water-'+id];ui.confirm=null;
+  store.put('waterLog',{id,ml:Number(fd.ml)});
   toast('Вода сохранена');
 };
 acts.foodGoals=()=>openModal({type:'foodGoals'});
