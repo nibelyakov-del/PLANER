@@ -1127,13 +1127,10 @@ body:not(.phone) .sched-hours{font-size:var(--text-small)}
 /* строка дела без пустого места слева */
 .crow.nt{grid-template-columns:minmax(0,1fr) auto}
 .crow+.subs,.crow+.subs+.tbtns,.crow+.tbtns{margin-left:0}
-/* только список дел прокручивается */
+/* Все группы дня прокручиваются вместе в daybox. */
 .phone .tile.full[data-tile=day] .tile-b{overflow:hidden}
-.phone .tile.full[data-tile=day] .daylist{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:10px}
-.phone .overbox{max-height:30vh;overflow-y:auto;flex:none}
 .overbox:empty{display:none}
 .daylist{display:contents}
-.phone .daylist{display:flex}
 /* без приближения */
 html,body{touch-action:manipulation}
 .phone input,.phone select,.phone textarea{font-size:16px!important}
@@ -1703,12 +1700,11 @@ body:not(.phone) .stile[data-tile=dela] .pv{font-size:1.0625rem}
 }
 .daytile .agenda-row>.agenda-main{
   grid-column:2;display:flex;align-items:center;gap:var(--field-gap);min-width:0;
-  padding-inline:var(--control-gap) var(--field-gap);border-inline-start:1px solid var(--sheet-rule)
+  padding-inline:var(--control-gap) var(--field-gap)
 }
 .daytile .agenda-row>.r{grid-column:3;align-self:stretch;padding-inline:var(--field-gap)}
 .daytile .agenda-end{
   grid-column:4;display:flex;align-items:center;justify-content:flex-end;
-  border-inline-start:1px solid var(--sheet-rule)
 }
 .daytile .agenda-row :is(.task-line,.subt){min-width:0}
 .daytile .agenda-row :is(.subt,.t){font-size:var(--type-record)!important}
@@ -1727,10 +1723,9 @@ body:not(.phone) .daytile .agenda-row .calendar-actions .btn{
   width:26px;min-width:26px;height:26px!important;min-height:26px!important;padding:0
 }
 /* Only timed mobile rows need a leading column. */
-.phone .daytile .agenda-row:has(>.time:empty){--agenda-time:0px}
-.phone .daytile .agenda-row>.time:empty{display:none}
-.phone .daytile .agenda-row>.agenda-main,
-.phone .daytile .agenda-row>.agenda-end{border-inline-start:0}
+.daytile .agenda-row:has(>.time:empty){--agenda-time:0px}
+.daytile .agenda-row>.time:empty{display:none}
+.daytile .agenda-row:has(>.time:empty)>.agenda-main{padding-inline-start:0}
 .phone .daytile .agenda-row>.agenda-main{padding-inline-start:0;flex-wrap:nowrap}
 .phone .daytile .agenda-row>.time{padding-inline-start:0}
 .phone .daytile .agenda-row.open>.agenda-main{padding-block:var(--field-gap)}
@@ -1864,9 +1859,6 @@ body.can-remark :is(.tile,.top,.tabbar,.modal){-webkit-touch-callout:none}
 #modal .modal .note-form textarea{flex:1;min-height:90px;resize:none}
 #tn .task-footer{justify-content:space-between}
 #tn .task-footer button{flex:none}
-.daybox>.subscription-dock{flex:none;max-height:35%;overflow:auto;border-top:1px solid var(--line2);margin-top:auto}
-.daybox:has(>.subscription-dock)>.daylist{display:flex;flex-direction:column;min-height:60px;flex:1;overflow:auto}
-.daybox>.daylist>*{flex-shrink:0}
 #maintenance .remark-row:has([data-op=mic]:only-child){display:flex}
 body.mobile-view{--device-width:412px;width:var(--device-width);margin-inline:auto}
 .mobile-view :is(.modal-wrap,#modal .modal[data-mode=noteEdit],#modal .modal[data-mode=noteNew]){
@@ -2881,7 +2873,8 @@ acts.taskTap=el=>{
   flushRender();
   const row=document.querySelector('.daytile .crow.open');
   if(!row||row.dataset.id!==id)return;
-  const list=row.closest('.overbox,.daylist');
+  const day=row.closest('.daybox');
+  const list=getComputedStyle(day).overflowY==='visible'?row.closest('.tile-b'):day;
   if(!list||list.scrollHeight<=list.clientHeight)return;
   const actions=row.parentElement.querySelector('.calendar-actions');
   const box=list.getBoundingClientRect(),top=row.getBoundingClientRect().top;
@@ -3158,22 +3151,22 @@ function dayPanel(sel,t){
   add('Цели',rowsFor('gsub'));
   add('Тренировки',rowsFor('workout'));
   add('Рацион',foodPlanRows(sel));
-  const dock=secHtml('Подписки',rowsFor('sub'));
   add('Дни рождения',rowsFor('bday'));
   add('Идеи / Мысли / Заметки',rowsFor('idea'));
   add('Выполнено',rowsFor('done'));
   add('Траты',rowsFor('shop').concat(extras.shop));
   add('Чеки и документы',rowsFor('doc').concat(soonRows,extras.docs));
+  add('Подписки',rowsFor('sub'));
   const overRows=rowsFor('over');
   const overHtml=overRows.length?secHtml('Просрочено',overRows,'over'):'';
   const topAll=top.concat(overHtml?[overHtml]:[]);
   h+=topAll.slice(0,top.length).join(DV);
   if(top.length&&overHtml)h+=DV;
-  h+=`<div class="overbox">${overHtml}</div><div class="daylist" data-scroll="daylist">`;
+  h+=`<div class="overbox">${overHtml}</div><div class="daylist">`;
   if(topAll.length&&groups.length)h+=DV;
   h+=groups.join(DV);
-  if(!dock&&!topAll.length&&!groups.length)h+=past?'<div class="empty">В этот день записей нет.</div>':`<div class="empty"><b>На этот день пусто.</b><br>Нажми «+» в шапке, чтобы добавить задачу.</div>`;
-  h+='</div>'+(dock?'<div class="subscription-dock">'+dock+'</div>':'');
+  if(!topAll.length&&!groups.length)h+=past?'<div class="empty">В этот день записей нет.</div>':`<div class="empty"><b>На этот день пусто.</b><br>Нажми «+» в шапке, чтобы добавить задачу.</div>`;
+  h+='</div>';
   return h;
 }
 
@@ -7925,7 +7918,7 @@ const maintenance=(()=>{
     current=note;place=note?.place||place;
     shot=note?.screenshot||'';encoding=false;
     show('<div class="hint">'+esc(place.route)+'</div><textarea maxlength="8000" aria-label="Текст замечания" placeholder="Что нужно изменить?">'+esc(note?.text||'')+'</textarea>'+
-      '<div class="remark-row">'+button('mic',iosKeyboard()?'Диктовка с клавиатуры':'Микрофон')+(note?'<select aria-label="Статус">'+Object.entries(labels).map(([v,t])=>'<option value="'+v+'"'+(note.status===v?' selected':'')+'>'+t+'</option>').join('')+'</select>':'')+'</div>'+
+      '<div class="remark-row">'+button('mic','Микрофон')+(note?'<select aria-label="Статус">'+Object.entries(labels).map(([v,t])=>'<option value="'+v+'"'+(note.status===v?' selected':'')+'>'+t+'</option>').join('')+'</select>':'')+'</div>'+
       '<input type="file" accept="image/png,image/jpeg,image/webp" hidden id="remark-file">'+
       '<div class="remark-row">'+button('attach','Прикрепить скрин')+button('detach','Убрать скрин')+'</div>'+
       '<img class="remark-image" hidden alt="Скриншот">'+
@@ -7972,15 +7965,17 @@ const maintenance=(()=>{
     finally{if(field.isConnected)encoding=false}
   });
   function dirty(){const field=panel.querySelector('textarea');return field&&(encoding||shot!==(current?.screenshot||'')||field.value!==(current?.text||'')||panel.querySelector('select')?.value!==current?.status)}
-  const iosKeyboard=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   function dictate(){
     if(voice){stopVoice('Диктовка остановлена.');return}
     const field=panel.querySelector('textarea'),mic=panel.querySelector('[data-op=mic]');
-    const fallback='Можно ввести текст или нажать микрофон на клавиатуре.';
+    const fallback='Можно ввести текст вручную.';
     const Engine=window.SpeechRecognition||window.webkitSpeechRecognition;
-    if(iosKeyboard()||!Engine){field.focus();message('Нажми микрофон на экранной клавиатуре и продиктуй текст.');return}
+    const unavailable='Браузер не поддерживает локальную диктовку. Аудио не отправлено.';
+    if(!Engine||!('processLocally' in Engine.prototype)){message(unavailable);return}
     try{
       const r=new Engine();
+      r.processLocally=true;
+      if(r.processLocally!==true){message(unavailable);return}
       const session=voice={r,words:'',timer:null};
       const alive=()=>voice===session;
       const limit=(ms,text)=>{
@@ -8002,6 +7997,7 @@ const maintenance=(()=>{
       r.onnomatch=()=>{if(alive())stopVoice('Не удалось разобрать речь. '+fallback)};
       r.onerror=e=>{
         if(!alive())return;
+        if(e.error==='language-not-supported'){stopVoice('Локальное распознавание русского языка недоступно. '+fallback);return}
         const denied=['not-allowed','service-not-allowed'].includes(e.error);
         stopVoice((denied?'Нет разрешения на микрофон. ':'Распознавание недоступно. ')+fallback);
       };
@@ -8010,7 +8006,7 @@ const maintenance=(()=>{
       panel.querySelector('[data-op=stop]').hidden=false;
       message('Запускаю микрофон…');limit(8000,'Микрофон не ответил.');
       r.start();
-    }catch{stopVoice('Микрофон недоступен. '+fallback);field.focus()}
+    }catch{stopVoice();message('Микрофон недоступен. '+fallback)}
   }
   async function save(){
     if(encoding)return message('Дождись подготовки скриншота');
