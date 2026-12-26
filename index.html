@@ -7634,7 +7634,19 @@ const maintenance=(()=>{
     if(text)message(text);
   }
   const interrupt=()=>stopVoice('Диктовка остановлена.');
-  window.addEventListener('blur',interrupt);
+  // A Safari permission prompt can blur the window before recognition starts.
+  window.addEventListener('blur',()=>{if(voice?.started)interrupt()});
+  window.addEventListener('pagehide',interrupt);
+  function finishVoice(){
+    const session=voice;
+    if(!session||session.stopping)return;
+    session.stopping=true;
+    clearTimeout(session.timer);
+    message('Завершаю диктовку…');
+    // stop(), unlike abort(), allows the last interim result to become final.
+    session.timer=setTimeout(()=>{if(voice===session)interrupt()},2200);
+    try{session.r.stop()}catch{interrupt()}
+  }
   document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupt()});
   document.addEventListener('freeze',interrupt);
   panel.addEventListener('close',()=>{if(!panel.open)interrupt()});
@@ -7966,33 +7978,46 @@ const maintenance=(()=>{
   });
   function dirty(){const field=panel.querySelector('textarea');return field&&(encoding||shot!==(current?.screenshot||'')||field.value!==(current?.text||'')||panel.querySelector('select')?.value!==current?.status)}
   function dictate(){
-    if(voice){stopVoice('Диктовка остановлена.');return}
+    if(voice){finishVoice();return}
     const field=panel.querySelector('textarea'),mic=panel.querySelector('[data-op=mic]');
-    const fallback='Можно ввести текст вручную.';
-    const Engine=window.SpeechRecognition||window.webkitSpeechRecognition;
-    const unavailable='Браузер не поддерживает локальную диктовку. Аудио не отправлено.';
-    if(!Engine||!('processLocally' in Engine.prototype)){message(unavailable);return}
+    const ua=navigator.userAgent;
+    const apple=navigator.vendor==='Apple Computer, Inc.'&&/AppleWebKit/.test(ua)&&
+      !/CriOS|FxiOS|EdgiOS|OPiOS|Chrome|Chromium|Android/.test(ua);
+    const standalone=apple&&navigator.standalone===true;
+    const safari=apple&&(/Version\/.*Safari\//.test(ua)||standalone);
+    const fallback=standalone?'Открой планер в Safari и повтори диктовку.':'Можно ввести текст вручную.';
+    const native=safari&&window.webkitSpeechRecognition;
+    const Engine=native||window.SpeechRecognition||window.webkitSpeechRecognition;
+    const unavailable='Браузер не поддерживает локальную диктовку. Аудио не отправлено. '+fallback;
+    if(!Engine){message(unavailable);return}
     try{
       const r=new Engine();
-      r.processLocally=true;
-      if(r.processLocally!==true){message(unavailable);return}
+      if('processLocally' in r){
+        r.processLocally=true;
+        if(r.processLocally!==true){message(unavailable);return}
+      }else if(!native){message(unavailable);return}
+      field.blur();
       const session=voice={r,words:'',timer:null};
       const alive=()=>voice===session;
       const limit=(ms,text)=>{
         clearTimeout(session.timer);
         session.timer=setTimeout(()=>{if(alive())stopVoice(text+' '+fallback)},ms);
       };
-      r.lang='ru-RU';r.interimResults=true;r.continuous=false;
+      r.lang='ru-RU';r.interimResults=true;r.continuous=true;
       r.onstart=()=>{
         if(!alive()){try{r.abort()}catch{}return}
-        message('Слушаю…');limit(30000,'Диктовка остановлена через 30 секунд.');
+        session.started=true;
+        if(!session.stopping){message('Слушаю…');limit(60000,'Диктовка остановлена после паузы.')}
       };
       r.onresult=e=>{
         if(!alive())return;
-        const parts=Array.from(e.results);
-        session.words=parts.map(x=>x[0]?.transcript||'').join(' ').trim();
-        if(parts.length&&parts.every(x=>x.isFinal!==false))stopVoice('Проверь распознанный текст.');
-        else message(session.words||'Слушаю…');
+        // results is cumulative. Replace revised hypotheses instead of appending duplicates.
+        const words=Array.from(e.results,x=>x[0]?.transcript?.trim()).filter(Boolean).join(' ');
+        if(words)session.words=words;
+        if(!session.stopping){
+          message(session.words||'Слушаю…');
+          limit(60000,'Диктовка остановлена после паузы.');
+        }
       };
       r.onnomatch=()=>{if(alive())stopVoice('Не удалось разобрать речь. '+fallback)};
       r.onerror=e=>{
@@ -8039,7 +8064,7 @@ const maintenance=(()=>{
     if(!allowed())return;
     const b=e.target.closest('[data-op]'),op=b?.dataset.op;
     if(!op){if(panel.classList.contains('remark-pop')&&e.target===panel)hide();return}
-    if(op==='stop'){interrupt();return}
+    if(op==='stop'){finishVoice();return}
     if(op!=='mic')interrupt();
     if(pending&&op!=='close')return;
     if(['close','list','back'].includes(op)&&dirty()&&!confirm('Закрыть без сохранения?'))return;
@@ -8049,7 +8074,7 @@ const maintenance=(()=>{
     if(op==='write')edit();
     if(op==='new'){archive=false;source=null;place=context(document.querySelector('.top'));edit()}
     if(op==='edit'){source=null;edit(rows[+b.dataset.index])}
-    if(op==='mic')dictate();
+    if(op==='mic'&&e.isTrusted)dictate();
     if(op==='save')save();
     if(op==='list')list();
     if(op==='back')back(place);
