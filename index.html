@@ -1894,9 +1894,6 @@ body:not(.phone) .modal .sphere-field input[data-combo]{padding-right:calc(var(-
 .stile[data-tile=goals]>.palette-edge{display:none}
 .stile[data-tile=goals] .st-h{border-bottom:1px solid var(--line);padding-bottom:var(--field-gap)}
 .stile[data-tile=goals] .st-n{color:var(--accent);font-variant-numeric:tabular-nums}
-#maintenance .remark-edit{display:grid;grid-template-columns:30% minmax(0,1fr) 30%;gap:4px;text-align:center}
-#maintenance .remark-edit .btn{width:100%;min-width:0;font-size:12px;padding-inline:0}
-#maintenance .remark-edit h2{font-size:14px}
 #maintenance .shots{display:grid;gap:8px;min-width:0}
 #maintenance .shots:empty{display:none}
 #maintenance .shots img{display:block;width:100%;object-fit:contain}
@@ -1970,7 +1967,6 @@ form[data-submit=editProgram] .dayblk-h input{flex-basis:100px}
 #modal .settings-root span{flex-shrink:0}
 #modal .settings-root .settings-primary{justify-content:center;text-align:center;background:#e2b552;color:#17130d}
 #modal .settings-root .settings-primary span{text-align:center;color:inherit}
-#maintenance .remark-edit:has([data-op=stop]:not([hidden])) h2{display:none}
 #maintenance .assistant-info{display:block;color:var(--fg2);border-top:1px solid var(--line);margin-top:8px;padding-top:8px;white-space:pre-wrap}
 #maintenance .remark-delete{width:100%;border:0;background:transparent;color:var(--fg);text-align:center;min-height:42px}
 .phone .daytile .agenda-row.crow:not(.open),.phone .daytile .agenda-row.crow:not(.open) .task-sphere.record-sphere{min-block-size:28px}
@@ -1987,9 +1983,43 @@ form[data-submit=editProgram] .dayblk-h input{flex-basis:100px}
 #modal .task-fold .task-schedule>div{grid-template-rows:auto;grid-template-columns:1fr 1fr}
 #modal :is([data-mode=taskNew],[data-mode=task]) .modal-swipe-row:not([data-edge]){display:none}
 .phone #modal .modal-swipe-row[data-edge=top] [data-task-swipe]{min-height:26px}
+
+.home-back[hidden],body.grid-mode :is(#tabbar,#hdrtiles,#clock,.tile-h [data-act=close],.top-actions [data-act=backupLoad],.top-actions [data-act=backupSave],.status:not(.bad)){display:none!important}
+body.grid-mode .top{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:4px;align-items:center}
+.grid-mode .top .brand{grid-column:2;grid-row:1;display:flex;justify-content:center;min-width:0;font-size:0;gap:0}
+.grid-mode .top .top-actions{grid-column:3;grid-row:1;margin:0}
+.grid-mode .top .status.bad{grid-column:1/-1;grid-row:2}
+.grid-mode .top :is(.gear,.home-back){width:40px;height:40px}
+.grid-mode .top #cnt{font-size:clamp(10px,2.9vw,13px);margin:0;max-width:100%;padding:4px 6px;white-space:normal;text-align:center}
+.grid-mode:not(.phone) .top [data-act=mobileView]{position:fixed;right:72px;top:12px}
+body.grid-mode .app{height:100%;min-height:0}
+body.grid-mode #grid{display:block;min-height:0;overflow:hidden}
+.grid-mode #grid>.tile.full{width:100%;height:100%;box-shadow:none}
+.home-tiles,.home-order{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--control-gap)}
+.home-tiles{height:100%;grid-auto-rows:minmax(76px,1fr);overflow-y:auto;padding:2px;box-sizing:border-box}
+.home-tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:var(--fg);font-size:clamp(12px,3.2vw,16px);min-width:0;padding:4px;overflow-wrap:anywhere}
+.home-tile svg{width:clamp(24px,7vw,38px);height:auto;color:var(--tile-add-ink)}
+:root:not(.touch-input) .home-tile:hover,.home-tile:focus-visible{border-color:var(--accent);background:var(--panel2)}
+.home-order .slot{min-width:0;white-space:normal;overflow-wrap:anywhere;height:auto;padding:8px 2px}
+.goal-sphere{width:9px;height:9px;border-radius:50%;flex:none}
+.tile[data-tile=trip] :is(.trip-back,[data-submit=addTGroup]>.btn){width:var(--row-control);min-width:var(--row-control);padding:0;flex:none;display:grid;place-items:center}
+.tile[data-tile=trip] [data-submit=addTGroup] input{min-width:0;flex:1}
+:root{--soft-gold:#e4bf79}
+:root:is([data-skin=paper],[data-skin=apple],[data-skin=cloud]){--soft-gold:#835016}
+:root:is([data-skin=dark],[data-skin=graphite],[data-skin=metal],[data-skin=milled]) :is(button.btn.primary,button.ic.primary,button.tp-mb,#modal .quick-clock button[aria-pressed=true]):not(.danger),
+:root :is(#modal .settings-root .settings-primary,.tile-h button.tile-add,button.primary[data-act=schedShow]){
+  --wash:13%;color:var(--soft-gold)!important;
+  border:1px solid color-mix(in srgb,var(--soft-gold) 43%,transparent)!important;
+  background:linear-gradient(165deg,color-mix(in srgb,var(--soft-gold) var(--wash),transparent),color-mix(in srgb,var(--soft-gold) 4%,transparent))!important;
+  box-shadow:none!important;text-shadow:none!important;
+  transition:background-color .18s,border-color .18s,filter .18s
+}
+:root button:is(.primary,.tile-add,.settings-primary,.tp-mb):enabled:is(:hover,:focus-visible){--wash:21%}
+:root button:is(.primary,.tile-add,.settings-primary,.tp-mb):enabled:active{--wash:30%}
 </style>
 <div class="app">
   <header class="top">
+    <button class="ic home-back" data-act="homeGrid" aria-label="К плиткам" hidden></button>
     <div class="brand">Планер<time id="clock"></time><span id="cnt" data-act="goCal" title="Перейти в календарь"></span></div>
     <span class="status" id="status"></span>
     <div class="top-actions">
@@ -2062,6 +2092,7 @@ const IC={
 };
 const ic=(n,s=14,w=1.8)=>`<svg viewBox="0 0 16 16" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="${n}">${IC[n]}</svg>`;
 $('.gear').innerHTML=ic('gear',16,1.5);
+$('.home-back').innerHTML=ic('l',20,2);
 
 const blurOn=k=>{const p=S.prefs.find(x=>x.id==='blur');return !!(p&&p.m&&p.m[k])};
 function blurBtn(k,txt){
@@ -2408,7 +2439,7 @@ function tileShell(t,m){
   const infoText=Array.isArray(info)?info.join(' · '):info;
   const infoHtml=Array.isArray(info)?`<span class="tile-counters${blurred?' blur':''}" title="${esc(infoText)}">${info.map(item=>`<span>${esc(item)}</span>`).join('')}</span>`:
     info?`<span${blurred?' class="blur"':''} title="${esc(info)}">${esc(info)}</span>`:'';
-  return `<section class="tile${full?' full':''}" data-tile="${t.id}" data-m="${m}">
+  return `<section class="tile${full?' full':''}" data-tile="${t.id}" data-m="${m}" data-section="${full?esc(ui.sub[t.id]||''):''}">
     <header class="tile-h" ${full?'':`data-act="open" data-id="${t.id}"`}>
       <div class="tile-head-row">
         <h2 title="${esc(t.title)}">${esc(t.title)}</h2>
@@ -2431,7 +2462,7 @@ let mobileView=false;
 const PHONE={get matches(){return mobileView||compactScreen.matches}};
 compactScreen.addEventListener('change',()=>{
   if(compactScreen.matches)mobileView=false;
-  else if(!ui.modal)ui.open=null;
+  else if(!ui.modal&&!gridMode())ui.open=null;
   scheduleRender();
 });
 const PHONE_TABS=['day','sched','dela','habits','spend'];
@@ -2459,6 +2490,15 @@ function phoneOrder(){
   base.forEach(id=>{if(all.includes(id)&&!s.includes(id))s.push(id)});
   const hid=((p&&p.hidden)||[]).filter(id=>id!=='day'&&all.includes(id));
   return {vis:s.filter(id=>!hid.includes(id)),hid:s.filter(id=>hid.includes(id))};
+}
+const gridMode=()=>S.prefs.some(p=>p.id==='homeGrid'&&p.enabled);
+function homeOrder(){
+  const all=['day',...DEFSLOTS].filter(tileById);
+  const saved=S.prefs.find(p=>p.id==='gridOrder')?.slots||[];
+  return [...new Set([...saved,...all])].filter(id=>all.includes(id));
+}
+function homeTiles(){
+  return '<div class="home-tiles" data-scroll="home-tiles">'+homeOrder().map(id=>`<button type="button" class="home-tile" data-act="open" data-id="${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TABIC[id]||''}</svg><span>${esc(TABLBL[id]||tileById(id).title)}</span></button>`).join('')+'</div>';
 }
 function phoneTabIds(){return phoneOrder().vis}
 function phoneTabbar(){
@@ -2510,11 +2550,27 @@ function renderModal(mount){
   renderedModal=ui.modal;renderedModalMarkup=markup;
 }
 
+const scrollMemory=new Map();
+let displayedGrid=false,scrollOwner='';
+function scrollKey(el){
+  const tile=el.closest('.tile');
+  return tile?tile.dataset.tile+'/'+tile.dataset.m+'/'+(tile.dataset.section||'')+'/'+(el.dataset.hkey||el.dataset.scroll):el.dataset.scroll;
+}
 function render(){
   applySkin();
+  const grid=gridMode();
+  if(displayedGrid!==grid){ui.open=null;ui.swapSel=null;displayedGrid=grid}
+  const owner=SYNC.uid||'guest';
+  if(owner!==scrollOwner){scrollMemory.clear();scrollOwner=owner}
+  else for(const el of $$('.tile [data-scroll],.home-tiles')){
+    const key=scrollKey(el);
+    if(el.scrollLeft||el.scrollTop||el.matches('.hscroll'))scrollMemory.set(key,[el.scrollLeft,el.scrollTop]);
+    else scrollMemory.delete(key);
+  }
   const ae=document.activeElement;
   const focus=ae&&ae.id?{id:ae.id,s:ae.selectionStart,e:ae.selectionEnd}:null;
-  const scr={};$$('[data-scroll]').forEach(el=>scr[el.dataset.scroll]=[el.scrollLeft,el.scrollTop]);
+  const scr={};
+  for(const el of $$('[data-scroll]'))if(!el.closest('.tile,.home-tiles'))scr[el.dataset.scroll]=[el.scrollLeft,el.scrollTop];
   const t0=today();
   $('#clock').textContent=fmtDow(t0);
   const left=entriesOn(t0).filter(e=>!e.done&&!e.overdue&&(e.kind==='task'||e.kind==='sub'||e.kind==='workout')).length;
@@ -2531,7 +2587,12 @@ function render(){
   const viewButton=$('[data-act=mobileView]');
   viewButton.textContent=mobileView?'Вернуться на ПК':'Мобильный вид';
   const ov=$('#overlay');
-  if(ph){
+  document.body.classList.toggle('grid-mode',grid);
+  $('.home-back').hidden=!grid||!ui.open;
+  if(grid){
+    $('#grid').innerHTML=ui.open?tileShell(tileById(ui.open),'f'):homeTiles();
+    $('#tabbar').replaceChildren();ov.hidden=true;ov.replaceChildren();
+  }else if(ph){
     if(!ui.open)ui.open='day';
     $('#grid').innerHTML=tileShell(tileById(ui.open),'f');
     $('#tabbar').innerHTML=phoneTabbar();
@@ -2548,8 +2609,15 @@ function render(){
   document.dispatchEvent(new Event('planner-render'));
   updatePortionPreview();
 
-  $$('[data-scroll]').forEach(el=>{const p=scr[el.dataset.scroll];if(p){el.scrollLeft=p[0];el.scrollTop=p[1]}});
+  for(const el of $$('[data-scroll]')){
+    const p=scr[el.dataset.scroll];
+    if(p){el.scrollLeft=p[0];el.scrollTop=p[1]}
+  }
   if(typeof postRender==='function')postRender();
+  for(const el of $$('.tile [data-scroll],.home-tiles')){
+    const pos=scrollMemory.get(scrollKey(el));
+    if(pos){el.scrollTop=pos[1];el.scrollLeft=pos[0]}
+  }
   if(ui.focusModal){ui.focusModal=false;const af=$('#modal [data-af]');if(af){af.focus();return}}
   if(focus){const el=document.getElementById(focus.id);if(el&&document.activeElement!==el){el.focus({preventScroll:true});try{if(focus.s!=null)el.setSelectionRange(focus.s,focus.e)}catch(e){}}}
 }
@@ -2758,7 +2826,7 @@ acts.editSave=()=>{
 acts.mobileView=()=>{
   if(compactScreen.matches||ui.modal||ui.tpick)return;
   mobileView=!mobileView;
-  ui.open=mobileView?'day':null;
+  if(!gridMode())ui.open=mobileView?'day':null;
   flushRender();
 };
 document.addEventListener('click',e=>{
@@ -2865,7 +2933,7 @@ function tpSaved(id){
   const m=/^tk-(.+)-sch-time$/.exec(id);if(m&&typeof saveSched==='function')saveSched(m[1])}
 acts.tpClear=()=>{ui.drafts[ui.tpick.id]='';tpSaved(ui.tpick.id);ui.tpick=null;scheduleRender()};
 acts.tpBack=()=>{ui.tpick=null;scheduleRender()};
-acts.goCal=()=>{ui.selDay=today();ui.month=ymOf(today());ui.hc={};ui.open=PHONE.matches?'day':null;scheduleRender()};
+acts.goCal=()=>{ui.selDay=today();ui.month=ymOf(today());ui.hc={};ui.open=PHONE.matches||gridMode()?'day':null;scheduleRender()};
 acts.tab=el=>{ui.more=false;ui.hc={};ui.sub[el.dataset.id]=null;ui.open=el.dataset.id;scheduleRender()};
 acts.rowMore=el=>{const was=!!ui.rowOpen[el.dataset.id];ui.rowOpen=was?{}:{[el.dataset.id]:true};scheduleRender()};
 acts.calFull=()=>{
@@ -4038,6 +4106,36 @@ document.addEventListener('click',e=>{
   },true);
 })();
 
+// Back only on an unclaimed horizontal gesture outside controls and horizontal scrollers.
+(function(){
+  let swipe;
+  document.addEventListener('touchstart',e=>{
+    swipe=null;
+    if(!document.body.classList.contains('grid-mode')||!ui.open||ui.modal||ui.dragging||e.touches.length!==1||!e.target.closest('#grid .tile.full'))return;
+    if(e.target.closest('button,input,textarea,select,a,.calbox,.hwrap,.hdiv,.sub-resize,[data-notes-resize],.note-composer,[data-swipe],[data-press]'))return;
+    for(let n=e.target;n&&n.id!=='grid';n=n.parentElement){
+      if(n.scrollWidth>n.clientWidth+1&&/auto|scroll/.test(getComputedStyle(n).overflowX))return;
+    }
+    const t=e.touches[0];
+    swipe={tile:ui.open,id:t.identifier,x:t.clientX,y:t.clientY,start:Date.now()};
+  },{passive:true});
+  document.addEventListener('touchmove',e=>{
+    if(!swipe)return;
+    const t=e.touches[0];
+    if(e.touches.length!==1||e.defaultPrevented||Math.abs(t.clientY-swipe.y)>30||t.clientX<swipe.x-12)swipe=null;
+  },{passive:true});
+  document.addEventListener('touchcancel',()=>{swipe=null});
+  document.addEventListener('touchend',e=>{
+    const a=swipe;swipe=null;
+    const t=e.changedTouches[0];
+    if(!a||!t||t.identifier!==a.id||a.tile!==ui.open||e.defaultPrevented||ui.dragging||ui.modal||Date.now()-a.start>750)return;
+    if(t.clientX-a.x>72&&Math.abs(t.clientY-a.y)<30){
+      if(e.cancelable)e.preventDefault();
+      blockGestureClick=true;acts.homeGrid();
+    }
+  },{passive:false});
+})();
+
 /* A pull keeps its original target until release, even if the UI changes. */
 (function(){
   let pull=null;
@@ -4057,7 +4155,7 @@ document.addEventListener('click',e=>{
     if(!PHONE.matches||ui.modal||e.touches.length!==1||hasTextSelection())return;
     const notes=ui.open==='notes'&&!ui.sub.notes;
     const tg=e.target,list=tg.closest('.loose-notes');
-    if(!tg.closest('#grid')||tg.closest('a,input,select,textarea,[contenteditable],.note-composer,[data-notes-resize],.hwrap,.st-b.scrollable,.sub-resize,.bub')||scrolledAncestor(tg))return;
+    if(tg.closest('.home-tiles')||!tg.closest('#grid')||tg.closest('a,input,select,textarea,[contenteditable],.note-composer,[data-notes-resize],.hwrap,.st-b.scrollable,.sub-resize,.bub')||scrolledAncestor(tg))return;
     if(!notes&&tg.closest('[data-note-text],.note-entry,.loose-notes'))return;
     if(notes&&ui.noteComposer)return;
     const target=notes?$('#grid [data-note-pull]'):$('.app');
@@ -4444,13 +4542,15 @@ function fitSubPreviews(){
 
 function subTile(tile,s,m){
   const d=SUBDEF[tile];
+  const sphere=tile==='goals'&&sphereById(S.mand.find(g=>g.id===s.key)?.sphere);
+  const mark=sphere?`<i class="goal-sphere" style="background-color:${esc(sphereColor(sphere.id))}" title="${esc(sphere.name)}" aria-label="${esc(sphere.name)}"></i>`:'';
   const pv=d.preview(s.key);const bk='s:'+tile+':'+s.key;
   const scrollable=SCROLLABLE_TILES.has(tile);
   const size=scrollable&&m==='f'?subCardSize(tile,s.key):0;
   const handles=scrollable&&m==='f'&&PHONE.matches?
     '<button type="button" tabindex="-1" class="sub-resize" data-edge="bottom" aria-label="Изменить высоту карточки"></button>':'';
   return `<div class="stile" role="button" tabindex="0"${finishAttr(s.finish)} data-palette style="${paletteVars(s,s.color)}${size?';--sub-card-height:'+size+'px':''}" data-act="${m==='c'?'subJump':'subOpen'}" data-tile="${tile}" data-key="${esc(s.key)}" ${tile==='dela'&&m==='f'&&!s.special?'data-sphere-sort':''}>
-    <i class="palette-edge" aria-hidden="true"></i><div class="st-h"><b>${esc(s.name)}</b><span class="st-n${blurOn(bk)?' blur':''}">${esc(d.badge(s.key))}</span>${blurBtn(bk)}</div>
+    <i class="palette-edge" aria-hidden="true"></i><div class="st-h"><b>${esc(s.name)}</b>${mark}<span class="st-n${blurOn(bk)?' blur':''}">${esc(d.badge(s.key))}</span>${blurBtn(bk)}</div>
     <div class="st-b${scrollable?' sub-preview':''}${blurOn(bk)?' blur':''}" ${scrollable?`data-scroll="preview-${tile}-${m}-${esc(s.key)}"`:''}>${pv.map(x=>x.divider?'<hr class="dela-divider">':`<div class="pv${x.done?' done':''}${x.imp?' imp':''}">${esc(x.t)}</div>`).join('')||'<div class="pv hint">пусто</div>'}</div>${handles}</div>`;
 }
 function subTilesView(tile,m){
@@ -4481,7 +4581,7 @@ function subView(tile,key){
   const editAttrs=`data-act="subEdit" data-tile="${tile}" data-key="${esc(key)}"`;
   const title=s.special?`<b>${esc(s.name)}</b>`:
     `<button type="button" class="category-title edit-title" ${editAttrs} aria-label="Изменить название и цвет: ${esc(s.name)}">${esc(s.name)}</button>`;
-  return `<div class="subwrap"${finishAttr(s.finish)} data-palette style="${paletteVars(s,s.color)}"><div class="subhead">${title}<span class="sp"></span>${blurBtn(bk,1)}<button class="btn sm" data-act="subBack" data-tile="${tile}">${ic('l',12,2)} Назад</button></div><div class="subbody${blurOn(bk)?' blur':''}">${d.content(key)}</div>`;
+  return `<div class="subwrap"${finishAttr(s.finish)} data-palette style="${paletteVars(s,s.color)}"><div class="subhead">${title}<span class="sp"></span>${blurBtn(bk,1)}${tile==='trip'?`<button class="btn trip-back" aria-label="Назад" data-act="subBack" data-tile="trip">${ic('l',14,2.2)}</button>`:`<button class="btn sm" data-act="subBack" data-tile="${tile}">${ic('l',12,2)} Назад</button>`}</div><div class="subbody${blurOn(bk)?' blur':''}">${d.content(key)}</div>`;
 }
 function subsRender(tile,m){
   if(m==='f'&&ui.sub[tile])return subView(tile,ui.sub[tile]);
@@ -6556,6 +6656,11 @@ function renderHeaderTiles(){
   const el=$('#hdrtiles');if(!el)return;
   el.innerHTML=layoutSlots().slice(7).map(id=>{const t=tileById(id);return t?`<button class="btn sm htile" data-act="open" data-id="${id}">${esc(t.title)}</button>`:''}).join('');
 }
+acts.toggleHome=()=>{
+  store.put('prefs',{id:'homeGrid',enabled:!gridMode()});
+  ui.open=null;ui.swapSel=null;closeModal();
+};
+acts.homeGrid=()=>{if(gridMode()&&!ui.modal){ui.open=null;ui.more=false;scheduleRender()}};
 acts.openSettings=()=>{ui.swapSel=null;ui.setPage=null;openModal({type:'settings',wide:true,cls:'setmod'})};
 function slotCell(i,id){
   const t=tileById(id);
@@ -6596,6 +6701,9 @@ MODALS.settings=()=>{
   if(p==='firstHour')return firstHourSettings(back);
   if(p==='navigation')return `<div class="fr">${back}</div>`+plannerNavigation();
   const doneLayout=editorFooter({primary:true});
+  if(p==='layout'&&gridMode())return `<div class="fr">${back}</div><h3>Расположение плиток</h3>
+    <div class="hint">Нажми на две плитки, чтобы поменять их местами.</div>
+    <div class="home-order">${homeOrder().map((id,i)=>slotCell(i,id)).join('')}</div>${doneLayout}`;
   if(p==='layout'&&PHONE.matches){
     const {vis,hid}=phoneOrder();
     const row=(id,i,hidden)=>{const t=tileById(id);return `<div class="phrow"><button class="slot${!hidden&&ui.swapSel===i?' sel':''}" data-act="${hidden?'noop':'phSlotPick'}" data-i="${i}"><small>${hidden?'·':i+1}</small>${esc(t?t.title:id)}</button>${id==='day'?'':`<button class="btn sm" data-act="${hidden?'phShow':'phHide'}" data-id="${id}">${hidden?'Вернуть':'Скрыть'}</button>`}</div>`};
@@ -6626,6 +6734,7 @@ MODALS.settings=()=>{
     <button class="setrow settings-primary" data-act="backupSave"><span>Сохранить копию</span></button>
     <button class="setrow settings-primary" data-act="backupLoad"><span>Загрузить копию</span></button>
     </button>
+    <button class="setrow" data-act="toggleHome" aria-pressed="${gridMode()}"><span>Поменять вид</span><small>${gridMode()?'Сетка':'Обычный'}</small>${ic('r',14,2)}</button>
     <button class="setrow" data-act="setPage" data-p="layout"><span>Расположение плиток</span><small>перестановка плиток</small>${ic('r',14,2)}</button>
     <button class="setrow" data-act="setPage" data-p="navigation"><span>Навигация по планеру</span>${ic('r',14,2)}</button>
     <button class="setrow" data-act="setPage" data-p="skin"><span>Дизайн</span><small>${SKINS.find(k=>k.id===curSkin()).name}</small>${ic('r',14,2)}</button>
@@ -6640,8 +6749,8 @@ acts.blur=el=>{
 };
 function swapSlots(a,b){
   if(a===b||a==null||b==null)return;
-  const s=layoutSlots();[s[a],s[b]]=[s[b],s[a]];
-  store.put('prefs',{id:'layout',slots:s});
+  const s=gridMode()?homeOrder():layoutSlots();[s[a],s[b]]=[s[b],s[a]];
+  store.put('prefs',{id:gridMode()?'gridOrder':'layout',slots:s});
 }
 acts.slotPick=el=>{
   const i=+el.dataset.i;
@@ -8035,7 +8144,7 @@ const maintenance=(()=>{
   // A stored UID alone cannot open a notebook. Wait for a successful login or token refresh.
   const identity=()=>stale?'':!SYNC.rt?guest:SYNC.on&&SYNC.tok&&SYNC.uid?'uid:'+SYNC.uid:'';
   const allowed=()=>!!scope&&scope===identity();
-  function stopVoice(text){
+  function stopVoice(text,ended=false){
     const session=voice;
     if(!session)return;
     voice=null;
@@ -8044,7 +8153,7 @@ const maintenance=(()=>{
     r.onresult=r.onerror=r.onnomatch=r.onend=null;
     // A pending permission prompt may start recognition after the panel has closed.
     r.onstart=()=>{try{r.abort()}catch{}};
-    try{r.abort()}catch{try{r.stop()}catch{}}
+    if(!ended)try{r.abort()}catch{try{r.stop()}catch{}}
     const field=panel.querySelector('textarea'),mic=panel.querySelector('[data-op=mic]');
     if(field&&words)field.value+=(field.value?' ':'')+words;
     if(mic){mic.textContent='Микрофон';mic.classList.remove('danger')}
@@ -8053,8 +8162,8 @@ const maintenance=(()=>{
     if(text)message(text);
   }
   const interrupt=()=>stopVoice('Диктовка остановлена.');
-  // A Safari permission prompt can blur the window before recognition starts.
-  window.addEventListener('blur',()=>{if(voice?.started)interrupt()});
+  // Safari can blur the page while activating the microphone. Page hiding still stops capture.
+  window.addEventListener('blur',()=>{if(voice?.started&&!voice.nativeSafari)interrupt()});
   window.addEventListener('pagehide',interrupt);
   function finishVoice(){
     const session=voice;
@@ -8319,13 +8428,6 @@ const maintenance=(()=>{
     stopVoice();panel.className=mini?'remark-pop':'remark-panel';
     panel.innerHTML=mini?markup:'<div class="tile-head-row"><h2>Доработки</h2><button class="btn danger" data-op="stop" hidden>Стоп</button><button class="ic" aria-label="Закрыть" data-op="close">'+ic('x',16)+'</button></div>'+markup+'<div role="status" class="hint"></div>';
     if(!mini){
-      if(panel.querySelector('textarea')){
-        const bar=panel.firstElementChild;
-        bar.classList.add('remark-edit');
-        bar.querySelector('[data-op=close]').remove();
-        bar.insertAdjacentHTML('afterbegin',button('cancel','Отмена'));
-        bar.insertAdjacentHTML('beforeend',button('save','Сохранить',true));
-      }
       const info=document.createElement('small');info.className='hint';
       info.dataset.syncNote='';panel.firstElementChild.after(info);refreshNotice();
     }
@@ -8362,16 +8464,17 @@ const maintenance=(()=>{
   function edit(note){
     current=note;place=note?.place||place;
     shots=imagesOf(note);encoding=false;
-    show('<div class="hint">'+esc(place.route)+'</div><textarea maxlength="8000" aria-label="Текст замечания" placeholder="Что нужно изменить?">'+esc(note?.text||'')+'</textarea>'+assistantInfo(note)+
+    show('<div class="hint">'+esc(place.route)+'</div><textarea maxlength="8000" aria-label="Текст замечания" placeholder="Что нужно изменить?">'+esc(note?.text||'')+'</textarea>'+
       '<div class="remark-row">'+button('mic','Микрофон')+(note?'<select aria-label="Статус">'+Object.entries(labels).map(([v,t])=>'<option value="'+v+'"'+(note.status===v?' selected':'')+'>'+t+'</option>').join('')+'</select>':'')+'</div>'+
       '<input type="file" accept="image/png,image/jpeg,image/webp" multiple hidden id="remark-file">'+
       '<div class="remark-row">'+button('attach','Прикрепить скрин')+'</div>'+
-      '<div class="shots"></div>'+
+      '<div class="shots"></div>'+assistantInfo(note)+
       (note?'<small class="hint">ID '+esc(note.id)+' · Готово — в архив после проверки публикации. Для возврата выбери «Новое».</small>':'')+
       '<div class="remark-row">'+button('back','К месту')+button('list','Список')+'</div>'+
+      '<div class="remark-row">'+button('cancel','Отмена')+button('save','Сохранить',true)+'</div>'+
       (note&&note.status!=='done'?'<button type="button" class="remark-delete" data-op="remove">Удалить</button>':''));
     renderShot();
-    if(!PHONE.matches)panel.querySelector('textarea').focus();
+    panel.querySelector('textarea').focus();
   }
   function imagesOf(note){
     return [note?.screenshot,...(Array.isArray(note?.extraScreenshots)?note.extraScreenshots:[])].filter(Boolean);
@@ -8442,7 +8545,7 @@ const maintenance=(()=>{
         if(r.processLocally!==true){message(unavailable);return}
       }else if(!native){message(unavailable);return}
       field.blur();
-      const session=voice={r,words:'',timer:null};
+      const session=voice={r,words:'',timer:null,nativeSafari:!!native};
       const alive=()=>voice===session;
       const limit=(ms,text)=>{
         clearTimeout(session.timer);
@@ -8467,11 +8570,11 @@ const maintenance=(()=>{
       r.onnomatch=()=>{if(alive())stopVoice('Не удалось разобрать речь. '+fallback)};
       r.onerror=e=>{
         if(!alive())return;
-        if(e.error==='language-not-supported'){stopVoice('Локальное распознавание русского языка недоступно. '+fallback);return}
+        if(e.error==='language-not-supported'){stopVoice('Локальное распознавание русского языка недоступно. '+fallback,true);return}
         const denied=['not-allowed','service-not-allowed'].includes(e.error);
-        stopVoice((denied?'Нет разрешения на микрофон. ':'Распознавание недоступно. ')+fallback);
+        stopVoice((denied?'Нет разрешения на микрофон. ':'Распознавание недоступно. ')+fallback,true);
       };
-      r.onend=()=>{if(alive())stopVoice(session.words?'Проверь распознанный текст.':fallback)};
+      r.onend=()=>{if(alive())stopVoice(session.words?'Проверь распознанный текст.':'Диктовка завершилась без текста. '+fallback,true)};
       mic.textContent='Стоп';mic.classList.add('danger');
       panel.querySelector('[data-op=stop]').hidden=false;
       message('Запускаю микрофон…');limit(8000,'Микрофон не ответил.');
