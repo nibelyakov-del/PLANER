@@ -1842,6 +1842,7 @@ body.can-remark :is(.tile,.top,.tabbar,.modal){-webkit-touch-callout:none}
 #maintenance textarea{min-height:145px;resize:vertical;padding:10px;font-size:16px}
 #maintenance .remark-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 #maintenance .remark-row>*{flex:1;min-width:max-content}
+#maintenance [data-op=new]{gap:var(--control-gap)}
 #maintenance .setrow span{white-space:pre-wrap;min-width:0}
 #maintenance [role=status]:empty{display:none}
 .remark-target{outline:2px solid var(--accent)!important;outline-offset:-2px}
@@ -2011,9 +2012,8 @@ body.grid-mode #grid{position:relative;display:block;min-height:0;overflow:hidde
 :root{--action-text:var(--accent)}
 :root:is([data-skin=cloud],[data-skin=apple]){--action-text:color-mix(in srgb,var(--accent) 74%,var(--fg))}
 :root #modal .settings-root [data-maintenance]{border:1px solid color-mix(in srgb,var(--accent) 50%,transparent)}
-:root #modal .settings-root [data-act=toggleHome] small{color:inherit}
 :root :is(button.btn.primary,button.ic.primary,button.tp-mb,#modal .quick-clock button[aria-pressed=true],
-  #modal .settings-root .settings-primary,#modal .settings-root [data-act=toggleHome],
+  #modal .settings-root .settings-primary,
   .tile-h button.tile-add,button.datebtn,#cnt:not(.zero),.subscription-row>.chk.on):not(.danger){
   --wash:13%;color:var(--action-text)!important;
   border:1px solid color-mix(in srgb,var(--accent) 43%,transparent)!important;
@@ -6780,7 +6780,7 @@ MODALS.settings=()=>{
     <button class="setrow settings-primary" data-act="backupSave"><span>Сохранить копию</span></button>
     <button class="setrow settings-primary" data-act="backupLoad"><span>Загрузить копию</span></button>
     </button>
-    <button class="setrow" data-act="toggleHome" aria-pressed="${gridMode()}"><span>Поменять вид</span><small>${gridMode()?'Сетка':'Обычный'}</small>${ic('r',14,2)}</button>
+    <button class="setrow settings-primary" data-act="toggleHome" aria-pressed="${gridMode()}"><span>Поменять вид</span></button>
     <button class="setrow" data-act="setPage" data-p="layout"><span>Расположение плиток</span><small>перестановка плиток</small>${ic('r',14,2)}</button>
     <button class="setrow" data-act="setPage" data-p="navigation"><span>Навигация по планеру</span>${ic('r',14,2)}</button>
     <button class="setrow" data-act="setPage" data-p="skin"><span>Дизайн</span><small>${SKINS.find(k=>k.id===curSkin()).name}</small>${ic('r',14,2)}</button>
@@ -8214,11 +8214,11 @@ const maintenance=(()=>{
   function finishVoice(){
     const session=voice;
     if(!session||session.stopping)return;
-    if(session.nativeSafari){stopVoice('Диктовка остановлена.');return}
+    if(session.nativeSafari&&!session.singleResult){stopVoice('Диктовка остановлена.');return}
     session.stopping=true;
     clearTimeout(session.timer);
     message('Завершаю диктовку…');
-    // stop(), unlike abort(), allows the last interim result to become final.
+    // Let recognition deliver its final result before releasing the session.
     session.timer=setTimeout(()=>{if(voice===session)interrupt()},2200);
     try{session.r.stop()}catch{interrupt()}
   }
@@ -8503,7 +8503,7 @@ const maintenance=(()=>{
       rows=next.sort((a,b)=>b.updated-a.updated);
       if(refresh)syncNotes();
       const visible=rows.map((n,i)=>({n,i})).filter(({n})=>(n.status==='done')===archive);
-      show('<div class="remark-row">'+button('new','+ Заметка',true)+button('archive',archive?'Активные':'Архив ('+rows.filter(n=>n.status==='done').length+')')+(rows.length?button('export','Скачать для Codex'):'')+'</div>'+(rows.length?'<p class="hint">Файл содержит все заметки и места нажатий. Проверь его перед отправкой и прикрепи к чату вручную.</p>':'')+
+      show('<div class="remark-row"><button type="button" class="btn primary" data-op="new">'+ic('plus',14,2)+'<span>Заметка</span></button>'+button('archive',archive?'Активные':'Архив ('+rows.filter(n=>n.status==='done').length+')')+(rows.length?button('export','Скачать для Codex'):'')+'</div>'+(rows.length?'<p class="hint">Файл содержит все заметки и места нажатий. Проверь его перед отправкой и прикрепи к чату вручную.</p>':'')+
         (visible.map(({n,i})=>'<button class="setrow" data-op="edit" data-note-id="'+esc(n.id)+'" data-index="'+i+'"><span><small>'+(rows.some(other=>other!==n&&other.id===n.id)?'Версия · ':'')+esc(labels[n.status])+' · '+esc(n.place.route)+'</small><br>'+esc(n.text)+assistantInfo(n)+'</span></button>').join('')||(archive?'<p>Архив пуст.</p>':'<p>Удерживай нужное место 3 секунды, чтобы привязать заметку.</p>')));
     }catch{if(ticket===view&&panel.open)show('<p>Не удалось загрузить замечания.</p>'+button('list','Повторить'))}
   }
@@ -8585,6 +8585,7 @@ const maintenance=(()=>{
     const fallback=standalone?'Открой планер в Safari и повтори диктовку.':'Можно ввести текст вручную.';
     const Engine=window.SpeechRecognition||window.webkitSpeechRecognition;
     const native=safari&&!!Engine;
+    const singleResult=native&&(/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
     const unavailable='Браузер не поддерживает локальную диктовку. Аудио не отправлено. '+fallback;
     if(!Engine){message(unavailable);return}
     try{
@@ -8593,23 +8594,36 @@ const maintenance=(()=>{
         r.processLocally=true;
         if(r.processLocally!==true){message(unavailable);return}
       }else if(!native||Engine!==window.webkitSpeechRecognition){message(unavailable);return}
-      // Safari's original one-utterance path keeps textarea focus through start.
+      // Keep focus on the editor for Safari.
       if(!native)field.blur();
-      const session=voice={r,words:'',timer:null,nativeSafari:!!native};
+      const session=voice={r,words:'',timer:null,nativeSafari:native,singleResult};
       const alive=()=>voice===session;
       const limit=(ms,text)=>{
         clearTimeout(session.timer);
         session.timer=setTimeout(()=>{if(alive())stopVoice(text+' '+fallback)},ms);
       };
-      r.lang='ru-RU';r.interimResults=true;r.continuous=!native;
+      r.lang='ru-RU';r.interimResults=!singleResult;r.continuous=!native;
       r.onstart=()=>{
         if(!alive()){try{r.abort()}catch{}return}
         session.started=true;
-        if(native){message('Слушаю…');limit(30000,'Диктовка остановлена через 30 секунд.');return}
-        if(!session.stopping){message('Слушаю…');limit(60000,'Диктовка остановлена после паузы.')}
+        if(session.stopping)return;
+        message('Слушаю…');
+        if(native)limit(30000,'Диктовка остановлена через 30 секунд.');
+        else limit(60000,'Диктовка остановлена после паузы.');
       };
       r.onresult=e=>{
         if(!alive())return;
+        if(singleResult){
+          // Original iOS flow: commit the changed final result immediately.
+          // Recognition ends naturally or through stop(), never abort on result.
+          const index=e.resultIndex??0,part=e.results[index];
+          const text=part?.[0]?.transcript;
+          if(!text||part.isFinal===false||index<=(session.lastResult??-1))return;
+          session.lastResult=index;
+          field.value+=(field.value?' ':'')+text;
+          message('Проверь распознанный текст.');
+          return;
+        }
         if(native){
           const parts=Array.from(e.results);
           session.words=parts.map(x=>x[0]?.transcript||'').join(' ').trim();
@@ -8632,7 +8646,17 @@ const maintenance=(()=>{
         const denied=['not-allowed','service-not-allowed'].includes(e.error);
         stopVoice((denied?'Нет разрешения на микрофон. ':'Распознавание недоступно. ')+fallback,true);
       };
-      r.onend=()=>{if(alive())stopVoice(session.words?'Проверь распознанный текст.':'Диктовка завершилась без текста. '+fallback,true)};
+      r.onend=()=>{
+        if(!alive())return;
+        const received=session.lastResult!=null||session.words;
+        stopVoice(received?'Проверь распознанный текст.':'Диктовка завершилась без текста. '+fallback,true);
+      };
+      if(singleResult){
+        limit(8000,'Микрофон не ответил.');
+        r.start();
+        if(alive()){mic.textContent='Остановить';message('Слушаю…')}
+        return;
+      }
       mic.textContent='Стоп';mic.classList.add('danger');
       panel.querySelector('[data-op=stop]').hidden=false;
       message('Запускаю микрофон…');limit(8000,'Микрофон не ответил.');
