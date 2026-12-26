@@ -1,0 +1,17 @@
+// Merge this match into the existing /databases/{database}/documents block.
+// Do not replace the application's other rules.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /plannerNotebooks/{user}/entries/{revision} {
+      function ownNotebook() {
+        return request.auth != null && request.auth.uid == user;
+      }
+      allow read: if ownNotebook();
+      allow create: if ownNotebook() && revision.matches('[a-zA-Z0-9_-]{1,128}')
+        && request.resource.data.keys().hasOnly(['payload'])
+        && request.resource.data.payload is string
+        && request.resource.data.payload.size() <= 64000;
+    }
+  }
+}

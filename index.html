@@ -839,7 +839,7 @@ body{background-image:var(--bgimg,none);background-attachment:fixed}
 :root[data-skin=paper] .btn.primary{background:var(--accent);color:#fff}
 :root[data-skin=paper] .modal{box-shadow:4px 6px 0 rgba(120,90,40,.25)}
 
-/* Облако: цвет категории плавным фейдом сверху вниз вместо полоски */
+/* Облако: цвет сферы плавным фейдом сверху вниз вместо полоски */
 :root[data-skin=cloud] .stile[data-palette]{--cap:1px;border-top-width:1px;
   --palette-wash:linear-gradient(180deg,color-mix(in srgb,var(--c,#8b6cf0) calc(var(--paint-alpha,1)*24%),transparent) 0%,color-mix(in srgb,var(--c,#8b6cf0) calc(var(--paint-alpha,1)*7%),transparent) 32%,rgba(255,255,255,.78) 100%)}
 @media (hover:hover) and (pointer:fine){
@@ -1046,7 +1046,7 @@ input[data-combo]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://
 .phone .modal-wrap:has(.modal.setmod){place-items:center;padding:14px}
 .phone .modal.setmod,.phone .modal.wide.setmod{width:100%;height:auto;max-height:84%;border-radius:18px;border:1px solid var(--line);padding:16px}
 .modal .mx,.modal .mx:focus,.modal .mx:focus-visible{outline:none;box-shadow:none;border-color:transparent;background:transparent}
-/* внутри категории */
+/* внутри сферы */
 .subwrap{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;box-sizing:border-box;border:2px solid var(--c,var(--line));border-radius:14px;padding:10px}
 .subhead{flex-wrap:nowrap}
 .subhead>b{font-size:15px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1842,6 +1842,32 @@ body.can-remark :is(.tile,.top,.tabbar,.modal){-webkit-touch-callout:none}
 #maintenance .setrow span{white-space:pre-wrap;min-width:0}
 #maintenance [role=status]:empty{display:none}
 .remark-target{outline:2px solid var(--accent)!important;outline-offset:-2px}
+.daytile .agenda-row.crow.open{height:auto!important;max-height:none!important}
+.daytile .crow.open :is(.agenda-main,.task-line,.record-title){height:auto!important;max-height:none!important;white-space:normal!important;overflow-wrap:anywhere!important;overflow:visible!important;text-overflow:clip!important;min-width:0!important}
+.daytile .crow.open .task-line{width:100%;flex-wrap:wrap}
+.daytile .crow.open .record-title{flex:1 1 80%;white-space:pre-wrap!important}
+.daytile .calendar-actions:not(.agenda-row>*){display:flex;justify-content:flex-end;gap:var(--field-gap)}
+
+#modal .modal:is([data-mode=noteEdit],[data-mode=noteNew]){
+ position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;display:flex;flex-direction:column;border-radius:0
+}
+#modal .modal .note-form{display:flex;flex-direction:column;flex:1;min-height:180px}
+#modal .modal .note-form textarea{flex:1;min-height:90px;resize:none}
+#tn .task-footer{justify-content:space-between}
+#tn .task-footer button{flex:none}
+.daybox>.subscription-dock{flex:none;max-height:35%;overflow:auto;border-top:1px solid var(--line2);margin-top:auto}
+.daybox:has(>.subscription-dock)>.daylist{display:flex;flex-direction:column;min-height:60px;flex:1;overflow:auto}
+.daybox>.daylist>*{flex-shrink:0}
+#maintenance .remark-row:has([data-op=mic]:only-child){display:flex}
+body.mobile-view{--device-width:412px;width:var(--device-width);margin-inline:auto}
+.mobile-view :is(.modal-wrap,#modal .modal[data-mode=noteEdit],#modal .modal[data-mode=noteNew]){
+  width:var(--device-width);margin-inline:auto
+}
+.mobile-view #maintenance{max-width:calc(var(--device-width) - 24px)}
+.mobile-view .top-actions .btn[data-act=mobileView]{
+  position:fixed;top:12px;left:calc(50% + var(--device-width)/2 + 8px);
+  display:inline-flex;z-index:31;padding-inline:8px;font-size:12px
+}
 </style>
 <div class="app">
   <header class="top">
@@ -1849,6 +1875,7 @@ body.can-remark :is(.tile,.top,.tabbar,.modal){-webkit-touch-callout:none}
     <span class="status" id="status"></span>
     <div class="top-actions">
       <span class="hdr-tiles" id="hdrtiles"></span>
+      <button type="button" class="btn sm" data-act="mobileView">Мобильный вид</button>
       <button class="btn sm" data-act="backupSave">Сохранить копию</button>
       <button class="btn sm" data-act="backupLoad">Загрузить копию</button>
       <button class="ic gear" data-act="openSettings" aria-label="Настройки" title="Настройки: расположение плиток"></button>
@@ -1937,8 +1964,8 @@ const ui={buf:null,suppressTap:false,mandBlk:{},tpick:null,open:null,more:false,
   month:null,selDay:null,hMonth:null,histMonth:null,histDay:null,histSphere:'',histQ:'',
   place:'Зал',sub:{dela:null,spend:null,docs:null,training:null},migrated:false,hc:{},tg:{},swapSel:null,selDayLog:null,trTab:'prog',exSel:'',bodySel:'weight',docSphere:'',docQ:'',dragging:false,focusModal:false};
 
-const sphereById=id=>S.spheres.find(s=>s.id===id);
-const sphereColor=id=>sphereById(id)?.color||'var(--fg3)';
+const sphereById=id=>id&&(S.spheres.find(s=>s.id===id)||CATEGORY_COLLECTIONS.map(k=>S[k].find(c=>c.id===id)).find(Boolean));
+const sphereColor=id=>{const s=sphereById(id);return (s&&sphereByName(s.name)?.color)||s?.color||'var(--fg3)'};
 const sphereName=id=>sphereById(id)?.name||'';
 const CATEGORY_COLLECTIONS=['delacats','cats','dcats','tcats','notecats','trips'];
 const DELA_CATEGORY_SCHEMA='delaCategorySchema';
@@ -1972,7 +1999,7 @@ function ensureCategorySpheres(){
 }
 function categorySphereId(category){
   if(!category)return null;
-  return category.sphere||sphereByName(category.name)?.id||null;
+  return sphereByName(category.name)?.id||category.sphere||category.id;
 }
 function categorySphere(collection,id){
   return categorySphereId(S[collection].find(x=>x.id===id));
@@ -1981,15 +2008,36 @@ function categoryColorSphere(collection,category){
   return CATEGORY_COLLECTIONS.includes(collection)&&category?sphereByName(category.name)||sphereById(category.sphere):null;
 }
 function categoryDisplayColor(collection,category){
-  return categoryColorSphere(collection,category)?.color||category?.color;
+  return categoryPalette(collection,category)?.color;
 }
 function categoryPalette(collection,category){
-  return categoryColorSphere(collection,category)||category;
+  if(!category||!CATEGORY_COLLECTIONS.includes(collection))return category;
+  const shared=categoryColorSphere(collection,category);
+  if(shared)return shared;
+  for(const key of CATEGORY_COLLECTIONS){
+    const same=S[key].find(c=>norm(c.name)===norm(category.name));
+    if(same?.color)return same;
+  }
+  return category;
 }
 function categoryFinish(collection,category){
   return normalizedFinish(categoryPalette(collection,category)?.finish);
 }
-const recordCategorySphere=(record,collection)=>record.sphere||(record.sphereCleared?null:categorySphere(collection,record.cat));
+const recordCategorySphere=(record,collection)=>categorySphere(collection,record.cat)||record.sphere||null;
+function uniqueSpheres(items){
+  const names=new Set();
+  return items.filter(item=>{
+    const key=norm(item.name);
+    if(!key)return true;
+    if(names.has(key))return false;
+    names.add(key);return true;
+  });
+}
+function sameGroup(coll,a,b){
+  if(a===b)return true;
+  const name=norm(S[coll].find(x=>x.id===a)?.name||'');
+  return !!name&&name===norm(S[coll].find(x=>x.id===b)?.name||'');
+}
 function resolveSphere(name){
   name=String(name||'').trim();if(!name)return null;
   const f=sphereByName(name);if(f)return f.id;
@@ -2251,8 +2299,14 @@ function modalHtml(){
   const inner=f(ui.modal);
   return `<div class="backdrop" ${ui.modal.type==='docView'?'data-act="mclose"':''}></div><div class="modal ${ui.modal.wide?'wide':''} ${ui.modal.cls||''}" data-scroll="modal" data-mode="${ui.modal.type}" role="dialog" aria-modal="true"${ui.modal.discard?' inert':''}>${swipeCloseStrip(true)}${inner}${swipeCloseStrip()}<button class="ic mx" data-act="mclose" aria-label="Закрыть">${ic('x',15)}</button></div>${ui.modal.discard?discardPrompt():''}`;
 }
-const PHONE=window.matchMedia('(max-width:700px)');
-PHONE.addEventListener('change',()=>scheduleRender());
+const compactScreen=window.matchMedia('(max-width:700px)');
+let mobileView=false;
+const PHONE={get matches(){return mobileView||compactScreen.matches}};
+compactScreen.addEventListener('change',()=>{
+  if(compactScreen.matches)mobileView=false;
+  else if(!ui.modal)ui.open=null;
+  scheduleRender();
+});
 const PHONE_TABS=['day','sched','dela','habits','spend'];
 const TABLBL={day:'Календарь',dela:'Дела',habits:'Привычки',spend:'Траты',insights:'Инсайды',training:'Тренировки',docs:'Документы',subs:'Подписки',goals:'Цели',trip:'Вещи',notes:'Заметки',bday:'Дни рожд.',sched:'График',cycle:'Цикл'};
 const TABIC={
@@ -2346,6 +2400,9 @@ function render(){
   const ph=PHONE.matches;
   const ck=$('#clock');if(ph){ck.dataset.act='calFull'}else delete ck.dataset.act;
   document.body.classList.toggle('phone',ph);
+  document.body.classList.toggle('mobile-view',mobileView);
+  const viewButton=$('[data-act=mobileView]');
+  viewButton.textContent=mobileView?'Вернуться на ПК':'Мобильный вид';
   const ov=$('#overlay');
   if(ph){
     if(!ui.open)ui.open='day';
@@ -2372,6 +2429,12 @@ function render(){
 
 /* ================= events ================= */
 const acts={},chg={},forms={};
+acts.mobileView=()=>{
+  if(compactScreen.matches||ui.modal||ui.tpick)return;
+  mobileView=!mobileView;
+  ui.open=mobileView?'day':null;
+  flushRender();
+};
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]');if(!el)return;
   const a=acts[el.dataset.act];if(!a)return;
@@ -2484,11 +2547,12 @@ function taskSphere(t){
   const shop=linkedShop(t);
   if(shop)return recordCategorySphere(shop,'cats');
   const goal=linkedMandala(t);
-  return goal?goal.sphere||null:t.sphere;
+  const local=t.delaCategory&&delaCategories().find(c=>c.id===t.delaCategory);
+  return goal?goal.sphere||null:local?(sphereByName(local.name)?.id||local.id):t.sphere;
 }
 // Older tasks used the sphere as their category. Keep that placement on upgrade.
 function taskCategory(task){
-  return Object.hasOwn(task,'delaCategory')?task.delaCategory:delaCategoryForSphere(taskSphere(task));
+  return delaCategoryForSphere(taskSphere(task))||delaCategoryId(task.delaCategory);
 }
 function ensureTaskCategories(link){
   for(const task of S.tasks){
@@ -2505,6 +2569,10 @@ function setShopSphere(id,sphere){
   ensureTaskCategories({kind:'shop',id});
   store.upd('shop',id,n=>{
     n.sphere=sphere;
+    if(sphere){
+      const name=sphereName(sphere);
+      if(name)n.cat=resolveCat('cats',{newcat:name});
+    }
     if(sphere)delete n.sphereCleared;
     else n.sphereCleared=true;
   });
@@ -2515,7 +2583,8 @@ function setTaskSphere(id,sphere){
   if(goal){setGoalSphere(goal.id,sphere);return}
   const shop=linkedShop(task);
   if(shop)setShopSphere(shop.id,sphere);
-  store.upd('tasks',id,n=>{n.sphere=sphere});
+  const placement=taskPlacement(sphereName(sphere));
+  store.upd('tasks',id,n=>Object.assign(n,placement));
 }
 function taskCreated(t){
   if(Number.isFinite(t.created))return t.created;
@@ -2760,18 +2829,18 @@ function calTaskRow(e,o,c){
   if(e.historyOnly)return `<div class="item record-line agenda-row done" data-history-task="${esc(e.id)}">
     <span class="time">${esc(e.time)}</span><span class="tw agenda-main"><span class="t record-title">${esc(e.title)}</span></span>
     <span class="agenda-end">${recordSphere(e.sphere)}</span></div>`;
-  const open=!!o.always||!!ui.rowOpen[e.id];
+  const open=!!ui.rowOpen[e.id];
   const when=o.showDate&&e.date&&e.date<today()?`<span class="when record-extra" hidden>${fmtShort(e.date)}</span>`:'';
   const buf=ui.buf&&ui.buf.id===e.id;
   const btns=`<div class="tbtns calendar-actions"><button class="btn sm primary" data-act="calDone" data-day="${o.viewDate||ui.selDay||today()}" data-id="${e.id}" title="${e.done?'Вернуть':'Сделано'}" aria-label="${e.done?'Вернуть':'Сделано'}">${ic(e.done?'undo':'check',17,2)}</button><button class="btn sm" data-act="postTomorrow" data-id="${e.id}" data-calendar-row title="Завтра" aria-label="Завтра">${ic('arr',17,2)}</button><button class="btn sm" data-act="calRemove" data-id="${e.id}" title="Убрать" aria-label="Убрать">${ic('out',17,2)}</button><button class="btn sm" data-act="editTask" data-day="${o.viewDate||ui.selDay||today()}" data-id="${e.id}" title="Изменить" aria-label="Изменить">${ic('edit',17,2)}</button>${e.contact?`<button class="btn sm" data-act="contactOpen" data-id="${e.id}" title="Связаться" aria-label="Связаться">${ic('chat',17,2)}</button>`:''}</div>`;
   const subsOpen=ui.calendarSubtasks.has(e.id);
   const subToggle=e.subs.length?`<button type="button" class="subtask-toggle" data-act="calendarSubtasks" data-id="${esc(e.id)}"
     aria-expanded="${subsOpen}" aria-label="${subsOpen?'Свернуть подзадачи':'Показать подзадачи'}">${ic('r',13,2)}</button>`:'';
-  const exp=(subsOpen?subsHtml(e,c):'')+(!o.always&&open?btns:'');
+  const exp=(subsOpen?subsHtml(e,c):'')+(open?btns:'');
   return `<div class="item crow record-line agenda-row${e.time?'':' nt'}${e.done?' done':''}${o.over?' over':''}${e.imp?' imp':''}${open?' open':''}${buf?' buf':''}" style="--c:${c}" data-act="taskTap" data-id="${e.id}" data-press="${e.id}">
     <span class="time">${e.time?esc(e.time):''}</span>
     <span class="tw agenda-main"><span class="task-line"><span class="t record-title" title="${esc(e.title)}">${esc(e.title)}</span>${subToggle}${when}${recordExtra(e.place,'place')}</span></span>
-    ${o.always?btns:''}<span class="agenda-end">${o.noSphere?'':taskSphereButton(e)}</span></div>${exp}`;
+    ${o.always&&!open?btns:''}<span class="agenda-end">${o.noSphere?'':taskSphereButton(e)}</span></div>${exp}`;
 }
 acts.calendarSubtasks=el=>{
   const id=el.dataset.id;
@@ -2878,7 +2947,7 @@ document.addEventListener('change',e=>{const b=e.target.closest&&e.target.closes
     anchor.setAttribute('aria-expanded','true');
     box=document.createElement('div');box.className='combo';
     box.innerHTML=options.map(s=>`<button type="button" class="co" data-id="${esc(s.id)}" data-v="${esc(s.id?s.name:'')}"><i${finishAttr(palette(s)?.finish)} style="background-color:${esc(color(s))};${esc(paletteVars(palette(s),color(s)))}"></i>${esc(s.name)}</button>`).join('')
-      ||'<div class="co hint">Категорий пока нет</div>';
+      ||'<div class="co hint">Сфер пока нет</div>';
     const r=target.getBoundingClientRect();
     const width=Math.min(innerWidth-16,Math.max(145,r.width));
     box.style.cssText=`left:${Math.max(8,Math.min(r.left,innerWidth-width-8))}px;top:${r.bottom+4}px;width:${width}px`;
@@ -2888,16 +2957,21 @@ document.addEventListener('change',e=>{const b=e.target.closest&&e.target.closes
   };
   const open=(target,query,select,mode,collection)=>{
     const available=collection?new Set(S[collection].map(categorySphereId)):null;
-    const list=S.spheres.filter(s=>(!available||available.has(s.id))&&(!query||norm(s.name).includes(query)));
+    const unique=new Map();
+    for(const s of [...S.spheres,...delaCategories(),...CATEGORY_COLLECTIONS.flatMap(k=>S[k])]){
+      const key=norm(s.name);
+      if(key&&!unique.has(key)&&(!available||available.has(s.id))&&(!query||key.includes(query)))unique.set(key,s);
+    }
+    const list=[...unique.values()];
     if(!list.length&&query){close();return}
-    const options=query?list:[{id:'',name:'Без сферы'},...list];
+    const options=(query||mode==='shop')?list:[{id:'',name:'Без сферы'},...list];
     show(target,options,select,mode,s=>sphereColor(s.id));
   };
   acts.noteCategoryPick=el=>{
     const editor=ui.noteComposer;
     if(!editor)return;
     if(anchor===el){close();return}
-    show(el,S.notecats,b=>{
+    show(el,uniqueSpheres(S.notecats),b=>{
       const category=S.notecats.find(n=>n.id===b.dataset.id);
       if(!category||ui.noteComposer!==editor)return;
       const field=$('#nq-text'),value=field?.value||'';
@@ -2927,11 +3001,11 @@ document.addEventListener('change',e=>{const b=e.target.closest&&e.target.closes
     if(anchor===el){close();return}
     const {id,collection}=el.dataset;
     open(el,'',b=>{
-      const sphere=b.dataset.id||null;
+      const sphere=resolveSphere(b.dataset.v);
       if(collection==='mand')setGoalSphere(id,sphere);
       else if(collection==='subs')store.upd(collection,id,record=>{record.sphere=sphere});
       else setTaskSphere(id,sphere);
-    },'row',el.closest('.tile')?.dataset.tile==='spend'?'cats':undefined);
+    },collection==='tasks'&&S.tasks.some(t=>t.id===id&&linkedShop(t))?'shop':'row',el.closest('.tile')?.dataset.tile==='spend'?'cats':undefined);
     if(el.matches(':focus-visible'))box?.querySelector('button').focus({preventScroll:true});
   };
   const isInput=t=>t.matches?.('input[data-combo=sph]');
@@ -3017,26 +3091,44 @@ function dayPanel(sel,t){
   const sr=schedRows(sel);if(sr)top.push(sr);
   if(sel<=t){const hp=habitPlate(sel);if(hp)top.push(hp)}
   const ents=entriesOn(sel);
-  const over=ents.filter(e=>e.overdue).concat(isToday?overdueList(t).filter(e=>e.kind!=='task'):[]);
-  const dl=a=>a.sort((x,y)=>(x.done?1:0)-(y.done?1:0)||byTime(x,y));
-  const rw=a=>dl(a).map(e=>entryRow(e,{cal:1,viewDate:sel,always:!PHONE.matches}));
-  const all=ents.filter(e=>!e.overdue);
-  const isT=e=>e.kind==='task';
+  if(isToday)ents.push(...overdueList(t).filter(e=>e.kind!=='task').map(e=>({...e,overdue:true})));
+  const sources=new Map(S.tasks.map(x=>[x.id,x.link]));
+  const purchases=new Map(S.shop.map(x=>[x.id,x]));
+  for(const x of S.shop)if(x.taskId&&!sources.get(x.taskId))sources.set(x.taskId,{kind:"shop",id:x.id});
+  const shown=new Set();
+  const buckets=new Map();
+  for(const e of ents){
+    const link=e.kind==='task'&&sources.get(e.id);
+    let key=e.kind;
+    if(link?.kind==='shop'&&purchases.has(link.id)){
+      if(shown.has(link.id))continue;
+      shown.add(link.id);key='shop';e.title=purchases.get(link.id).title;
+    }else if(link?.kind==='mandAction')key='gsub';
+    else if(link?.kind==='idea')key='idea';
+    else if(key==='task')key=e.done?'done':e.overdue?'over':'task';
+    else if(key==='sub')e.title=S.subs.find(x=>x.id===e.id)?.name||e.title;
+    if(!buckets.has(key))buckets.set(key,[]);
+    buckets.get(key).push(e);
+  }
+  const rowsFor=key=>(buckets.get(key)||[]).sort((a,b)=>Number(!!a.done)-Number(!!b.done)||byTime(a,b))
+    .map(e=>entryRow(e,{over:e.overdue,showDate:e.overdue,cal:1,viewDate:sel,always:!PHONE.matches}));
+
   const soon=isToday?S.docs.filter(d=>d.expires&&d.expires>t&&diffDays(t,d.expires)<=(d.remind??30)&&!d.hideRem):[];
+  const extras=dayExtras(sel,shown,new Set(soon.concat(buckets.get("doc")||[]).map(d=>d.id)));
   const soonRows=soon.sort((a,b)=>a.expires.localeCompare(b.expires)).map(d=>`<div class="item record-line agenda-row"><span class="time"></span><span class="tw agenda-main"><span class="t record-title">${esc(d.title)}</span></span><span class="r"><span class="pill warn">через ${diffDays(t,d.expires)} дн.</span><button class="btn sm" data-act="docHide" data-id="${d.id}">Скрыть</button></span><span class="agenda-end">${recordSphere(recordCategorySphere(d,'dcats'))}</span></div>`);
   const groups=[];
   const add=(label,rows,cls)=>{if(rows.length)groups.push(secHtml(label,rows,cls))};
-  const planned=rw(all.filter(e=>isT(e)&&!e.done));
-  if(planned.length)groups.push(`<div class="agenda-list">${planned.join('')}</div>`);
-  add('Цели',rw(all.filter(e=>e.kind==='gsub')));
-  add('Тренировки',rw(all.filter(e=>e.kind==='workout')));
-  add('План питания',foodPlanRows(sel));
-  add('Подписки',rw(all.filter(e=>e.kind==='sub')));
-  add('День рождения',rw(all.filter(e=>e.kind==='bday')));
-  add('Документы',rw(all.filter(e=>e.kind==='doc')).concat(soonRows));
-  add('Выполнено',rw(all.filter(e=>isT(e)&&e.done)));
-  if(sel<=t){const ex=dayExtras(sel);if(ex)groups.push(ex)}
-  const overRows=dl(over).map(e=>entryRow(e,{over:1,showDate:1,cal:1,viewDate:sel,always:!PHONE.matches}));
+  add('Дела',rowsFor('task'));
+  add('Цели',rowsFor('gsub'));
+  add('Тренировки',rowsFor('workout'));
+  add('Рацион',foodPlanRows(sel));
+  const dock=secHtml('Подписки',rowsFor('sub'));
+  add('Дни рождения',rowsFor('bday'));
+  add('Идеи / Мысли / Заметки',rowsFor('idea'));
+  add('Выполнено',rowsFor('done'));
+  add('Траты',rowsFor('shop').concat(extras.shop));
+  add('Чеки и документы',rowsFor('doc').concat(soonRows,extras.docs));
+  const overRows=rowsFor('over');
   const overHtml=overRows.length?secHtml('Просрочено',overRows,'over'):'';
   const topAll=top.concat(overHtml?[overHtml]:[]);
   h+=topAll.slice(0,top.length).join(DV);
@@ -3044,8 +3136,8 @@ function dayPanel(sel,t){
   h+=`<div class="overbox">${overHtml}</div><div class="daylist" data-scroll="daylist">`;
   if(topAll.length&&groups.length)h+=DV;
   h+=groups.join(DV);
-  if(!topAll.length&&!groups.length)h+=past?'<div class="empty">В этот день записей нет.</div>':`<div class="empty"><b>На этот день пусто.</b><br>Нажми «+» в шапке, чтобы добавить задачу.</div>`;
-  h+='</div>';
+  if(!dock&&!topAll.length&&!groups.length)h+=past?'<div class="empty">В этот день записей нет.</div>':`<div class="empty"><b>На этот день пусто.</b><br>Нажми «+» в шапке, чтобы добавить задачу.</div>`;
+  h+='</div>'+(dock?'<div class="subscription-dock">'+dock+'</div>':'');
   return h;
 }
 
@@ -3249,12 +3341,11 @@ MODALS.taskNew=m=>{
     <div class="fr"><label class="l">Дата${fld(fid,'date',{type:'date',value:m.date,req:1})}</label>
       <div class="l">Время (необязательно)${timeFld(fid,'time','')}</div></div>
     <div class="fr sphrow"><label class="l">Сфера${sphereField(sphereSel(fid,''))}</label>${impBox(`id="${fid}-imp" name="imp" data-draft`,imp)}</div>
-    ${taskCategoryField(fid,ui.drafts[fid+'-category'])}
     <label class="l">Подзадача (необязательно)${fld(fid,'sub',{type:'textarea',ph:'Текст подзадачи или заметка'})}</label>
     <label class="l">Место (необязательно)${fld(fid,'place',{ph:'Например: Студия, ул. Ленина 5'})}</label>
     ${contactBlock(fid,'')}
     ${repeatControls(fid)}
-    <div class="fr"><button type="button" class="btn primary" data-act="addTask">Добавить</button><button type="button" class="btn" data-act="mclose">Отмена</button></div></form>`;
+    <div class="fr task-footer"><button type="button" class="btn" data-act="mclose">Отмена</button><button type="button" class="btn primary" data-act="addTask">Добавить</button></div></form>`;
 };
 // Новую задачу сохраняет только явное нажатие кнопки.
 acts.addTask=el=>{
@@ -3266,7 +3357,7 @@ forms.addTask=(f,fd)=>{
   const title=(fd.title||'').trim();if(!title)return;
   if(!fd.date){toast('Нужна дата',1);return}
   const repeat=readRepeat(fd);if(repeat===false)return;
-  store.put('tasks',{id:uid(),created:Date.now(),title,repeat,date:fd.date,time:fd.time||'',sphere:resolveSphere(fd.sphere),delaCategory:delaCategoryId(fd.delaCategory),imp:fd.imp!==undefined,place:(fd.place||'').trim(),contact:(fd.contact||'').trim(),subs:(fd.sub||'').trim()?[{id:uid(),t:fd.sub.trim(),done:false}]:[],done:false});
+  store.put('tasks',{id:uid(),created:Date.now(),title,repeat,date:fd.date,time:fd.time||'',...taskPlacement(fd.sphere),imp:fd.imp!==undefined,place:(fd.place||'').trim(),contact:(fd.contact||'').trim(),subs:(fd.sub||'').trim()?[{id:uid(),t:fd.sub.trim(),done:false}]:[],done:false});
   // For a backdated open task, show it in today's overdue list immediately.
   const day=today();
   ui.selDay=fd.date<day?day:fd.date;ui.month=ymOf(ui.selDay);ui.wkOff=0;
@@ -3296,7 +3387,6 @@ MODALS.task=m=>{
   <label class="l">Название<input id="${fid}-title" data-chg="taskField" data-id="${t.id}" data-f="title" value="${esc(t.title)}" data-af></label>
   <div class="fr sphrow"><label class="l">${linkedMandala(t)?'Сфера цели':'Сфера'}${sphereField(`<input id="${fid}-sphere" data-combo="sph" autocomplete="off" data-chg="taskField" data-id="${t.id}" data-f="sphere" value="${esc(sphereName(taskSphere(t)))}">`)}</label>
     ${impBox(`id="${fid}-imp" data-chg="taskField" data-id="${t.id}" data-f="imp"`,!!t.imp)}</div>
-  ${taskCategoryField(fid,taskCategory(t),`data-chg="taskField" data-id="${esc(t.id)}" data-f="category"`)}
   <div class="sec"><div class="sec-h">Подзадачи<b>${(t.subs||[]).length}</b></div>
     ${(t.subs||[]).map(s=>taskSubtaskHtml(t,s,m.subtaskEdit===s.id)).join('')}
     <form class="qa-row" id="${fid}-sf" data-submit="addSubtask" data-id="${t.id}" style="margin-top:6px">${fld(fid+'-sf','t',{ph:'Новая подзадача…'})}<button class="btn" aria-label="Добавить подзадачу">${ic('plus',13,2.2)}</button></form></div>
@@ -3328,7 +3418,6 @@ chg.taskField=el=>{
     if(goal&&v.trim()){setMandActionText(goal.id,task.link.index,v.trim());return}
     store.upd('tasks',taskId,n=>{
       if(f==='title'){if(v.trim())n.title=v.trim()}
-      else if(f==='category')n.delaCategory=delaCategoryId(v);
       else if(f==='imp')n.imp=el.checked;
       else if(f==='place')n.place=v.trim();
       else if(f==='contact')n.contact=v.trim();
@@ -3818,7 +3907,9 @@ document.addEventListener('dragend',()=>{dragHab=null});
 const SUBDEF={};
 function subList(tile){
   const d=SUBDEF[tile];
-  const items=(tile==='dela'?delaCategories():S[d.coll]).slice().sort((a,b)=>(a.created||0)-(b.created||0))
+  const source=tile==='dela'?delaCategories():S[d.coll];
+  const grouped=CATEGORY_COLLECTIONS.includes(d.coll)&&tile!=='trip';
+  const items=(grouped?uniqueSpheres(source):source.slice()).sort((a,b)=>(a.created||0)-(b.created||0))
     .map(x=>{
       const sphere=tile==='goals'?sphereById(x.sphere):null;
       return {key:x.id,name:x.name,color:categoryDisplayColor(d.coll,x)||sphere?.color||PALETTE[0],finish:categoryFinish(d.coll,x),colorOpacity:categoryPalette(d.coll,x)?.colorOpacity,opened:x.opened||0};
@@ -4211,11 +4302,11 @@ acts.subDel=el=>{
   ask('sub-'+el.dataset.key,()=>{if(d.onDelete)d.onDelete(el.dataset.key);store.del(d.coll,el.dataset.key);ui.sub[el.dataset.tile]=null;closeModal()});
 };
 
-/* выбор категории в окне добавления (категории общие для плитки, создаются на лету) */
-function catSelect(fid,coll,value,label='Категория'){
-  const list=S[coll];
-  return `<div class="l">${label}<div class="fr"><select id="${fid}-cat" name="cat" data-draft style="flex:1">${list.map(c=>`<option value="${c.id}"${(ui.drafts[fid+'-cat']||value)===c.id?' selected':''}>${esc(c.name)}</option>`).join('')}<option value=""${!list.length?' selected':''}>— новая категория —</option></select>
-    <input id="${fid}-newcat" name="newcat" data-draft placeholder="Название новой категории" value="${esc(ui.drafts[fid+'-newcat']||'')}" style="flex:1"></div></div>`;
+/* выбор сферы в окне добавления (сферы общие для плитки, создаются на лету) */
+function catSelect(fid,coll,value,label='Сфера'){
+  const list=uniqueSpheres(S[coll]);
+  return `<div class="l">${label}<div class="fr"><select id="${fid}-cat" name="cat" data-draft style="flex:1">${list.map(c=>`<option value="${c.id}"${sameGroup(coll,ui.drafts[fid+'-cat']||value,c.id)?' selected':''}>${esc(c.name)}</option>`).join('')}<option value=""${!list.length?' selected':''}>— новая сфера —</option></select>
+    <input id="${fid}-newcat" name="newcat" data-draft placeholder="Название новой сферы" value="${esc(ui.drafts[fid+'-newcat']||'')}" style="flex:1"></div></div>`;
 }
 function resolveCat(coll,fd){
   const nn=(fd.newcat||'').trim();
@@ -4226,7 +4317,7 @@ function resolveCat(coll,fd){
     store.put(coll,it);return it.id;
   }
   if(fd.cat&&S[coll].some(x=>x.id===fd.cat))return fd.cat;
-  toast('Выбери категорию или напиши новую',1);return null;
+  toast('Выбери сферу или напиши новую',1);return null;
 }
 
 /* ===== Плитки «Идеи» и «Надо купить» ===== */
@@ -4321,7 +4412,7 @@ acts.ideaDel=el=>ask('idea-'+el.dataset.id,()=>{
 });
 
 
-/* ===== Плитка «Дела»: категории с общей палитрой сфер ===== */
+/* ===== Плитка «Дела»: сферы с общей палитрой сфер ===== */
 const NONE='_none',IMPORTANT='_important',COMPLETED_DELA='_completed-dela';
 const wasCompletedEarlier=t=>t.done&&(t.doneDate||t.date||'')<today();
 function delaTasks(key){
@@ -4360,17 +4451,17 @@ function deloForm(fid,key){
 forms.addDelo=(f,fd)=>{
   const title=(fd.title||'').trim();if(!title)return;
   const key=f.dataset.key;
-  store.put('tasks',{id:uid(),created:Date.now(),title,date:null,time:'',sphere:null,delaCategory:delaCategoryId(key),imp:false,place:'',subs:[],done:false});
+  store.put('tasks',{id:uid(),created:Date.now(),title,date:null,time:'',...taskPlacement(sphereName(delaCategoryId(key))),imp:false,place:'',subs:[],done:false});
   clearDrafts(f.id+'-');
 };
-SUBDEF.dela={tile:'dela',coll:'delacats',special:{key:NONE,label:'Без категории'},noun:'Категория',addLabel:'Новая категория',ph:'Например: Студия, Дом, Здоровье',
-  emptyTitle:'Категорий пока нет.',emptyText:'Нажми «Новая категория», чтобы создать первую.',
+SUBDEF.dela={tile:'dela',coll:'delacats',special:{key:NONE,label:'Без сферы'},noun:'Сфера',addLabel:'Новая сфера',ph:'Например: Студия, Дом, Здоровье',
+  emptyTitle:'Сфер пока нет.',emptyText:'Нажми «Новая сфера», чтобы создать первую.',
   colorHint:'Цвет сферы меняется везде: в календаре, документах, тратах.',
   badge:k=>String(delaTasks(k).filter(t=>k===COMPLETED_DELA||!t.done).length),
   preview:k=>delaRows(k,Infinity,t=>({t:t.title,done:t.done,imp:t.imp}),{divider:true}),
   content:k=>`${k===IMPORTANT||k===COMPLETED_DELA?'':deloForm('dl-'+k,k)}<div class="sphere-b">${delaRows(k,Infinity,deloRow,'<hr class="dela-divider">').join('')||'<div class="empty">Пока пусто.</div>'}</div>`,
   blockDelete:k=>S.tasks.some(t=>taskCategory(t)===k),
-  blockMsg:'В этой категории есть дела. Сначала перенеси их в другую категорию.'};
+  blockMsg:'В этой сфере есть дела. Сначала перенеси их в другую сферу.'};
 TILES.push({id:'dela',title:'Дела',add:['delaNew','Новое дело'],
   meta:()=>{
     const now=today(),last=addDays(now,2);
@@ -4388,11 +4479,17 @@ function delaCategoryForSphere(id){
   const sphere=sphereById(id);
   return sphere?delaCategories().find(c=>norm(c.name)===norm(sphere.name))?.id||null:null;
 }
-function taskCategoryField(fid,value,attrs='data-draft'){
-  return `<label class="l">Категория в делах<select id="${fid}-category" name="delaCategory" ${attrs}><option value="">Без категории</option>${delaCategories().map(s=>`<option value="${esc(s.id)}"${s.id===value?' selected':''}>${esc(s.name)}</option>`).join('')}</select></label>`;
+function taskPlacement(name){
+  const sphere=resolveSphere(name);
+  let delaCategory=delaCategoryForSphere(sphere);
+  if(sphere&&!delaCategory&&hasDelaCategories()){
+    const item=sphereById(sphere);
+    delaCategory=store.put('delacats',{...item,id:uid(),sphere,created:Date.now()}).id;
+  }
+  return {sphere,delaCategory};
 }
 acts.delaNew=()=>{
-  ui.drafts['dn-category']=ui.open==='dela'?delaCategoryId(ui.sub.dela):null;
+  ui.drafts['dn-sphere']=ui.open==='dela'?sphereName(delaCategoryId(ui.sub.dela)):'';
   openModal({type:'delaNew'});
 };
 MODALS.delaNew=()=>{
@@ -4400,8 +4497,7 @@ MODALS.delaNew=()=>{
   return `<h3>Новое дело</h3>
   <form id="${fid}" data-submit="addDeloM" style="display:flex;flex-direction:column;gap:12px">
     <label class="l">Дело${fld(fid,'title',{ph:'Что нужно сделать',req:1,af:1})}</label>
-    ${taskCategoryField(fid,ui.drafts[fid+'-category'])}
-    <div class="fr"><label class="l">Сфера (необязательно)<select id="${fid}-sphere" name="sphere" data-draft><option value="">Без сферы</option>${S.spheres.map(s=>`<option value="${s.id}"${ui.drafts[fid+'-sphere']===s.id?' selected':''}>${esc(s.name)}</option>`).join('')}</select></label>
+    <div class="fr"><label class="l">Сфера${sphereField(sphereSel(fid,''))}</label>
       <label class="l">Место${fld(fid,'place',{ph:'Адрес или название'})}</label></div>
     ${repeatControls(fid,{},today())}
     <div class="fr"><button class="btn primary">Добавить</button><button type="button" class="btn" data-act="mclose">Отмена</button></div></form>`;
@@ -4410,7 +4506,7 @@ forms.addDeloM=(f,fd)=>{
   const title=(fd.title||'').trim();if(!title)return;
   const repeat=readRepeat(fd);if(repeat===false)return;
   if(repeat&&!fmtDMY(fd.repeatStart)){toast('Выбери первый день повтора',1);return}
-  store.put('tasks',{id:uid(),created:Date.now(),title,repeat,date:repeat?fd.repeatStart:null,time:'',sphere:fd.sphere||null,delaCategory:delaCategoryId(fd.delaCategory),imp:false,place:(fd.place||'').trim(),subs:[],done:false});
+  store.put('tasks',{id:uid(),created:Date.now(),title,repeat,date:repeat?fd.repeatStart:null,time:'',...taskPlacement(fd.sphere),imp:false,place:(fd.place||'').trim(),subs:[],done:false});
   clearDrafts('dn-');closeModal();
 };
 
@@ -4476,11 +4572,11 @@ function centerHabits(){
 function postRender(){fitPlannerLines();fitSubPreviews();fitInsights();centerHabits();if(typeof centerWeek==='function')centerWeek()}
 window.addEventListener('resize',()=>scheduleRender());
 
-/* ===== Плитка «Траты»: подплитки = свои категории; внутри список покупок ===== */
+/* ===== Плитка «Траты»: подплитки = свои сферы; внутри список покупок ===== */
 const PRIORITY_SPEND='_priority-spend',SPEND_HISTORY='_spend-history';
 const purchaseDate=s=>s.doneDate||S.history.find(h=>h.id==='h-s-'+s.id)?.date||'';
 const archivedPurchase=s=>Boolean(s.done)&&purchaseDate(s)<today();
-const spendMatches=(s,cat)=>cat===PRIORITY_SPEND?Boolean(s.imp):s.cat===cat;
+const spendMatches=(s,cat)=>cat===PRIORITY_SPEND?Boolean(s.imp):sameGroup('cats',s.cat,cat);
 function spendItems(cat){
   if(cat===SPEND_HISTORY)return S.shop.filter(archivedPurchase)
     .sort((a,b)=>purchaseDate(b).localeCompare(purchaseDate(a))||(b.doneAt||0)-(a.doneAt||0));
@@ -4544,13 +4640,13 @@ function spendContent(cat){
     ${items.map(spendRow).join('')||(cat===PRIORITY_SPEND?'<div class="empty">Отметь трату кнопкой «!» в окне редактирования.</div>':'<div class="empty"><b>Здесь пусто.</b><br>Добавь позицию: название, ссылка, цена. Купил, отметил, и она уйдёт в историю.</div>')}
     <div class="total sticky-b"><span>К оплате: ${open.length} поз.</span><b>${rub(sum)}</b></div>`;
 }
-SUBDEF.spend={tile:'spend',coll:'cats',special:()=>S.subs.length?{key:SUBS,label:'Подписки',color:'var(--accent)'}:null,noun:'Категория',addLabel:'Новая категория',ph:'Например: Машина, Долги, Студия',
-  emptyTitle:'Категорий трат пока нет.',emptyText:'Нажми «+» в заголовке: например «Машина» или «Долги».',
+SUBDEF.spend={tile:'spend',coll:'cats',special:()=>S.subs.length?{key:SUBS,label:'Подписки',color:'var(--accent)'}:null,noun:'Сфера',addLabel:'Новая сфера',ph:'Например: Машина, Долги, Студия',
+  emptyTitle:'Сфер трат пока нет.',emptyText:'Нажми «+» в заголовке: например «Машина» или «Долги».',
   colorHint:'',
   badge:k=>{const o=k===SUBS?subsUnpaid():spendItems(k).filter(s=>k===SPEND_HISTORY||!s.done);const sum=o.reduce((a,s)=>a+(num(s.price??s.amount)||0),0);return rub(sum)},
   preview:k=>k===SUBS?subsUnpaid().map(x=>({t:x.name+(x.amount?' · '+rub(x.amount):'')})):spendItems(k).map(s=>({t:s.title+(s.price?' · '+rub(s.price):''),done:s.done,imp:s.imp})),
   content:spendContent,
-  blockDelete:k=>S.shop.some(s=>s.cat===k),blockMsg:'В категории есть покупки. Сначала удали их или перенеси в другую категорию.'};
+  blockDelete:k=>S.shop.some(s=>sameGroup('cats',s.cat,k)),blockMsg:'В сфере есть покупки. Сначала удали их или перенеси в другую сферу.'};
 TILES.push({id:'spend',title:'Траты',add:['spendNew','Новая трата'],
   meta:()=>{const o=S.shop.filter(s=>!s.done);const sum=o.reduce((a,s)=>a+(num(s.price)||0),0)+subsUnpaid().reduce((a,x)=>a+(num(x.amount)||0),0);return 'всего: '+rub(sum)},
   render:m=>subsRender('spend',m)});
@@ -4566,16 +4662,14 @@ MODALS.spendNew=()=>{
     <label class="l">Что${fld(fid,'title',{ph:'Что купить или оплатить',req:1,af:1})}</label>
     ${catSelect(fid,'cats','')}
     <div class="fr"><label class="l">Цена, ₽${fld(fid,'price',{attrs:'inputmode="decimal"'})}</label>
-      <label class="l">Сфера${sphereSel(fid,'','cats')}</label></div>
+    </div>
     <label class="l">Ссылка${fld(fid,'url',{ph:'Необязательно'})}</label>
-    <span class="hint">Если указать сферу, в «Делах» этой сферы появится задача «Купить …».</span>
     ${editorFooter({submit:true,primary:true,extra:'<button type="button" class="btn" data-act="mclose">Отмена</button>'})}</form>`;
 };
 forms.addShop=(f,fd)=>{
   const title=(fd.title||'').trim();if(!title)return;
   const cat=resolveCat('cats',fd);if(!cat)return;
-  let sphere=null;
-  if(fd.sphere&&fd.sphere.trim()){sphere=resolveSphere(fd.sphere);if(!sphere)return}
+  const sphere=null;
   const id=uid();
   store.put('shop',{id,title,url:fd.url||'',price:num(fd.price),cat,sphere,done:false});
   syncShopTask(id);
@@ -4595,8 +4689,8 @@ MODALS.shop=m=>{
   const fid='sh-'+s.id;
   return `<h3>Покупка</h3>
   <label class="l">Название<input id="${fid}-title" data-chg="shopField" data-id="${s.id}" data-f="title" value="${esc(s.title)}" data-af></label>
-  <div class="fr"><label class="l">Категория<select id="${fid}-cat" data-chg="shopField" data-id="${s.id}" data-f="cat">${S.cats.map(c=>`<option value="${c.id}"${c.id===s.cat?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
-  <label class="l">Сфера (необязательно)<input id="${fid}-sphere" data-combo="sph" autocomplete="off" data-chg="shopField" data-sphere-categories="cats" data-id="${s.id}" data-f="sphere" value="${esc(sphereName(s.sphere))}"></label></div>
+  <div class="fr"><label class="l">Сфера<select id="${fid}-cat" data-chg="shopField" data-id="${s.id}" data-f="cat">${uniqueSpheres(S.cats).map(c=>`<option value="${c.id}"${sameGroup('cats',c.id,s.cat)?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
+  </div>
   <div class="fr"><label class="l">Ссылка<input id="${fid}-url" data-chg="shopField" data-id="${s.id}" data-f="url" value="${esc(s.url||'')}"></label>
   <label class="l">Цена, ₽<input id="${fid}-price" inputmode="decimal" data-chg="shopField" data-id="${s.id}" data-f="price" value="${esc(s.price??'')}"></label></div>
   <form class="sec" id="${fid}-sch" data-submit="schedShop" data-id="${s.id}"><div class="sec-h">Поставить дату${t&&t.date?`<b>${fmtLong(t.date)}${t.time?', '+t.time:''}</b>`:''}</div>
@@ -4613,7 +4707,7 @@ chg.shopField=el=>{
     if(v&&!id){scheduleRender();return}
     setShopSphere(el.dataset.id,id);
   }else{
-    if(f==='cat')ensureTaskCategories({kind:'shop',id:el.dataset.id});
+    if(f==='cat')setShopSphere(el.dataset.id,resolveSphere(S.cats.find(c=>c.id===v)?.name));
     store.upd('shop',el.dataset.id,n=>{if(f==='title'){if(v)n.title=v}else if(f==='price')n.price=num(v);else n[f]=v});
   }
   syncShopTask(el.dataset.id);
@@ -4700,7 +4794,7 @@ function trainingRender(m){
   if(ui.trTab==='prog')h+=programsView();else if(ui.trTab==='body')h+=bodyView();else if(ui.trTab==='prog2')h+=progressView();else h+=nutritionView();
   return h;
 }
-TILES.push({id:'training',title:'Тренировки',add:['subNew','Новая категория тренировок'],meta:()=>{
+TILES.push({id:'training',title:'Тренировки',add:['subNew','Новая сфера тренировок'],meta:()=>{
   const dates=Array.from({length:7},(_,i)=>addDays(today(),i));
   return S.programs.filter(p=>p.enabled&&dates.some(date=>progDayFor(p,date))).map(p=>p.name).join(' · ')||'Нет активных тренировок';
 },render:trainingRender});
@@ -4710,9 +4804,9 @@ acts.progToggle=el=>store.upd('programs',el.dataset.id,n=>{n.enabled=!n.enabled}
 /* ---------- программы ---------- */
 function programsView(){return subsRender('training','f')}
 function trainContent(cat){
-  const ps=S.programs.filter(p=>p.cat===cat);
+  const ps=S.programs.filter(p=>sameGroup('tcats',p.cat,cat));
   const fid='pnew';
-  return `${ps.map(progCard).join('')||'<div class="empty">В этой категории программ нет. Создай ниже.</div>'}
+  return `${ps.map(progCard).join('')||'<div class="empty">В этой сфере программ нет. Создай ниже.</div>'}
   <form class="prog prog-new" id="${fid}" data-submit="addProgram" data-cat="${esc(cat)}">
     <div class="sec-h">Новая программа</div>
     <div class="fr">${fld(fid,'name',{ph:'Название, например «Сила»',req:1})}
@@ -4721,12 +4815,12 @@ function trainContent(cat){
     <div class="l">Дни недели ${weekChips(fid,[0,2,4])}</div>
     <div class="fr"><button class="btn primary">Создать программу</button></div></form>`;
 }
-SUBDEF.training={tile:'training',coll:'tcats',noun:'Категория тренировок',addLabel:'Новая категория',ph:'Например: Зал, Дом, Улица, Растяжка',
-  emptyTitle:'Категорий тренировок нет.',emptyText:'Нажми «+» в заголовке: например «Зал» или «Дом».',colorHint:'Цвет виден в календаре у тренировок этой категории.',
-  badge:k=>{const n=S.programs.filter(p=>p.cat===k&&p.enabled).length;return n?n+' вкл.':''},
-  preview:k=>S.programs.filter(p=>p.cat===k).map(p=>({t:p.name+(p.enabled?'':' (выкл.)'),done:!p.enabled})),
+SUBDEF.training={tile:'training',coll:'tcats',noun:'Сфера тренировок',addLabel:'Новая сфера',ph:'Например: Зал, Дом, Улица, Растяжка',
+  emptyTitle:'Сфер тренировок нет.',emptyText:'Нажми «+» в заголовке: например «Зал» или «Дом».',colorHint:'Цвет виден в календаре у тренировок этой сфере.',
+  badge:k=>{const n=S.programs.filter(p=>sameGroup('tcats',p.cat,k)&&p.enabled).length;return n?n+' вкл.':''},
+  preview:k=>S.programs.filter(p=>sameGroup('tcats',p.cat,k)).map(p=>({t:p.name+(p.enabled?'':' (выкл.)'),done:!p.enabled})),
   content:trainContent,
-  blockDelete:k=>S.programs.some(p=>p.cat===k),blockMsg:'В категории есть программы. Сначала удали их.'};
+  blockDelete:k=>S.programs.some(p=>sameGroup('tcats',p.cat,k)),blockMsg:'В сфере есть программы. Сначала удали их.'};
 forms.addProgram=(f,fd)=>{
   const name=(fd.name||'').trim();if(!name)return;
   const n=+fd.days||3;
@@ -4958,7 +5052,7 @@ function docRow(d){
 }
 const docsOf=key=>{
   const q=norm(ui.docQ);
-  let list=S.docs.filter(d=>d.cat===key).sort((a,b)=>b.date.localeCompare(a.date));
+  let list=S.docs.filter(d=>sameGroup('dcats',d.cat,key)).sort((a,b)=>b.date.localeCompare(a.date));
   if(q)list=list.filter(d=>norm(d.title+' '+(d.note||'')+' '+(d.where||'')+' '+(d.files||[]).map(f=>f.name).join(' ')).includes(q));
   return list;
 };
@@ -4973,13 +5067,13 @@ function docsContent(key){
   list.forEach(d=>{const k=ymOf(d.date);if(k!==cur){cur=k;h+=`<div class="mh">${monthTitle(k)}</div>`}h+=docRow(d)});
   return h+'</div>';
 }
-SUBDEF.docs={tile:'docs',coll:'dcats',noun:'Категория',addLabel:'Новая категория',ph:'Например: Чеки, Договоры, Машина',
-  emptyTitle:'Категорий пока нет.',emptyText:'Нажми «+» в заголовке и добавь первый чек или документ, категорию создашь там же.',
+SUBDEF.docs={tile:'docs',coll:'dcats',noun:'Сфера',addLabel:'Новая сфера',ph:'Например: Чеки, Договоры, Машина',
+  emptyTitle:'Сфер пока нет.',emptyText:'Нажми «+» в заголовке и добавь первый чек или документ, сферу создашь там же.',
   colorHint:'',
-  badge:k=>String(S.docs.filter(d=>d.cat===k).length),
-  preview:k=>S.docs.filter(d=>d.cat===k).sort((a,b)=>b.date.localeCompare(a.date)).map(d=>({t:d.title})),
+  badge:k=>String(S.docs.filter(d=>sameGroup('dcats',d.cat,k)).length),
+  preview:k=>S.docs.filter(d=>sameGroup('dcats',d.cat,k)).sort((a,b)=>b.date.localeCompare(a.date)).map(d=>({t:d.title})),
   content:docsContent,
-  blockDelete:k=>S.docs.some(d=>d.cat===k),blockMsg:'В категории есть документы. Сначала удали их или перенеси.'};
+  blockDelete:k=>S.docs.some(d=>sameGroup('dcats',d.cat,k)),blockMsg:'В сфере есть документы. Сначала удали их или перенеси.'};
 TILES.push({id:'docs',title:'Чеки и документы',add:['docNew','Новый чек или документ'],meta:()=>S.docs.length?S.docs.length+' шт.':'',render:m=>subsRender('docs',m)});
 chg.docQ=el=>{ui.docQ=el.value;scheduleRender()};
 acts.docNew=el=>openModal({type:'doc',draft:{id:uid(),isNew:true,title:'',date:today(),cat:el.dataset.key||((ui.open==='docs'&&ui.sub.docs)||''),sphere:null,amount:'',expires:'',remind:30,note:'',files:[]},wide:true,
@@ -5013,7 +5107,6 @@ MODALS.doc=m=>{
     <label class="l">Название${fld(fid,'title',{value:d.title,ph:'Например: Чек на микрофон, страховка авто',req:1,af:1})}</label>
     <div class="fr"><label class="l">Дата${fld(fid,'date',{type:'date',value:d.date})}</label>
       <label class="l">Сумма, ₽${fld(fid,'amount',{value:d.amount,attrs:'inputmode="decimal"'})}</label></div>
-    <label class="l">Сфера (необязательно)${sphereSel(fid,d.sphere,'dcats')}</label>
     ${catSelect(fid,'dcats',d.cat||'')}
     <div class="fr"><label class="l">Срок действия (если есть)${fld(fid,'expires',{type:'date',value:d.expires||''})}</label>
       <label class="l">Напомнить за, дней${fld(fid,'remind',{value:d.remind??30,attrs:'inputmode="numeric"'})}</label></div>
@@ -5029,9 +5122,8 @@ acts.docFileDel=el=>{const m=ui.modal;m.draft.files.splice(+el.dataset.i,1);sche
 forms.saveDoc=(f,fd)=>{
   const m=ui.modal;const d=m.draft;
   const title=(fd.title||'').trim();if(!title)return;
-  if(fd.sphere&&fd.sphere.trim()&&!resolveSphere(fd.sphere))return;
   const cat=resolveCat('dcats',fd);if(!cat)return;
-  const rec={id:d.id,cat,title,date:fd.date||today(),sphere:resolveSphere(fd.sphere),amount:num(fd.amount),expires:fd.expires||null,
+  const rec={id:d.id,cat,title,date:fd.date||today(),sphere:cat===d.cat?d.sphere||null:resolveSphere(S.dcats.find(c=>c.id===cat)?.name),amount:num(fd.amount),expires:fd.expires||null,
     remind:num(fd.remind)??30,note:(fd.note||'').trim(),where:(fd.where||'').trim(),files:d.files,hideRem:d.hideRem&&d.expires===(fd.expires||null)};
   const added=d.isNew?new Date().toISOString():d.addedAt;if(added)rec.addedAt=added;
   store.put('docs',rec);clearDrafts('dc-');m.uploaded=null;closeModal();
@@ -5070,17 +5162,17 @@ MODALS.docView=m=>{
 };
 
 /* ===== Строки дня в Календаре: покупки и добавленные документы ===== */
-function dayExtras(day){
-  const rows=[];
+function dayExtras(day,shown,listedDocs){
+  const shop=[],docs=[];
+  if(day>today())return {shop,docs};
   S.shop.filter(x=>x.done&&x.doneDate===day).forEach(x=>{
-    const lt=x.taskId&&S.tasks.find(t=>t.id===x.taskId);
-    if(lt&&lt.done&&lt.date===day)return;
-    rows.push(`<div class="item done record-line agenda-row"><span class="time"></span><span class="tw agenda-main"><span class="chk sm on" style="--c:var(--fg3)">${ic('check',9,2.4)}</span><span class="t record-title">Куплено: ${esc(x.title)}</span></span><span class="r">${x.price?rub(x.price):''}</span><span class="agenda-end">${recordSphere(recordCategorySphere(x,'cats'))}</span></div>`);
+    if(shown.has(x.id))return;
+    shop.push(`<div class="item done record-line agenda-row"><span class="time"></span><span class="tw agenda-main"><span class="chk sm on" style="--c:var(--fg3)">${ic('check',9,2.4)}</span><span class="t record-title">${esc(x.title)}</span></span><span class="r">${x.price?rub(x.price):''}</span><span class="agenda-end">${recordSphere(recordCategorySphere(x,'cats'))}</span></div>`);
   });
-  S.docs.filter(d=>d.addedAt&&ymd(new Date(d.addedAt))===day).forEach(d=>{
-    rows.push(`<div class="item record-line agenda-row"><span class="time"></span><span class="tw agenda-main"><button class="t record-title" data-act="docView" data-id="${d.id}">Добавлен документ: ${esc(d.title)}</button></span><span class="r"></span><span class="agenda-end">${recordSphere(recordCategorySphere(d,'dcats'))}</span></div>`);
+  S.docs.filter(d=>!listedDocs.has(d.id)&&d.addedAt&&ymd(new Date(d.addedAt))===day).forEach(d=>{
+    docs.push(`<div class="item record-line agenda-row"><span class="time"></span><span class="tw agenda-main"><button class="t record-title" data-act="docView" data-id="${d.id}">${esc(d.title)}</button></span><span class="r"></span><span class="agenda-end">${recordSphere(recordCategorySphere(d,'dcats'))}</span></div>`);
   });
-  return rows.length?`<div class="sec"><div class="sec-h">Покупки и документы<b>${rows.length}</b></div>${rows.join('')}</div>`:'';
+  return {shop,docs};
 }
 
 /* ===== Плитка «Подписки»: регулярные платежи раз в месяц ===== */
@@ -5114,7 +5206,7 @@ MODALS.subscrNew=()=>{
     <label class="l">Название${fld(fid,'name',{ph:'Например: Оплата воды',req:1,af:1})}</label>
     <div class="fr"><label class="l">Число месяца (1–31)${fld(fid,'day',{req:1,attrs:'inputmode="numeric"',ph:'10'})}</label>
       <label class="l">Сумма, ₽${fld(fid,'amount',{attrs:'inputmode="decimal"',ph:'1000'})}</label></div>
-    <span class="hint">Каждый месяц в этот день в календаре появится дело «Оплата …», а пока не оплачено, подписка висит в «Тратах». В коротких месяцах платёж встаёт на последний день.</span>
+    <span class="hint">Каждый месяц в этот день в календаре появится подписка, а пока не оплачено, подписка висит в «Тратах». В коротких месяцах платёж встаёт на последний день.</span>
     <div class="fr"><button class="btn primary">Добавить</button><button type="button" class="btn" data-act="mclose">Отмена</button></div></form>`;
 };
 forms.addSubscr=(f,fd)=>{
@@ -5345,10 +5437,10 @@ acts.tgImpGo=el=>{
 
 acts.tgCk=el=>{const g=S.tgroups.find(x=>x.id===el.dataset.id);if(g)store.upd('tgroups',g.id,n=>{n.ck=n.ck?0:1})};
 
-/* ===== Плитка «Идеи и мысли»: подплитки = свои категории, внутри раздельные заметки ===== */
+/* ===== Плитка «Идеи и мысли»: подплитки = свои сферы, внутри раздельные заметки ===== */
 function notesOf(key){
-  const categories=key?null:new Set(S.notecats.map(c=>c.id));
-  return S.notes.filter(n=>key?n.cat===key:!categories.has(n.cat))
+  const categories=key?null:new Set(uniqueSpheres(S.notecats).map(c=>c.id));
+  return S.notes.filter(n=>key?sameGroup('notecats',n.cat,key):!categories.has(n.cat))
     .reverse().sort((a,b)=>(b.at||'').localeCompare(a.at||''));
 }
 const noteFull=n=>n.one?(n.text||''):((n.title||'')+(n.text?'\n'+n.text:''));
@@ -5429,12 +5521,12 @@ function notesContent(k){
   return `<button class="btn primary block" data-act="noteNew" data-cat="${esc(k)}">${ic('plus',13,2.2)} Добавить</button>
     ${notesOf(k).map(n=>noteRow(n)).join('')||'<div class="empty">Здесь пока нет мыслей.</div>'}`;
 }
-SUBDEF.notes={tile:'notes',coll:'notecats',noun:'Категория',addLabel:'Новая категория',ph:'Например: Музыка, Бизнес, Жизнь',
+SUBDEF.notes={tile:'notes',coll:'notecats',noun:'Сфера',addLabel:'Новая сфера',ph:'Например: Музыка, Бизнес, Жизнь',
   emptyTitle:'Мыслей пока нет.',emptyText:'Нажми «+» в шапке, чтобы добавить мысль.',colorHint:'',
   badge:k=>String(notesOf(k).length),
   preview:k=>notesOf(k).map(n=>({t:noteLines(n).t})),
   content:notesContent,
-  blockDelete:k=>S.notes.some(n=>n.cat===k)||!!(S.notecats.find(c=>c.id===k)||{}).def,blockMsg:'В категории есть мысли или она по умолчанию.'};
+  blockDelete:k=>S.notes.some(n=>sameGroup('notecats',n.cat,k))||!!(S.notecats.find(c=>c.id===k)||{}).def,blockMsg:'В сфере есть мысли или она по умолчанию.'};
 function inlineNoteField(note){
   const value=ui.drafts['nq-text']??(note?noteFull(note):'');
   const category=S.notecats.find(c=>c.id===ui.noteComposer?.category);
@@ -5445,7 +5537,7 @@ function inlineNoteField(note){
     <div class="note-text-size"><div class="note-text-measure" aria-hidden="true">${esc(value)}&#8203;</div>
       <textarea id="nq-text" data-draft aria-label="Текст заметки" enterkeyhint="enter">
 ${esc(value)}</textarea>
-      <button type="button" class="note-category-button" data-act="noteCategoryPick" aria-label="Выбрать категорию заметки" aria-expanded="false"${color?` style="--note-category:${esc(color)}"`:''}><span aria-hidden="true"></span></button></div>
+      <button type="button" class="note-category-button" data-act="noteCategoryPick" aria-label="Выбрать сферу заметки" aria-expanded="false"${color?` style="--note-category:${esc(color)}"`:''}><span aria-hidden="true"></span></button></div>
     <div data-task-swipe aria-hidden="true"></div></div>`;
 }
 function notesRender(m){
@@ -5462,7 +5554,7 @@ function notesRender(m){
 TILES.push({id:'notes',title:'Идеи / Мысли / Заметки',add:['noteNew','Новая мысль'],meta:()=>S.notes.length?S.notes.length+' шт.':'',render:notesRender});
 function noteCatSel(fid,value){
   const selected=ui.drafts[fid+'-cat']??value;
-  return `<select id="${fid}-cat" name="cat" data-draft aria-label="Категория"><option value="">Без категории</option>${S.notecats.map(c=>`<option value="${esc(c.id)}"${c.id===selected?' selected':''}>${esc(c.name)}</option>`).join('')}</select>`;
+  return `<select id="${fid}-cat" name="cat" data-draft aria-label="Сфера"><option value="">Без сферы</option>${uniqueSpheres(S.notecats).map(c=>`<option value="${esc(c.id)}"${sameGroup('notecats',c.id,selected)?' selected':''}>${esc(c.name)}</option>`).join('')}</select>`;
 }
 function startInlineNote(id=null,origin=null){
   if(ui.noteComposer?.id===id){$('#nq-text')?.focus();return}
@@ -6749,7 +6841,7 @@ acts.recipeSpend=el=>openModal({type:'recipeSpend',id:el.dataset.id});
 MODALS.recipeSpend=m=>{
   const r=S.recipes.find(x=>x.id===m.id);if(!r)return '<div class="empty">Рецепт не найден</div>';
   return `<h3>Ингредиенты в траты</h3><form class="food-stack" data-submit="recipeSpend">
-    ${foodField('servings','Количество порций',r.servings,.01)}${foodSubmit('Добавить в категорию «Продукты»')}</form>`;
+    ${foodField('servings','Количество порций',r.servings,.01)}${foodSubmit('Добавить в сферу «Продукты»')}</form>`;
 };
 forms.recipeSpend=(f,fd)=>{
   const r=S.recipes.find(x=>x.id===ui.modal.id);if(!r)return;
@@ -7232,7 +7324,7 @@ const SHARE_LABELS=Object.freeze({
   notes:'Заметки',ideas:'Идеи',insights:'Инсайды',bdays:'Дни рождения',sched:'График',
   cyc:'Записи цикла',cycn:'Заметки цикла',recipes:'Рецепты',foodProducts:'Продукты',
   foodLog:'Дневник питания',waterLog:'Записи воды',foodPlans:'План питания',
-  spheres:'Сферы дел',cats:'Категории трат',dcats:'Категории документов',tcats:'Категории тренировок',notecats:'Папки заметок'
+  spheres:'Сферы дел',cats:'Сферы трат',dcats:'Сферы документов',tcats:'Сферы тренировок',notecats:'Сферы заметок'
 });
 function shareTitle(record){
   return String(record.title||record.name||record.text||record.date||record.at||record.id).slice(0,160);
@@ -7479,7 +7571,7 @@ const maintenance=(()=>{
     view++;current=null;stopVoice();panel.close();panel.replaceChildren();rows=[];source=null;place=null;pending=false;
   }
   function reset(){
-    scope='';cancel();hide();
+    clearInterval(syncTimer);flight=null;syncState='';scope='';cancel();hide();
     document.querySelectorAll('[data-maintenance]').forEach(x=>x.remove());
     document.body.classList.remove('can-remark');
   }
@@ -7496,7 +7588,13 @@ const maintenance=(()=>{
   }
   function check(){
     const next=identity();
-    if(scope!==next){reset();scope=next}
+    if(scope!==next){
+      reset();scope=next;
+      if(next&&next!==guest){
+        syncNotes();
+        syncTimer=setInterval(()=>{if(!document.hidden&&panel.open)syncNotes()},60000);
+      }
+    }
     mount();
   }
   document.addEventListener('planner-render',check);
@@ -7511,8 +7609,79 @@ const maintenance=(()=>{
   window.addEventListener('pagehide',reset);
   window.addEventListener('pageshow',e=>{if(e.persisted)check()});
 
-  // Guest records expire with the tab. Signed-in records use an independent IndexedDB
-  // transaction per account, outside all planner synchronization and backup paths.
+  // Immutable revisions. Only superseded versions disappear from the local list.
+  // Concurrent offline edits remain available as distinct heads.
+  let flight=null,syncState='',syncTimer=0;
+  function refreshNotice(){
+    const node=panel.querySelector('[data-sync-note]');
+    if(node)node.textContent=scope===guest?'Без входа · заметки доступны до закрытия вкладки':syncState||'Заметки на этом устройстве';
+  }
+  async function exchange(key){
+    const same=()=>scope===key&&allowed();
+    const owner=key.slice(4);
+    if(!same()||!owner||owner.includes('/'))throw Error('session');
+    const path='/plannerNotebooks/'+encodeURIComponent(owner)+'/entries';
+    const token=await SYNC.token();
+    async function request(url,body){
+      if(!same()||SYNC.uid!==owner||SYNC.tok!==token)throw Error('session');
+      const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000);
+      try{
+        const res=await fetch(url,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+          body:body?JSON.stringify(body):undefined,signal:ctrl.signal,cache:'no-store'});
+        if(!res.ok)throw Error(String(res.status));
+        return await res.json();
+      }finally{clearTimeout(timer)}
+    }
+    const remote=new Map();
+    let page='';
+    do{
+      const data=await request(FSURL+path+'?pageSize=300'+(page?'&pageToken='+encodeURIComponent(page):''));
+      for(const doc of data.documents||[]){
+        const n=JSON.parse(doc.fields.payload.stringValue);
+        if(n.version!==doc.name.split('/').pop()||typeof n.id!=='string'||typeof n.text!=='string'||!n.place||
+           !Object.hasOwn(labels,n.status)||!Array.isArray(n.parents||[]))throw Error('invalid');
+        remote.set(n.version,n);
+      }
+      page=data.nextPageToken;
+    }while(page);
+    if(!same())throw Error('session');
+    const local=await notebook(items=>{
+      if(!same())throw Error('session');
+      const all=new Map(remote);
+      for(const n of items)all.set(n.version,n);
+      const older=new Set();
+      for(const n of all.values())for(const v of n.parents||[])older.add(n.id+'/'+v);
+      items.length=0;
+      for(const n of all.values())if(!older.has(n.id+'/'+n.version))items.push(n);
+    });
+    const writes=local.filter(n=>!remote.has(n.version)).map(n=>({
+      update:{name:FSDOC+path+'/'+n.version,fields:{payload:{stringValue:JSON.stringify(n)}}},
+      currentDocument:{exists:false}
+    }));
+    for(let i=0;i<writes.length;i+=40)await request(FSURL+':commit',{writes:writes.slice(i,i+40)});
+    return local;
+  }
+  function syncNotes(){
+    if(!allowed()||scope===guest)return;
+    const key=scope;
+    if(flight?.key===key){flight.again=true;return}
+    const job=flight={key};
+    syncState='Синхронизация…';refreshNotice();
+    exchange(key).then(items=>{
+      if(flight!==job||!allowed()||scope!==key)return;
+      syncState='Синхронизировано с аккаунтом';
+      if(panel.open&&panel.querySelector('[data-op=new]')&&
+        items.map(x=>x.version).sort().join()!==rows.map(x=>x.version).sort().join())void list(false);
+    }).catch(e=>{
+      if(flight===job)syncState=e.message==='403'?'Нет доступа к синхронизации. Заметки сохранены на устройстве.':'Нет синхронизации. Заметки сохранены на устройстве.';
+    }).finally(()=>{
+      if(flight!==job)return;
+      flight=null;refreshNotice();
+      if(job.again)syncNotes();
+    });
+  }
+  window.addEventListener('online',syncNotes);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNotes()});
   function notebook(change){
     if(!allowed())throw Error('session');
     const key=scope;
@@ -7649,8 +7818,7 @@ const maintenance=(()=>{
     panel.innerHTML=mini?markup:'<div class="tile-head-row"><h2>Доработки</h2><button class="btn danger" data-op="stop" hidden>Стоп</button><button class="ic" aria-label="Закрыть" data-op="close">'+ic('x',16)+'</button></div>'+markup+'<div role="status" class="hint"></div>';
     if(!mini){
       const info=document.createElement('small');info.className='hint';
-      info.textContent=scope===guest?'Без входа · заметки доступны до закрытия вкладки':'Только в этом браузере · без синхронизации';
-      panel.firstElementChild.after(info);
+      info.dataset.syncNote='';panel.firstElementChild.after(info);refreshNotice();
     }
     if(!panel.open)panel.showModal();
     panel.scrollTop=0;
@@ -7660,7 +7828,7 @@ const maintenance=(()=>{
     return '<button class="btn'+(primary?' primary':'')+'" data-op="'+op+'">'+esc(label)+'</button>';
   }
   let view=0;
-  async function list(){
+  async function list(refresh=true){
     source=null;place=current=null;
     const ticket=++view;
     show('<p>Загрузка…</p>');
@@ -7668,25 +7836,27 @@ const maintenance=(()=>{
       const next=await notebook();
       if(!panel.open||ticket!==view||!allowed())return;
       rows=next.sort((a,b)=>b.updated-a.updated);
+      if(refresh)syncNotes();
       show('<div class="remark-row">'+button('new','+ Заметка',true)+(rows.length?button('export','Скачать для Codex'):'')+'</div>'+(rows.length?'<p class="hint">Файл содержит все заметки и места нажатий. Проверь его перед отправкой и прикрепи к чату вручную.</p>':'')+
-        (rows.map((n,i)=>'<button class="setrow" data-op="edit" data-index="'+i+'"><span><small>'+esc(labels[n.status])+' · '+esc(n.place.route)+'</small><br>'+esc(n.text)+'</span></button>').join('')||'<p>Удерживай нужное место 5 секунд, чтобы привязать заметку.</p>'));
+        (rows.map((n,i)=>'<button class="setrow" data-op="edit" data-index="'+i+'"><span><small>'+(rows.some(other=>other!==n&&other.id===n.id)?'Версия · ':'')+esc(labels[n.status])+' · '+esc(n.place.route)+'</small><br>'+esc(n.text)+'</span></button>').join('')||'<p>Удерживай нужное место 5 секунд, чтобы привязать заметку.</p>'));
     }catch{if(ticket===view&&panel.open)show('<p>Не удалось загрузить замечания.</p>'+button('list','Повторить'))}
   }
   let current;
   function edit(note){
     current=note;place=note?.place||place;
     show('<div class="hint">'+esc(place.route)+'</div><textarea maxlength="8000" aria-label="Текст замечания" placeholder="Что нужно изменить?">'+esc(note?.text||'')+'</textarea>'+
-      '<div class="remark-row">'+button('mic','Микрофон')+(note?'<select aria-label="Статус">'+Object.entries(labels).map(([v,t])=>'<option value="'+v+'"'+(note.status===v?' selected':'')+'>'+t+'</option>').join('')+'</select>':'<span>Новое</span>')+'</div>'+
+      '<div class="remark-row">'+button('mic',iosKeyboard()?'Диктовка с клавиатуры':'Микрофон')+(note?'<select aria-label="Статус">'+Object.entries(labels).map(([v,t])=>'<option value="'+v+'"'+(note.status===v?' selected':'')+'>'+t+'</option>').join('')+'</select>':'')+'</div>'+
       '<div class="remark-row">'+button('back','К месту')+button('list','Список')+button('save','Готово',true)+'</div>');
     panel.querySelector('textarea').focus();
   }
   function dirty(){const field=panel.querySelector('textarea');return field&&(field.value!==(current?.text||'')||panel.querySelector('select')?.value!==current?.status)}
+  const iosKeyboard=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   function dictate(){
     if(voice){stopVoice('Диктовка остановлена.');return}
     const field=panel.querySelector('textarea'),mic=panel.querySelector('[data-op=mic]');
     const fallback='Можно ввести текст или нажать микрофон на клавиатуре.';
     const Engine=window.SpeechRecognition||window.webkitSpeechRecognition;
-    if(!Engine){field.focus();message(fallback);return}
+    if(iosKeyboard()||!Engine){field.focus();message('Нажми микрофон на экранной клавиатуре и продиктуй текст.');return}
     try{
       const r=new Engine();
       const session=voice={r,words:'',timer:null};
@@ -7728,14 +7898,15 @@ const maintenance=(()=>{
     const ticket=++view;
     try{
       const prior=current;
-      const note={id:prior?.id||uid(),version:uid(),text,place,status:panel.querySelector('select')?.value||'new',updated:Date.now()};
+      const note={id:prior?.id||uid(),version:uid(),parents:prior?[...(prior.parents||[]),prior.version]:[],text,place,status:panel.querySelector('select')?.value||'new',updated:Date.now()};
       await notebook(items=>{
         if(!prior){items.push(note);return}
-        const i=items.findIndex(x=>x.id===prior.id);
+        const i=items.findIndex(x=>x.id===prior.id&&x.version===prior.version);
         if(items[i]?.version!==prior.version)throw Error('conflict');
         items[i]=note;
       });
-      if(ticket===view&&panel.open){pending=false;await list()}
+      syncNotes();
+      if(ticket===view&&panel.open){pending=false;await list(false)}
     }catch(e){if(ticket===view)message(e.message==='conflict'?'Запись изменилась. Скопируй текст и обнови список.':'Не удалось сохранить. Текст остался в редакторе.')}
     finally{if(ticket===view)pending=false}
   }
