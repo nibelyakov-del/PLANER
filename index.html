@@ -1885,6 +1885,64 @@ body:not(.phone) .modal .sphere-field input[data-combo]{padding-right:calc(var(-
 #maintenance .remark-image{display:block;max-width:100%;max-height:36vh;margin:auto;object-fit:contain}
 #maintenance .remark-image[hidden],#maintenance [data-op=detach][hidden]{display:none}
 #maintenance .remark-image.zoom{max-height:none}
+
+.daytile .sec>.calendar-actions.tbtns{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--field-gap);width:100%;margin-inline:0!important}
+.daytile .sec>.calendar-actions.tbtns>.btn{width:100%!important;max-width:none!important;min-width:0!important;height:var(--sq)!important;justify-content:center}
+.daytile .daybox .divl{margin:0}
+.daytile .daybox .agenda-section>.sec-h{margin-bottom:var(--field-gap)}
+.stile[data-tile=goals][data-key]{border:1px solid var(--line)!important;background:var(--panel2)!important;box-shadow:none!important}
+.stile[data-tile=goals]>.palette-edge{display:none}
+.stile[data-tile=goals] .st-h{border-bottom:1px solid var(--line);padding-bottom:var(--field-gap)}
+.stile[data-tile=goals] .st-n{color:var(--accent);font-variant-numeric:tabular-nums}
+#maintenance .remark-edit{display:grid;grid-template-columns:30% minmax(0,1fr) 30%;gap:4px;text-align:center}
+#maintenance .remark-edit .btn{width:100%;min-width:0;font-size:12px;padding-inline:0}
+#maintenance .remark-edit h2{font-size:14px}
+#maintenance .shots{display:grid;gap:8px;min-width:0}
+#maintenance .shots:empty{display:none}
+#maintenance .shots img{display:block;width:100%;object-fit:contain}
+#modal .modal .seg label{position:relative}
+#modal .modal .seg input{inset:0;width:100%;height:100%}
+#modal .modal .dtxt{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#modal .modal .dfield.nodate .dtxt{font-size:13px}
+#modal .modal:has(.edit-bar) summary{list-style:none;cursor:pointer}
+#modal .modal:has(.edit-bar) summary::-webkit-details-marker{display:none}
+#modal .modal:has(.edit-bar) summary::before{content:'›';display:inline-block;margin-right:8px;color:var(--fg2)}
+#modal .modal:has(.edit-bar) details[open]>summary::before{transform:rotate(90deg)}
+.phone #modal [data-mode=workout] table.ex{min-width:0;table-layout:fixed}
+.phone #modal [data-mode=workout] table.ex :is(th,td){min-width:0;width:20%;padding:2px;letter-spacing:0;overflow-wrap:anywhere;font-size:10px}
+.phone #modal [data-mode=workout] table.ex input{width:100%;min-width:0;padding:2px}
+#modal .modal .task-heading .chosen-time{font-variant-numeric:tabular-nums}
+#modal .task-heading{display:grid;grid-template-columns:auto minmax(0,1fr) 29%;gap:var(--field-gap);align-items:center;width:100%}
+#modal .task-heading :is(input,.sphere-field){min-width:0;width:100%!important}
+#modal .task-heading .chosen-time{padding:0 4px;font-size:12px;min-width:0}
+#modal .task-heading input[data-combo]{padding-left:5px!important;padding-right:25px!important}
+#modal .task-heading .sphere-arrow{width:24px;min-width:0;right:0}
+#modal .quick-clock{display:grid;grid-template-columns:10% minmax(0,1fr) 10%;align-items:start;gap:var(--field-gap)}
+#modal .hours{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--field-gap)}
+#modal .quick-clock .btn{width:100%;min-width:0;padding:0;height:var(--row-control);font-size:13px;font-variant-numeric:tabular-nums}
+#modal .quick-clock [aria-pressed=true]{background:var(--accent);color:var(--bg)}
+#modal .quick-clock+section[hidden],#modal .quick-clock+.draft-steps[hidden]{display:none!important}
+#modal .tag-list{display:flex;flex-wrap:wrap;gap:var(--field-gap);padding-block:var(--field-gap)}
+.tag-chip{font-size:12px;padding:2px 6px;border-radius:6px;background:color-mix(in srgb,currentColor 12%,transparent);overflow-wrap:anywhere}
+.tag-picker summary{cursor:pointer;line-height:2}
+.tag-list button{border:1px solid transparent;border-radius:6px;background:none;padding:2px;max-width:100%}
+.tag-list button[aria-pressed=true]{border-color:var(--fg2)}
+.tag-entry{display:grid;grid-template-columns:minmax(0,1fr) 42px 42px;gap:var(--field-gap)}
+.tag-entry input{min-width:0}
+.daytile .agenda-row:has(.range-time){--agenda-time:90px}
+.daytile .agenda-row>.range-time{font-size:11px;white-space:nowrap;padding-inline:0}
+
+#modal .modal:has(>.edit-bar){--tile-inline-inset:14px;padding:var(--tile-inline-inset);gap:var(--control-gap);overflow-x:hidden}
+#modal .modal:has(>.edit-bar)>.mx{display:none}
+#modal .edit-bar{display:grid;grid-template-columns:30% minmax(0,1fr) 30%;gap:var(--field-gap);width:100%;align-items:center;position:sticky;top:calc(-1 * var(--tile-inline-inset));z-index:6;background:var(--panel2);padding-block:var(--field-gap);border-bottom:1px solid var(--line);flex:none}
+#modal .edit-bar strong{text-align:center;font-size:var(--type-category);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#modal .edit-bar .btn{width:100%;min-width:0;height:var(--row-control);padding:0 2px;font-size:clamp(11px,3.2vw,14px)}
+#modal .editor-remove{width:100%;height:var(--row-control);flex:none}
+#modal [data-editor-submit],#modal .fr[hidden]{display:none!important}
+#modal .modal:has(>.edit-bar)>.editor-footer{display:flex;justify-content:center;margin:0}
+#modal .modal:has(>.edit-bar) .editor-footer-actions{grid-column:1/-1}
+#modal .modal:has(>.edit-bar)>*,#modal .modal:has(>.edit-bar) form{min-width:0;max-width:100%}
+#modal [data-mode=shop] form .fr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 </style>
 <div class="app">
   <header class="top">
@@ -1976,7 +2034,7 @@ const PALETTE=['#4fc3b0','#e8b04a','#6aa3f0','#a58bf0','#8cc152','#e68ab8','#ef8
 
 /* ================= state ================= */
 const COLL=['spheres','delacats','tasks','habits','programs','sessions','body','ideas','shop','goals','docs','history','insights','cats','tcats','dcats','subs','mand','trips','tgroups','tripitems','notecats','notes','bdays','sched','cyc','cycn','prefs','foodProducts','foodLog','waterLog','recipes','foodPlans'];
-const S={};COLL.forEach(c=>S[c]=[]);
+let S={};COLL.forEach(c=>S[c]=[]);
 const ui={buf:null,suppressTap:false,mandBlk:{},tpick:null,open:null,more:false,calFull:false,rowOpen:{},calendarSubtasks:new Set(),modal:null,drafts:{},confirm:null,loaded:{},slow:false,storeErr:'',
   month:null,selDay:null,hMonth:null,histMonth:null,histDay:null,histSphere:'',histQ:'',
   place:'Зал',sub:{dela:null,spend:null,docs:null,training:null},migrated:false,hc:{},tg:{},swapSel:null,selDayLog:null,trTab:'prog',exSel:'',bodySel:'weight',docSphere:'',docQ:'',dragging:false,focusModal:false};
@@ -2094,7 +2152,14 @@ const store={mode:'local',db:null,q:{},
     this.q[path]=(this.q[path]||Promise.resolve()).then(fn).catch(e=>toast('Не сохранилось: '+((e&&(e.code||e.message))||'ошибка'),1));
   },
   put(c,item){
+    if(submittingTags&&tagSource(submittingTags)===c){
+      const m=submittingTags;submittingTags=null;
+      item=withTags(m,item);
+      const old=S[c].find(x=>x.id===item.id);
+      if(!m.tagsChanged&&old?.tagIds)item={...item,tagIds:old.tagIds};
+    }
     if(c==='spheres'&&!hasDelaCategories())ensureDelaCategories();
+    if(editing)return stageRow(c,item.id,item);
     const a=S[c];const i=a.findIndex(x=>x.id===item.id);
     const previous=a[i];
     if(i<0)a.push(item);else a[i]=item;
@@ -2105,6 +2170,7 @@ const store={mode:'local',db:null,q:{},
     scheduleRender();return item;
   },
   del(c,id){
+    if(editing)return stageRow(c,id,null);
     if(!S[c].some(x=>x.id===id))return;
     S[c]=S[c].filter(x=>x.id!==id);
     if(this.db)this.enqueue(c+'/'+id,()=>this.db.doc(c+'/'+id).delete());
@@ -2313,7 +2379,7 @@ function tileShell(t,m){
 function modalHtml(){
   if(!ui.modal)return '';
   const f=MODALS[ui.modal.type];if(!f)return '';
-  const inner=f(ui.modal);
+  const inner=inEditor(()=>editorMarkup(ui.modal,f(ui.modal)));
   return `<div class="backdrop" ${ui.modal.type==='docView'?'data-act="mclose"':''}></div><div class="modal ${ui.modal.wide?'wide':''} ${ui.modal.cls||''}" data-scroll="modal" data-mode="${ui.modal.type}" role="dialog" aria-modal="true"${ui.modal.discard?' inert':''}>${swipeCloseStrip(true)}${inner}${swipeCloseStrip()}<button class="ic mx" data-act="mclose" aria-label="Закрыть">${ic('x',15)}</button></div>${ui.modal.discard?discardPrompt():''}`;
 }
 const compactScreen=window.matchMedia('(max-width:700px)');
@@ -2446,6 +2512,195 @@ function render(){
 
 /* ================= events ================= */
 const acts={},chg={},forms={};
+function taskClock(m,t={}){
+  const key=m.type==='taskNew'?'tn-time':'tk-'+m.id+'-sch-time';
+  const start=ui.drafts[key]??t.time??'',end=m.type==='task'?t.endTime:m.endTime;
+  const time=start?(end?start+'–'+end:start):'–:–';
+  return {time:'<button type="button" class="btn chosen-time" data-act="tpOpen" data-id="'+esc(key)+'">'+esc(time)+'</button>',
+    hours:`<div class="quick-clock"><button type="button" class="btn" aria-label="Подзадачи" aria-expanded="${!!m.stepsOpen}" data-act="clockSteps"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5H21M3 10H21M3 15H11M13 16L17 20L21 16"/></svg></button>
+    <div class="hours">${Array.from({length:20},(_,i)=>{const h=pad(i+4)+':00';return '<button type="button" class="btn" data-act="quickTime" data-hour="'+h+'" aria-pressed="'+(h===(m.pickEnd?end:start))+'">'+h+'</button>'}).join('')}</div>
+    <button type="button" class="btn" data-act="pickEnd" aria-label="Время окончания" title="Время окончания" aria-pressed="${!!m.pickEnd}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V4A16 16 0 0 1 20 20Z"/></svg></button></div>`};
+}
+acts.clockSteps=()=>{ui.modal.stepsOpen=!ui.modal.stepsOpen;scheduleRender()};
+acts.pickEnd=()=>{
+  const m=ui.modal;
+  if(!$('#modal input[name=time]')?.value)return toast('Сначала выбери начало',1);
+  m.pickEnd=!m.pickEnd;scheduleRender();
+};
+acts.quickTime=el=>{
+  const m=ui.modal,key=m.type==='taskNew'?'tn-time':'tk-'+m.id+'-sch-time';
+  const value=el.dataset.hour;
+  if(m.pickEnd){
+    if(value<=$('#modal input[name=time]').value)return toast('Окончание должно быть позже начала',1);
+    m.endTime=value;m.endChanged=true;m.pickEnd=false;
+    if(m.type==='task')editCalendarTask(m.id,()=>store.upd('tasks',m.id,t=>{t.endTime=value}));
+  }else{ui.drafts[key]=value;tpSaved(key)}
+  scheduleRender();
+};
+const tagCollections={foodPortion:'foodLog',task:'tasks',taskNew:'tasks',delaNew:'tasks',shop:'shop',spendNew:'shop',habitNew:'habits',habitEdit:'habits',subscrNew:'subs',subscrEdit:'subs',insNew:'insights',insight:'insights',idea:'ideas',doc:'docs',noteNew:'notes',noteEdit:'notes',bday:'bdays',recipeEdit:'recipes',foodProduct:'foodProducts',sched:'sched',workout:'sessions',tgEdit:'tgroups',bodyDate:'body'};
+function tagSource(m){
+  return tagCollections[m.type]||(m.type==='subEdit'||m.type==='subNew'?SUBDEF[m.tile]?.coll:null);
+}
+function tagOptions(m){
+  const coll=tagSource(m);
+  const rec=m.type==='foodPortion'&&m.source?null:S[coll]?.find(x=>x.id===(m.id||m.key||m.draft?.id));
+  if(!m.tagIds)m.tagIds=[...new Set([...(rec?.tagIds||[]),...(rec?.imp?['priority']:[])])];
+  const options=[...S.prefs.filter(x=>x.id.startsWith('label-')),...(m.newTags||[])];
+  if(['tasks','shop'].includes(coll))options.unshift({id:'priority',name:coll==='shop'?'Первостепенная':'Суперважное',color:'#ed7279'});
+  return options;
+}
+function tagPicker(m){
+  const tags=tagOptions(m);
+  return `<details class="tag-picker" ${m.tagsOpen?'open':''}><summary>Метки ${tags.filter(x=>m.tagIds.includes(x.id)).map(tagChip).join('')}</summary>
+    <div class="tag-list"><button type="button" class="btn" aria-label="Создать метку" data-act="newTag">+</button>${tags.map(x=>'<button type="button" data-act="pickTag" aria-pressed="'+m.tagIds.includes(x.id)+'" data-id="'+esc(x.id)+'">'+tagChip(x)+'</button>').join('')}</div>
+    ${m.addingTag?'<div class="tag-entry"><input placeholder="Название метки" maxlength="48" aria-label="Название метки"><input type="color" aria-label="Цвет метки" value="#4fc3b0"><button type="button" class="btn" data-act="createTag">✓</button></div>':''}</details>`;
+}
+function tagChip(x){
+  const color=/^#[0-9a-f]{6}$/i.test(x.color)?x.color:'#4fc3b0';
+  return '<span class="tag-chip" style="color:'+color+'">'+esc(x.name)+'</span>';
+}
+function recordTags(x){return (x.tagIds||[]).map(id=>S.prefs.find(t=>t.id===id&&id.startsWith('label-'))).filter(Boolean).map(tagChip).join('')}
+acts.newTag=()=>{const m=ui.modal;m.tagsOpen=true;m.addingTag=!m.addingTag;scheduleRender()};
+acts.pickTag=el=>{
+  const m=ui.modal,id=el.dataset.id;
+  m.tagsOpen=true;m.tagsChanged=true;
+  m.tagIds=m.tagIds.includes(id)?m.tagIds.filter(x=>x!==id):[...m.tagIds,id];
+  scheduleRender();
+};
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.closest?.('#modal .tag-entry')){e.preventDefault();acts.createTag()}
+});
+acts.createTag=()=>{
+  const m=ui.modal,name=$('#modal .tag-entry input').value.trim();
+  if(!name)return toast('Введи название метки',1);
+  const x=tagOptions(m).find(t=>norm(t.name)===norm(name));
+  const tag=x||{id:'label-'+uid(),name,color:$('#modal .tag-entry [type=color]').value};
+  if(!x)(m.newTags??=[]).push(tag);
+  if(!m.tagIds.includes(tag.id))m.tagIds.push(tag.id);
+  m.tagsChanged=true;m.addingTag=false;scheduleRender();
+};
+function withTags(m,item){
+  if(!m.tagsChanged)return item;
+  for(const x of m.newTags||[])if(!S.prefs.some(t=>t.id===x.id))store.put('prefs',x);
+  const out={...item,tagIds:m.tagIds.filter(id=>id!=='priority')};
+  if(['tasks','shop'].includes(tagSource(m)))out.imp=m.tagIds.includes('priority');
+  return out;
+}
+
+const stagedModes=new Set('task habitEdit subEdit idea insight shop subscrEdit tgEdit'.split(' '));
+const formModes=new Set('taskNew habitNew subNew delaNew insNew spendNew workout bodyDate doc subscrNew mCell noteEdit noteNew bday sched schedDay cycStart cycEnd cycSet foodGoals foodProduct foodPortion foodCopy recipeEdit recipeSpend recipePlan postpone'.split(' '));
+// Only synchronous editor handlers see this overlay. Storage and sync keep the committed records.
+let editing=null,editorLive=null,submittingTags=null;
+function inEditor(fn){
+  const m=ui.modal;
+  if(editing||!stagedModes.has(m?.type))return fn();
+  const live=S;
+  const changes=m.edits??=new Map();
+  editorLive=live;S={...live};editing=m;
+  try{
+    for(const {c,id,item} of changes.values())stageRow(c,id,item,false);
+    return fn();
+  }finally{
+    S=live;editing=null;editorLive=null;
+    if(m.commit){
+      for(const {c,id,item} of changes.values()){
+        if(item)store.put(c,item);else store.del(c,id);
+      }
+      changes.clear();
+    }
+  }
+}
+function stageRow(c,id,item,record=true){
+  const i=S[c].findIndex(x=>x.id===id);
+  const original=S[c][i];
+  S[c]=S[c].slice();
+  if(item){if(i<0)S[c].push(item);else S[c][i]=item}
+  else if(i>=0)S[c].splice(i,1);
+  if(record){
+    const key=c+'/'+id,prev=editing.edits.get(key);
+    editing.edits.set(key,{c,id,item,base:prev?prev.base:original});
+    scheduleRender();
+  }
+  return item;
+}
+function editorMarkup(m,html){
+  if(!stagedModes.has(m.type)&&!formModes.has(m.type))return html;
+  const root=document.createElement('template');root.innerHTML=html;
+  const box=root.content,heading=box.querySelector('h3');
+  const title=heading?.textContent||'Новая задача';
+  const form=box.querySelector('form[data-submit]:not([data-submit=recipeIngredient])');
+  const save=box.querySelector('.editor-done,[data-act=addTask]')||
+    form?.querySelector('button.primary:not([type=button])')||form?.querySelector('button[type=submit]');
+  if(!save)return html;
+  if(m.type==='task')box.querySelector('.repeat-save')?.remove();
+  if(m.type==='taskNew'){
+    const anchor=box.querySelector('.repeat-controls');
+    if(anchor)anchor.classList.add('new-repeats');
+  }
+  if(m.type==='shop')box.querySelector('[data-submit=schedShop] button:not([type=button])')?.remove();
+  if(heading&&!heading.closest('form'))heading.remove();
+  for(const x of box.querySelectorAll('[data-act=mclose]'))x.remove();
+  save.hidden=true;save.dataset.editorSubmit='';
+  const extraDelete={recipeEdit:'recipes',bodyDate:'body',foodPortion:!m.source&&'foodLog',foodProduct:'foodProducts'}[m.type];
+  if(extraDelete&&m.id&&S[extraDelete].some(x=>x.id===m.id)){
+    const row=document.createElement('div');row.className='editor-footer';
+    row.innerHTML=delBtn('entry-'+m.id,'entryDelete','data-id="'+esc(m.id)+'"');
+    box.append(row);
+  }
+  const del=box.querySelector('.editor-footer>.del,.editor-footer>.sq-h');
+  if(del){
+    del.className='btn danger editor-remove';
+    del.textContent=del.textContent.includes('?')?'Подтвердить удаление':'Удалить';
+    del.removeAttribute('aria-label');del.removeAttribute('title');box.append(del);
+  }
+  for(const x of box.querySelectorAll('.fr'))if(!x.querySelector(':not([hidden])'))x.hidden=true;
+  if(tagSource(m)){
+    const tags=document.createElement('template');tags.innerHTML=tagPicker(m);
+    const anchor=box.querySelector('.new-repeats,[data-submit=editRepeat],.editor-footer,.editor-remove');
+    if(anchor)anchor.before(tags.content);else box.append(tags.content);
+  }
+  const bar='<div class="edit-bar"><button type="button" class="btn" data-act="editCancel">Отмена</button><strong>'+esc(title)+'</strong><button type="button" class="btn primary" data-act="editSave" '+(save.disabled?'disabled':'')+'>Сохранить</button></div>';
+  return bar+root.innerHTML;
+}
+acts.entryDelete=el=>{
+  const m=ui.modal,id=m.id;
+  if(!id||el.dataset.id!==id)return;
+  const c={recipeEdit:'recipes',bodyDate:'body',foodPortion:!m.source&&'foodLog',foodProduct:'foodProducts'}[m.type];
+  if(!c)return;
+  if(c==='foodProducts'&&S.recipes.some(x=>x.ingredients?.some(i=>recipeProduct(i)?.id===id)))return toast('Продукт используется в рецепте',1);
+  ask('entry-'+id,()=>{
+    if(c==='body')acts.bodyDel(el);else store.del(c,id);
+    closeModal();
+  });
+};
+acts.editCancel=()=>{ui.confirm=null;delete ui.modal.calendarChanges;closeModal()};
+acts.editSave=()=>{
+  const m=ui.modal;
+  if(!m)return;
+  const submit=$('#modal [data-editor-submit]');
+  if(!submit)return;
+  if(m.type==='task'&&!$('#modal [data-f=title]').value.trim())return toast('Введи название задачи',1);
+  if(m.addingTag&&$('#modal .tag-entry input')?.value.trim())acts.createTag();
+  if(m.type==='task'){
+    const f=$('#modal [data-submit=editRepeat]');
+    if(f&&Object.keys(ui.drafts).some(k=>k.startsWith('repeat-'+f.dataset.id+'-'))){
+      const fd=Object.fromEntries(new FormData(f)),rule=readRepeat(fd);
+      if(rule===false||rule&&!fmtDMY(fd.repeatStart))return;
+      forms.editRepeat(f,fd);
+    }
+    const add=$('#modal [data-submit=addSubtask]');
+    if(add?.elements.t.value.trim())forms.addSubtask(add,{t:add.elements.t.value});
+  }
+  if(m.type==='shop'){
+    const f=$('#modal [data-submit=schedShop]');
+    if(f?.elements.date.value&&Object.keys(ui.drafts).some(k=>k.startsWith(f.id+'-')))forms.schedShop(f,Object.fromEntries(new FormData(f)));
+  }
+  if(m.tagsChanged&&stagedModes.has(m.type)){
+    store.upd(tagSource(m),m.id||m.key,n=>Object.assign(n,withTags(m,n)));
+  }
+  submit.click();
+};
+
 acts.mobileView=()=>{
   if(compactScreen.matches||ui.modal||ui.tpick)return;
   mobileView=!mobileView;
@@ -2456,12 +2711,13 @@ document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]');if(!el)return;
   const a=acts[el.dataset.act];if(!a)return;
   if(el.dataset.id?.startsWith('rt~'))taskForAction(el.dataset.id);
-  const had=!!ui.modal;a(el,e);
+  const had=!!ui.modal;
+  if(el.closest('#modal')&&!['editCancel','taskDiscard','mclose'].includes(el.dataset.act))inEditor(()=>a(el,e));else a(el,e);
   if(!had&&ui.modal&&/New$/.test(ui.modal.type||'')){ui.pullFocus=true;flushRender()}
 });
 document.addEventListener('change',e=>{
   const el=e.target.closest('[data-chg]');if(!el)return;
-  const a=chg[el.dataset.chg];if(a)a(el,e);
+  const a=chg[el.dataset.chg];if(a)el.closest('#modal')?inEditor(()=>a(el,e)):a(el,e);
 });
 document.addEventListener('input',e=>{
   const t=e.target;if(t.dataset&&t.dataset.draft!==undefined&&t.id)ui.drafts[t.id]=t.type==='checkbox'?t.checked:t.value;
@@ -2479,7 +2735,13 @@ document.addEventListener('submit',e=>{
   const f=e.target.closest('form[data-submit]');if(!f)return;
   e.preventDefault();
   if(f.dataset.submit==='addTask')return;
-  const fn=forms[f.dataset.submit];if(fn)fn(f,Object.fromEntries(new FormData(f)));
+  const fn=forms[f.dataset.submit];if(fn){
+    const submit=()=>{
+      if(f.closest('#modal')&&formModes.has(ui.modal?.type)&&f.dataset.submit!=='recipeIngredient')submittingTags=ui.modal;
+      try{return fn(f,Object.fromEntries(new FormData(f)))}finally{submittingTags=null}
+    };
+    if(f.closest('#modal'))inEditor(submit);else submit();
+  }
 });
 document.addEventListener('keydown',e=>{
   if(e.key!=='Escape')return;
@@ -2490,7 +2752,16 @@ document.addEventListener('keydown',e=>{
 function openModal(m){ui.modal=m;ui.focusModal=true;scheduleRender()}
 function closeModal(){
   ui.tpick=null;
-  const m=ui.modal;ui.modal=null;
+  const m=ui.modal;
+  if(m&&editing===m&&[...m.edits.values()].some(({base,c,id})=>base!==editorLive[c].find(x=>x.id===id))){
+    toast('Запись изменилась на другом устройстве. Скопируй изменения и открой её заново.',1);
+    return;
+  }
+  ui.confirm=null;
+  if(m?.type==='shop')clearDrafts('sh-'+m.id+'-');
+  if(editing===m&&m)m.commit=true;
+  else if(m?.edits)delete m.calendarChanges;
+  ui.modal=null;
   const P={noteNew:'nn-',noteEdit:'ne-',cycStart:'cs-',cycEnd:'ce-',cycSet:'cz-',sched:'sg-',schedDay:'sd-',doc:'dc-',spendNew:'sn-',foodProduct:'fp-',recipeEdit:'re-',delaNew:'dn-',subNew:'sbn',taskNew:'tn-',habitNew:'hn-',subscrNew:'sc-',postpone:'pp-',bday:'bd-'};if(m&&P[m.type])clearDrafts(P[m.type]);
   if(m&&m.type==='task'){
     clearDrafts('tk-'+m.id+'-');
@@ -2528,7 +2799,16 @@ acts.tpHour=el=>{if(ui.tpSup)return;ui.drafts[ui.tpick.id]=pad(+el.dataset.h)+':
   document.addEventListener('contextmenu',preventPickerSelection);
 })();
 acts.tpMin=el=>{ui.drafts[ui.tpick.id]=el.dataset.v;tpSaved(ui.tpick.id);ui.tpick=null;scheduleRender()};
-function tpSaved(id){const m=/^tk-(.+)-sch-time$/.exec(id);if(m&&typeof saveSched==='function')saveSched(m[1])}
+function tpSaved(id){
+  const modal=ui.modal;
+  if(modal&&['taskNew','task'].includes(modal.type)&&id.endsWith('-time')){
+    const value=ui.drafts[id];
+    if(!value||modal.endTime<=value)modal.endTime='';
+    modal.pickEnd=false;
+    if(modal.type==='task'&&value&&!S.tasks.find(x=>x.id===modal.id)?.date)ui.drafts['tk-'+modal.id+'-sch-date']=ui.selDay||today();
+    if(modal.type==='task'&&!value){acts.clearTaskTime({dataset:{id:modal.id}});return}
+  }
+  const m=/^tk-(.+)-sch-time$/.exec(id);if(m&&typeof saveSched==='function')saveSched(m[1])}
 acts.tpClear=()=>{ui.drafts[ui.tpick.id]='';tpSaved(ui.tpick.id);ui.tpick=null;scheduleRender()};
 acts.tpBack=()=>{ui.tpick=null;scheduleRender()};
 acts.goCal=()=>{ui.selDay=today();ui.month=ymOf(today());ui.hc={};ui.open=PHONE.matches?'day':null;scheduleRender()};
@@ -2608,7 +2888,7 @@ function taskCreated(t){
   const stamp=parseInt((t.repeatParent||t.id||'').slice(0,-5),36);
   return stamp>=946684800000&&stamp<4102444800000?stamp:0;
 }
-function taskEntry(t){return{kind:'task',created:taskCreated(t),id:t.id,title:t.title,time:t.time||'',date:t.date,sphere:taskSphere(t),done:!!t.done,imp:!!t.imp,place:t.place||'',contact:t.contact||'',subs:t.subs||[]}}
+function taskEntry(t){return{kind:'task',created:taskCreated(t),id:t.id,title:t.title,time:t.time||'',endTime:t.endTime,tagIds:t.tagIds,date:t.date,sphere:taskSphere(t),done:!!t.done,imp:!!t.imp,place:t.place||'',contact:t.contact||'',subs:t.subs||[]}}
 function calendarRecord(collection,id){
   return S[collection].find(record=>record.id===id);
 }
@@ -2855,8 +3135,8 @@ function calTaskRow(e,o,c){
     aria-expanded="${subsOpen}" aria-label="${subsOpen?'Свернуть подзадачи':'Показать подзадачи'}">${ic('r',13,2)}</button>`:'';
   const exp=(subsOpen?subsHtml(e,c):'')+(open?btns:'');
   return `<div class="item crow record-line agenda-row${e.time?'':' nt'}${e.done?' done':''}${o.over?' over':''}${e.imp?' imp':''}${open?' open':''}${buf?' buf':''}" style="--c:${c}" data-act="taskTap" data-id="${e.id}" data-press="${e.id}">
-    <span class="time">${e.time?esc(e.time):''}</span>
-    <span class="tw agenda-main"><span class="task-line"><span class="t record-title" title="${esc(e.title)}">${esc(e.title)}</span>${subToggle}${when}${recordExtra(e.place,'place')}</span></span>
+    <span class="time${e.time&&e.endTime?' range-time':''}">${e.time?esc(e.time+(e.endTime?'–'+e.endTime:'')):''}</span>
+    <span class="tw agenda-main"><span class="task-line"><span class="t record-title" title="${esc(e.title)}">${esc(e.title)}</span>${subToggle}${open?recordTags(e):''}${when}${recordExtra(e.place,'place')}</span></span>
     ${o.always&&!open?btns:''}<span class="agenda-end">${o.noSphere?'':taskSphereButton(e)}</span></div>${exp}`;
 }
 acts.calendarSubtasks=el=>{
@@ -3348,7 +3628,6 @@ acts.pickDay=el=>{
 
 /* ---------- новая задача (дата и время обязательны) ---------- */
 acts.taskNew=el=>openModal({type:'taskNew',date:el.dataset.date||ui.selDay||today()});
-const impBox=(attrs,on)=>`<label class="impbox${on?' on':''}" title="Суперважное" aria-label="Суперважное"><input type="checkbox" ${attrs} ${on?'checked':''}><span>!</span></label>`;
 /* «Нужно связаться?»: выключено по умолчанию; включённое показывает поле номера или ссылки */
 const hasPicker=()=>!!(navigator.contacts&&navigator.contacts.select);
 acts.contactPick=async el=>{try{const r=await navigator.contacts.select(['tel'],{multiple:false});const n=r&&r[0]&&r[0].tel&&r[0].tel[0];if(n){const id=el.dataset.fid+'-contact';ui.drafts[id]=n;const i=document.getElementById(id);if(i){i.value=n;i.dispatchEvent(new Event('change',{bubbles:true}))}scheduleRender()}}catch(e){}};
@@ -3384,19 +3663,19 @@ document.addEventListener('keydown',e=>{
 });
 MODALS.taskNew=m=>{
   const fid='tn';
-  const imp=ui.drafts[fid+'-imp']!==undefined?ui.drafts[fid+'-imp']:false;
+  const clock=taskClock(m);
   const steps=m.steps||[0];
   return `<form aria-label="Новая задача" id="${fid}" data-submit="addTask" style="display:flex;flex-direction:column;gap:12px">
-    ${fld(fid,'title',{ph:'Новая задача',attrs:'aria-label="Новая задача"',req:1,af:1})}
-    <div class="fr"><label class="l">Дата${fld(fid,'date',{type:'date',value:m.date,req:1})}</label>
-      <div class="l">Время (необязательно)${timeFld(fid,'time','')}</div></div>
-    <div class="fr sphrow"><label class="l">Сфера${sphereField(sphereSel(fid,''))}</label>${impBox(`id="${fid}-imp" name="imp" data-draft`,imp)}</div>
-    <div class="draft-steps">${steps.map((id,i)=>`<div>
+    <div class="task-heading">${clock.time}${fld(fid,'title',{ph:'Новая задача',attrs:'aria-label="Новая задача"',req:1,af:1})}${sphereField(sphereSel(fid,''))}</div>
+    ${clock.hours}
+    <div class="draft-steps" ${m.stepsOpen?'':'hidden'}>${steps.map((id,i)=>`<div>
       ${fld(fid,'sub'+id,{ph:'Подзадача '+(i+1),attrs:'enterkeyhint="next" aria-label="Подзадача '+(i+1)+'"'})}
       <button type="button" class="ic" data-act="draftStep" data-index="${i}" aria-label="${i===steps.length-1?'Добавить подзадачу':'Удалить подзадачу'}">${i===steps.length-1?'+':'×'}</button>
     </div>`).join('')}</div>
-    <label class="l">Место (необязательно)${fld(fid,'place',{ph:'Например: Студия, ул. Ленина 5'})}</label>
+    <label class="l">Место${fld(fid,'place',{ph:'Адрес или название'})}</label>
     ${contactBlock(fid,'')}
+    <div class="task-schedule"><label class="l">Дата${fld(fid,'date',{type:'date',value:m.date,req:1})}</label>
+      <div class="l">Время${timeFld(fid,'time','')}</div></div>
     ${repeatControls(fid)}
     <div class="fr task-footer"><button type="button" class="btn" data-act="mclose">Отмена</button><button type="button" class="btn primary" data-act="addTask">Добавить</button></div></form>`;
 };
@@ -3404,13 +3683,16 @@ MODALS.taskNew=m=>{
 acts.addTask=el=>{
   if(ui.modal?.type!=='taskNew')return;
   const f=el.form;
-  if(f.reportValidity())forms.addTask(f,Object.fromEntries(new FormData(f)));
+  if(f.reportValidity()){
+    submittingTags=ui.modal;
+    try{forms.addTask(f,Object.fromEntries(new FormData(f)))}finally{submittingTags=null}
+  }
 };
 forms.addTask=(f,fd)=>{
   const title=(fd.title||'').trim();if(!title)return;
   if(!fd.date){toast('Нужна дата',1);return}
   const repeat=readRepeat(fd);if(repeat===false)return;
-  store.put('tasks',{id:uid(),created:Date.now(),title,repeat,date:fd.date,time:fd.time||'',...taskPlacement(fd.sphere),imp:fd.imp!==undefined,place:(fd.place||'').trim(),contact:(fd.contact||'').trim(),subs:[...f.querySelectorAll('.draft-steps input')].map(el=>el.value.trim()).filter(Boolean).map(t=>({id:uid(),t,done:false})),done:false});
+  store.put('tasks',{id:uid(),created:Date.now(),title,repeat,date:fd.date,time:fd.time||'',endTime:fd.time&&ui.modal.endTime>fd.time?ui.modal.endTime:'',...taskPlacement(fd.sphere),imp:false,place:(fd.place||'').trim(),contact:(fd.contact||'').trim(),subs:[...f.querySelectorAll('.draft-steps input')].map(el=>el.value.trim()).filter(Boolean).map(t=>({id:uid(),t,done:false})),done:false});
   // For a backdated open task, show it in today's overdue list immediately.
   const day=today();
   ui.selDay=fd.date<day?day:fd.date;ui.month=ymOf(ui.selDay);ui.wkOff=0;
@@ -3436,13 +3718,14 @@ MODALS.task=m=>{
   const t=S.tasks.find(x=>x.id===m.id);
   if(!t)return '<h3>Задача не найдена</h3>';
   const fid='tk-'+t.id;
+  const clock=taskClock(m,t);
   return `<h3>Задача</h3>
-  <label class="l">Название<input id="${fid}-title" data-chg="taskField" data-id="${t.id}" data-f="title" value="${esc(t.title)}" data-af></label>
-  <div class="fr sphrow"><label class="l">${linkedMandala(t)?'Сфера цели':'Сфера'}${sphereField(`<input id="${fid}-sphere" data-combo="sph" autocomplete="off" data-chg="taskField" data-id="${t.id}" data-f="sphere" value="${esc(sphereName(taskSphere(t)))}">`)}</label>
-    ${impBox(`id="${fid}-imp" data-chg="taskField" data-id="${t.id}" data-f="imp"`,!!t.imp)}</div>
-  <div class="sec"><div class="sec-h">Подзадачи<b>${(t.subs||[]).length}</b></div>
+  <div class="task-heading">${clock.time}<input id="${fid}-title" aria-label="Название" data-chg="taskField" data-id="${t.id}" data-f="title" value="${esc(t.title)}" data-af>
+  ${sphereField(`<input id="${fid}-sphere" placeholder="Сфера" aria-label="Сфера" data-combo="sph" autocomplete="off" data-chg="taskField" data-id="${t.id}" data-f="sphere" value="${esc(sphereName(taskSphere(t)))}">`)}</div>
+  ${clock.hours}
+  <section class="sec" ${m.stepsOpen?'':'hidden'}><div class="sec-h">Подзадачи<b>${(t.subs||[]).length}</b></div>
     ${(t.subs||[]).map(s=>taskSubtaskHtml(t,s,m.subtaskEdit===s.id)).join('')}
-    <form class="qa-row" id="${fid}-sf" data-submit="addSubtask" data-id="${t.id}" style="margin-top:6px">${fld(fid+'-sf','t',{ph:'Новая подзадача…'})}<button class="btn" aria-label="Добавить подзадачу">${ic('plus',13,2.2)}</button></form></div>
+    <form class="qa-row" id="${fid}-sf" data-submit="addSubtask" data-id="${t.id}" style="margin-top:6px">${fld(fid+'-sf','t',{ph:'Новая подзадача…'})}<button class="btn" aria-label="Добавить подзадачу">${ic('plus',13,2.2)}</button></form></section>
   <label class="l">Место<input id="${fid}-place" data-chg="taskField" data-id="${t.id}" data-f="place" value="${esc(t.place||'')}" placeholder="Адрес или название"></label>
   ${t.contact||ui.drafts[fid+'-cton']?`<label class="l">Связаться: номер телефона или ссылка<input id="${fid}-contact" data-chg="taskField" data-id="${t.id}" data-f="contact" value="${esc(t.contact||'')}" placeholder="+7 900 000-00-00 или t.me/ник" inputmode="url"></label>`:`<button type="button" class="btn sm" data-act="contactEditOn" data-fid="${fid}" style="align-self:flex-start">Нужно ли связаться?</button>`}
   ${taskRepeatsForm(t)}
@@ -3454,7 +3737,7 @@ MODALS.task=m=>{
         <button type="button" class="btn" data-act="clearTaskTime" data-id="${t.id}"${t.time?'':' disabled'}>Убрать время</button></div>
     </div>
     ${!t.date&&t.calendarRestore?.date?`<button type="button" class="btn primary task-schedule-restore" data-act="restoreTaskCalendar" data-id="${t.id}">Вернуть в календарь</button>`:''}
-    <span class="hint">Дата и время сохраняются сразу. Время можно не указывать, тогда дело ляжет в «Без времени».</span></form>
+    <span class="hint">Время можно не указывать, тогда дело ляжет в «Без времени».</span></form>
   ${editorFooter({action:'taskFinish',remove:delBtn('task-'+t.id,'taskDel','data-id="'+t.id+'"'),extra:`<button class="btn" data-act="taskDone" data-id="${t.id}">${ic('check',13,2.2)} ${t.done?'Вернуть в работу':'Выполнено'}</button>`})}`;
 };
 chg.taskField=el=>{
@@ -3481,10 +3764,10 @@ chg.taskField=el=>{
 function setCalendarDate(id,date,time){
   store.upd('tasks',id,n=>{
     if(date)delete n.calendarRestore;
-    else if(n.date)n.calendarRestore={date:n.date,time:n.time||''};
+    else if(n.date)n.calendarRestore={date:n.date,time:n.time||'',endTime:n.endTime||''};
     n.date=date;
     if(n.done)n.calendarDoneDay=date;
-    if(time!==undefined)n.time=time;
+    if(time!==undefined){n.time=time;if(!time||n.endTime<=time)n.endTime=''}
     if(n.prev)n.prev={date,time:n.time||''};
   });
 }
@@ -3492,7 +3775,7 @@ function saveSched(id){
   const fid='tk-'+id+'-sch';const t=S.tasks.find(x=>x.id===id);if(!t)return;
   const date=ui.drafts[fid+'-date']!==undefined?ui.drafts[fid+'-date']:(t.date||'');
   const time=ui.drafts[fid+'-time']!==undefined?ui.drafts[fid+'-time']:(t.time||'');
-  if(!date)return;
+  if(!date){if(t.date)editCalendarTask(id,()=>clearTaskDate(id));return}
   if(t.date===date&&(t.time||'')===time)return;
   editCalendarTask(id,()=>setCalendarDate(id,date,time||''));
 }
@@ -3516,15 +3799,15 @@ acts.unschedTask=el=>{
 acts.restoreTaskCalendar=el=>{
   const id=el.dataset.id,task=S.tasks.find(t=>t.id===id);
   if(!task||task.date||!task.calendarRestore?.date)return;
-  const {date,time}=task.calendarRestore;
+  const {date,time,endTime}=task.calendarRestore;
   clearDrafts('tk-'+id+'-sch-');
-  editCalendarTask(id,()=>setCalendarDate(id,date,time||''));
+  editCalendarTask(id,()=>{setCalendarDate(id,date,time||'');store.upd('tasks',id,t=>t.endTime=endTime||'')});
   if(!ui.modal?.calendarDay)toast('Возвращено в календарь');
 };
 acts.clearTaskTime=el=>{
   const id=el.dataset.id;
   delete ui.drafts['tk-'+id+'-sch-time'];
-  editCalendarTask(id,()=>store.upd('tasks',id,t=>{t.time='';if(t.prev)t.prev.time=''}));
+  editCalendarTask(id,()=>store.upd('tasks',id,t=>{t.time='';t.endTime='';if(t.prev)t.prev.time=''}));
 };
 acts.taskDone=el=>{
   const t=calendarRecord('tasks',el.dataset.id);if(!t)return;
@@ -3570,13 +3853,14 @@ acts.taskSubDelete=el=>{
   const sub=subs[index],following=subs[index+1]?.id;
   if(ui.modal?.subtaskEdit===sid)closeSubtaskEditor(ui.modal);
   editCalendarTask(id,()=>store.upd('tasks',id,t=>{t.subs=t.subs.filter(s=>s.id!==sid)}));
+  const owner=ui.modal;
   showSubtaskUndo(()=>editCalendarTask(id,()=>store.upd('tasks',id,t=>{
     if(t.subs.some(s=>s.id===sid))return;
     const before=t.subs.findIndex(s=>s.id===following);
     t.subs.splice(before<0?index:before,0,sub);
-  })));
+  })),owner);
 };
-function showSubtaskUndo(restore){
+function showSubtaskUndo(restore,owner){
   const box=$('#toasts');if(!box)return;
   const notice=document.createElement('div');
   notice.className='toast undo-toast';
@@ -3592,7 +3876,7 @@ function showSubtaskUndo(restore){
   },3000);
   button.addEventListener('click',()=>{
     clearTimeout(timer);
-    restore();
+    if(ui.modal===owner)inEditor(restore);else if(owner.commit)restore();
     notice.remove();
   },{once:true});
 }
@@ -3901,7 +4185,7 @@ MODALS.habitEdit=m=>{
   <label class="l">Название<input id="${fid}-name" data-chg="habitName" data-id="${h.id}" value="${esc(h.name)}" data-af></label>
   <div class="l">Тип<div class="seg">${['do','not'].map(k=>`<label><input type="radio" name="hk-${h.id}" value="${k}" ${((h.kind||'do')===k)?'checked':''} data-chg="habitKind" data-id="${h.id}"><span>${k==='do'?'Делать':'Не делать'}</span></label>`).join('')}</div></div>
   <div class="l">Дни недели ${weekChips(fid,h.days||[],{chg:'habitDays',id:h.id})}
-    <span class="hint">Серия: ${habitStreak(h)}. Изменение дней применяется к сетке сразу, отметки сохраняются.</span></div>
+    <span class="hint">Серия: ${habitStreak(h)}. Отметки сохраняются при изменении дней.</span></div>
   ${editorFooter({remove:delBtn('hab-'+h.id,'habDel','data-id="'+h.id+'"')})}`;
 };
 chg.habitName=el=>{const v=el.value.trim();if(v)store.upd('habits',el.dataset.id,n=>{n.name=v})};
@@ -4242,6 +4526,7 @@ function editorOpacity(m){
   return paletteOpacity(ui.drafts[paletteDraftPrefix(m)+'-colorOpacity']);
 }
 function setEditorPalette(key,value){
+  if(!editing&&ui.modal?.type==='subEdit')return inEditor(()=>setEditorPalette(key,value));
   const m=ui.modal;
   if(!m||value===({color:editorColor,finish:editorFinish,colorOpacity:editorOpacity}[key](m)))return;
   if(m.type==='subEdit'){
@@ -4492,9 +4777,9 @@ function deloRow(t){
   return `<div class="delo record-line${t.done?' done':''}${t.imp?' imp':''}" style="--c:${c}">
     <button class="chk ${t.done?'on':''}" style="--c:${c}" data-act="toggleTask" data-id="${t.id}" aria-label="Выполнено">${ic('check',11,2.4)}</button>
     ${t.time?`<span class="time">${esc(t.time)}</span>`:''}
-    <div class="delo-name"><button class="t" data-act="editTask" data-id="${t.id}"><span class="delo-title record-title" title="${esc(t.title)}">${esc(t.title)}</span>${recordExtra(t.place,'place')}</button></div>
+    <div class="delo-name"><button class="t" data-act="editTask" data-id="${t.id}"><span class="delo-title record-title" title="${esc(t.title)}">${esc(t.title)}</span>${recordTags(t)}${recordExtra(t.place,'place')}</button></div>
     <span class="r">${recordExtra(t.date||(t.done&&t.doneDate)?fmtShort(t.date||t.doneDate):'','pill warn')}${recordExtra(subs.length?sd+'/'+subs.length:'','pill')}</span>
-    ${t.done?'':`<button class="ic sm bang${t.imp?' on':''}" data-act="toggleImp" data-id="${t.id}" aria-label="Суперважное" title="Суперважное">!</button>`}${taskSphereButton(t)}</div>`;
+    ${taskSphereButton(t)}</div>`;
 }
 function deloForm(fid,key){
   return `<form class="qa-row" id="${fid}" data-submit="addDelo" data-key="${esc(key)}">
@@ -4650,14 +4935,11 @@ function syncShopTask(id){
     store.put('tasks',nt);store.upd('shop',id,n=>{n.taskId=nt.id});
   }
 }
-function spendPriorityButton(id,on){
-  return `<button type="button" class="ic sq shop-priority" data-act="shopImp" data-id="${esc(id)}" aria-label="Первостепенная трата" aria-pressed="${Boolean(on)}" title="Первостепенная трата">!</button>`;
-}
 function spendRow(s){
   const link=safeUrl(s.url);
   return `<div class="shop shop-expense record-line${s.done?' done':''}${s.imp?' imp':''}">
     <button class="chk ${s.done?'on':''}" data-act="shopToggle" data-id="${s.id}" aria-label="Куплено">${ic('check',11,2.4)}</button>
-    <span class="nm"><button type="button" class="expense-title record-title edit-title" data-act="shopEdit" data-id="${esc(s.id)}" title="${esc(s.title)}">${esc(s.title)}</button></span>
+    <span class="nm"><button type="button" class="expense-title record-title edit-title" data-act="shopEdit" data-id="${esc(s.id)}" title="${esc(s.title)}">${esc(s.title)}${recordTags(s)}</button></span>
     ${link?`<a class="expense-link" href="${esc(link)}" target="_blank" rel="noopener noreferrer" aria-label="Открыть ссылку: ${esc(s.title)}">↗</a>`:''}
     <span class="pr">${ui.priceEdit===s.id?`<input class="priceinp" id="pe-${s.id}" inputmode="decimal" data-chg="shopPrice" data-id="${s.id}" value="${esc(s.price??'')}" placeholder="₽">`:`<button class="pricebtn${s.price?'':' none'}" data-act="priceEdit" data-id="${s.id}" aria-label="Цена" title="Изменить цену">${s.price?rub(s.price):'₽'}</button>`}</span>
     ${recordSphere(recordCategorySphere(s,'cats'))}</div>`;
@@ -4751,7 +5033,7 @@ MODALS.shop=m=>{
     <label class="l">Время${timeFld(fid+'-sch','time',t?.time||'')}</label>
     <button class="btn">${t&&t.date?'Перенести':'В календарь'}</button>${t&&t.date?`<button type="button" class="btn" data-act="unschedShop" data-id="${s.id}">Убрать дату</button>`:''}</div>
     <span class="hint">С датой покупка появится в календаре. Выполнишь задачу, и покупка отметится купленной.</span></form>
-  ${editorFooter({remove:delBtn('shop-'+s.id,'shopDel','data-id="'+esc(s.id)+'"'),extra:spendPriorityButton(s.id,s.imp)})}`;
+  ${editorFooter({remove:delBtn('shop-'+s.id,'shopDel','data-id="'+esc(s.id)+'"')})}`;
 };
 chg.shopField=el=>{
   const f=el.dataset.f,v=el.value.trim();
@@ -4782,7 +5064,7 @@ function clearShopDate(id){
 acts.unschedShop=el=>clearShopDate(el.dataset.id);
 chg.shopDate=el=>{if(!el.value)clearShopDate(el.dataset.id)};
 document.addEventListener('input',e=>{
-  if(e.target.matches?.('input[data-chg=shopDate]')&&!e.target.value)clearShopDate(e.target.dataset.id);
+  if(e.target.matches?.('input[data-chg=shopDate]')&&!e.target.value)inEditor(()=>clearShopDate(e.target.dataset.id));
 });
 
 forms.addShopQ=(f,fd)=>{
@@ -5161,7 +5443,7 @@ MODALS.doc=m=>{
     <div class="fr"><label class="l">Дата${fld(fid,'date',{type:'date',value:d.date})}</label>
       <label class="l">Сумма, ₽${fld(fid,'amount',{value:d.amount,attrs:'inputmode="decimal"'})}</label></div>
     ${catSelect(fid,'dcats',d.cat||'')}
-    <div class="fr"><label class="l">Срок действия (если есть)${fld(fid,'expires',{type:'date',value:d.expires||''})}</label>
+    <div class="fr"><label class="l">Срок действия${fld(fid,'expires',{type:'date',value:d.expires||''})}</label>
       <label class="l">Напомнить за, дней${fld(fid,'remind',{value:d.remind??30,attrs:'inputmode="numeric"'})}</label></div>
     <label class="l">Заметка${fld(fid,'note',{type:'textarea',value:d.note||'',ph:'Любой текст'})}</label>
     <label class="l">Где лежит${fld(fid,'where',{type:'textarea',value:d.where||'',ph:'Например: папка в шкафу, ящик стола, облако'})}</label>
@@ -5622,13 +5904,13 @@ function startInlineNote(id=null,origin=null){
   field?.focus({preventScroll:true});
   field?.setSelectionRange(field.value.length,field.value.length);
 }
-function addInlineNote(){startInlineNote()}
+function addInlineNote(){acts.noteNew()}
 acts.inlineNoteEdit=el=>{
   const note=notesOf('').find(n=>n.id===el.dataset.id);
   if(!note||hasTextSelection())return;
   showNoteDelete();
   ui.open='notes';ui.sub.notes=null;
-  startInlineNote(note.id,el);
+  acts.noteEdit(el);
 };
 function createNote(text,cat){
   store.put('notes',{id:uid(),cat,text,one:1,at:new Date().toISOString()});
@@ -5843,7 +6125,7 @@ function syncBirthdaySave(e){
   const form=e.target.closest('#bd');
   if(!form||!e.target.matches('[data-draft]'))return;
   ui.drafts[e.target.id]=e.target.value;
-  $('.editor-done',form).hidden=!bdayChanged(ui.modal,S.bdays.find(b=>b.id===ui.modal.id));
+  if(!form.closest('.modal')?.querySelector('.edit-bar'))$('.editor-done',form).hidden=!bdayChanged(ui.modal,S.bdays.find(b=>b.id===ui.modal.id));
 }
 document.addEventListener('input',syncBirthdaySave);
 document.addEventListener('change',syncBirthdaySave);
@@ -5852,7 +6134,7 @@ forms.saveBday=(f,fd)=>{
   if(!name)return;
   const maxd=[31,29,31,30,31,30,31,31,30,31,30,31][mo-1];
   if(!(day>=1&&day<=maxd)){toast('Такой даты нет: в этом месяце дней до '+maxd,1);return}
-  if(!bdayChanged(ui.modal,S.bdays.find(b=>b.id===f.dataset.id)))return;
+  if(!ui.modal.tagsChanged&&!bdayChanged(ui.modal,S.bdays.find(b=>b.id===f.dataset.id))){closeModal();return}
   const rec={name,md:pad(mo)+'-'+pad(day),year,note:(fd.note||'').trim(),show:fd.show==='show',
     color:editorColor(ui.modal),finish:editorFinish(ui.modal),colorOpacity:editorOpacity(ui.modal)};
   const id=f.dataset.id;
@@ -7203,6 +7485,7 @@ document.addEventListener('planner-render',()=>{
   if(m&&!m.swipeBaseline){m.swipeBaseline=modalDraftControls();m.swipeData=modalDraftData(m)}
 });
 function modalHasDraft(m){
+  if(m.edits?.size||m.tagsChanged||m.endChanged)return true;
   if(modalDraftData(m)!==m.swipeData||m.loadingPhoto)return true;
   const subtask=$('#modal [data-subtask-editor]');
   if(subtask){
@@ -7651,7 +7934,7 @@ const maintenance=(()=>{
   document.addEventListener('freeze',interrupt);
   panel.addEventListener('close',()=>{if(!panel.open)interrupt()});
   function hide(){
-    view++;current=null;archive=false;shot='';encoding=false;stopVoice();panel.close();panel.replaceChildren();rows=[];source=null;place=null;pending=false;
+    view++;current=null;archive=false;shots=[];encoding=false;stopVoice();panel.close();panel.replaceChildren();rows=[];source=null;place=null;pending=false;
   }
   function reset(){
     archive=false;clearInterval(syncTimer);flight=null;syncState='';scope='';cancel();hide();
@@ -7660,14 +7943,14 @@ const maintenance=(()=>{
   }
   function mount(){
     document.body.classList.toggle('can-remark',allowed());
-    const bar=$('.top-actions');
-    if(bar.querySelector('[data-maintenance]'))return;
+    const bar=$('#modal [data-mode=settings] [data-act=backupSave]')?.parentElement;
+    if(!bar||!allowed()||bar.querySelector('[data-maintenance]'))return;
     const b=document.createElement('button');
-    b.className='btn sm htile';
+    b.className='setrow';
     b.dataset.maintenance='';
     b.textContent='Доработки';
     b.onclick=()=>allowed()?list():toast(stale?'Аккаунт изменился. Обнови страницу.':'Дождись входа в аккаунт или проверь подключение.');
-    bar.insertBefore(b,bar.querySelector('.gear'));
+    bar.insertBefore(b,bar.querySelector('[data-act=backupSave]'));
   }
   function check(){
     const next=identity();
@@ -7900,6 +8183,14 @@ const maintenance=(()=>{
     stopVoice();panel.className=mini?'remark-pop':'remark-panel';
     panel.innerHTML=mini?markup:'<div class="tile-head-row"><h2>Доработки</h2><button class="btn danger" data-op="stop" hidden>Стоп</button><button class="ic" aria-label="Закрыть" data-op="close">'+ic('x',16)+'</button></div>'+markup+'<div role="status" class="hint"></div>';
     if(!mini){
+      if(panel.querySelector('textarea')){
+        const bar=panel.firstElementChild,stop=bar.querySelector('[data-op=stop]');
+        panel.querySelector('[data-op=mic]').after(stop);
+        bar.classList.add('remark-edit');
+        bar.querySelector('[data-op=close]').remove();
+        bar.insertAdjacentHTML('afterbegin',button('cancel','Отмена'));
+        bar.insertAdjacentHTML('beforeend',button('save','Сохранить',true));
+      }
       const info=document.createElement('small');info.className='hint';
       info.dataset.syncNote='';panel.firstElementChild.after(info);refreshNotice();
     }
@@ -7910,9 +8201,9 @@ const maintenance=(()=>{
   function button(op,label,primary=false){
     return '<button class="btn'+(primary?' primary':'')+'" data-op="'+op+'">'+esc(label)+'</button>';
   }
-  let view=0,archive=false,shot='',encoding=false;
+  let view=0,archive=false,shots=[],encoding=false;
   async function list(refresh=true){
-    source=null;place=current=null;shot='';encoding=false;
+    source=null;place=current=null;shots=[];encoding=false;
     const ticket=++view;
     show('<p>Загрузка…</p>');
     try{
@@ -7928,55 +8219,66 @@ const maintenance=(()=>{
   let current;
   function edit(note){
     current=note;place=note?.place||place;
-    shot=note?.screenshot||'';encoding=false;
+    shots=imagesOf(note);encoding=false;
     show('<div class="hint">'+esc(place.route)+'</div><textarea maxlength="8000" aria-label="Текст замечания" placeholder="Что нужно изменить?">'+esc(note?.text||'')+'</textarea>'+
       '<div class="remark-row">'+button('mic','Микрофон')+(note?'<select aria-label="Статус">'+Object.entries(labels).map(([v,t])=>'<option value="'+v+'"'+(note.status===v?' selected':'')+'>'+t+'</option>').join('')+'</select>':'')+'</div>'+
-      '<input type="file" accept="image/png,image/jpeg,image/webp" hidden id="remark-file">'+
-      '<div class="remark-row">'+button('attach','Прикрепить скрин')+button('detach','Убрать скрин')+'</div>'+
-      '<img class="remark-image" hidden alt="Скриншот">'+
+      '<input type="file" accept="image/png,image/jpeg,image/webp" multiple hidden id="remark-file">'+
+      '<div class="remark-row">'+button('attach','Прикрепить скрин')+'</div>'+
+      '<div class="shots"></div>'+
       (note?'<small class="hint">ID '+esc(note.id)+' · Готово — в архив после проверки публикации. Для возврата выбери «Новое».</small>':'')+
-      '<div class="remark-row">'+button('back','К месту')+button('list','Список')+button('save','Готово',true)+'</div>');
+      '<div class="remark-row">'+button('back','К месту')+button('list','Список')+'</div>');
     renderShot();
     panel.querySelector('textarea').focus();
   }
+  function imagesOf(note){
+    return [note?.screenshot,...(Array.isArray(note?.extraScreenshots)?note.extraScreenshots:[])].filter(Boolean);
+  }
   function renderShot(){
-    const img=panel.querySelector('.remark-image');
-    img.hidden=panel.querySelector('[data-op=detach]').hidden=!shot;
-    if(/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(shot))img.src=shot;
-    else img.removeAttribute('src');
-    img.onclick=()=>img.classList.toggle('zoom');
+    const box=panel.querySelector('.shots');
+    box.replaceChildren();
+    shots.forEach((url,i)=>{
+      const img=document.createElement('img'),remove=document.createElement('button');
+      img.alt='Скриншот '+(i+1);img.className='remark-image';
+      if(/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(url))img.src=url;
+      img.onclick=()=>img.classList.toggle('zoom');
+      remove.className='btn';remove.dataset.op='detach';remove.dataset.index=i;
+      remove.textContent='Убрать скрин '+(i+1);
+      box.append(img,remove);
+    });
+    const attach=panel.querySelector('[data-op=attach]');
+    attach.disabled=shots.length>=4;attach.textContent='Прикрепить скрин · '+shots.length+'/4';
+  }
+  async function fitShot(src,max){
+    if(typeof src!=='string'&&(!['image/png','image/jpeg','image/webp'].includes(src.type)||src.size>20000000))throw Error();
+    if(typeof src==='string'&&!/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(src))throw Error();
+    const img=new Image(),url=typeof src==='string'?src:await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reader.onabort=reject;reader.readAsDataURL(src)});
+    {
+      img.src=url;await img.decode();
+      const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+      for(let scale=Math.min(1,1600/Math.max(img.width,img.height));scale*Math.max(img.width,img.height)>=1;scale*=.82){
+        canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+        ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        const data=canvas.toDataURL('image/jpeg',.78);
+        if(data.startsWith('data:image/jpeg;base64,')&&data.length<=max)return data;
+      }
+      throw Error();
+    }
   }
   panel.addEventListener('change',async e=>{
     if(e.target.id!=='remark-file')return;
-    const field=e.target,file=field.files[0];
-    if(!file||encoding||pending)return;
-    field.value='';encoding=true;message('Подготовка скриншота…');
+    const field=e.target,files=Array.from(field.files);
+    field.value='';
+    if(!files.length||encoding||pending)return;
+    if(files.length+shots.length>4)return message('Можно прикрепить до четырёх скриншотов.');
+    encoding=true;message('Подготовка скриншотов…');
     try{
-      if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>20000000)throw Error();
-      const img=new Image();
-      img.src=await new Promise((resolve,reject)=>{
-        const reader=new FileReader();
-        reader.onload=()=>resolve(reader.result);
-        reader.onerror=reader.onabort=reject;
-        reader.readAsDataURL(file);
-      });
-      await img.decode();
-      if(!field.isConnected)return;
-      const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
-      for(let scale=Math.min(1,1600/Math.max(img.width,img.height));scale*Math.max(img.width,img.height)>=1;scale*=.8){
-        canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
-        ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
-        ctx.drawImage(img,0,0,canvas.width,canvas.height);
-        const data=canvas.toDataURL('image/jpeg',.78);
-        if(data.startsWith('data:image/jpeg;base64,')&&data.length<=46000){
-          shot=data;renderShot();message('Скриншот прикреплён');return;
-        }
-      }
-      throw Error();
+      const added=[];
+      for(const file of files)added.push(await fitShot(file,46000));
+      if(field.isConnected){shots.push(...added);renderShot();message('Прикреплено: '+shots.length)}
     }catch{if(field.isConnected)message('Не удалось прикрепить. Выбери PNG, JPEG или WebP до 20 МБ.')}
     finally{if(field.isConnected)encoding=false}
   });
-  function dirty(){const field=panel.querySelector('textarea');return field&&(encoding||shot!==(current?.screenshot||'')||field.value!==(current?.text||'')||panel.querySelector('select')?.value!==current?.status)}
+  function dirty(){const field=panel.querySelector('textarea');return field&&(encoding||JSON.stringify(shots)!==JSON.stringify(imagesOf(current))||field.value!==(current?.text||'')||panel.querySelector('select')?.value!==current?.status)}
   function dictate(){
     if(voice){finishVoice();return}
     const field=panel.querySelector('textarea'),mic=panel.querySelector('[data-op=mic]');
@@ -8043,8 +8345,15 @@ const maintenance=(()=>{
     try{
       const prior=current;
       const note={id:prior?.id||uid(),version:uid(),parents:prior?[...(prior.parents||[]),prior.version]:[],text,place,status:panel.querySelector('select')?.value||'new',updated:Date.now()};
-      if(shot)note.screenshot=shot;
-      if(JSON.stringify(note).length>64000)return message('Слишком большая запись. Сократи текст или убери скриншот.');
+      if(shots.length){
+        const remaining=63900-new Blob([JSON.stringify(note)]).size;
+        const budget=shots.reduce((n,x)=>n+x.length,0)<=remaining?remaining:Math.floor(remaining/shots.length);
+        const list=await Promise.all(shots.map(x=>x.length<=budget?x:fitShot(x,budget)));
+        if(ticket!==view||!panel.open)return;
+        note.screenshot=list[0];
+        if(list.length>1)note.extraScreenshots=list.slice(1);
+      }
+      if(new Blob([JSON.stringify(note)]).size>64000)return message('Слишком большая запись. Сократи текст или убери скриншот.');
       await notebook(items=>{
         if(!prior){items.push(note);return}
         const i=items.findIndex(x=>x.id===prior.id&&x.version===prior.version);
@@ -8069,7 +8378,7 @@ const maintenance=(()=>{
     if(pending&&op!=='close')return;
     if(['close','list','back'].includes(op)&&dirty()&&!confirm('Закрыть без сохранения?'))return;
     if(op==='attach'&&!encoding)panel.querySelector('#remark-file').click();
-    if(op==='detach'&&!encoding){shot='';renderShot();message('')}
+    if(op==='detach'&&!encoding){shots.splice(+b.dataset.index,1);renderShot();message('')}
     if(op==='archive'){archive=!archive;list(false)}
     if(op==='write')edit();
     if(op==='new'){archive=false;source=null;place=context(document.querySelector('.top'));edit()}
@@ -8078,7 +8387,7 @@ const maintenance=(()=>{
     if(op==='save')save();
     if(op==='list')list();
     if(op==='back')back(place);
-    if(op==='close')hide();
+    if(op==='close'||op==='cancel')hide();
     if(op==='export'){
       const a=document.createElement('a');
       a.download='planer-remarks.json';
