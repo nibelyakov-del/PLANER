@@ -2346,11 +2346,39 @@ const store={mode:'local',db:null,q:{},
       });
     }else{
       this.mode='local';
-      COLL.forEach(c=>{try{S[c]=JSON.parse(localStorage.getItem('planner.'+c)||'[]')}catch(e){S[c]=[]}ui.loaded[c]=1});
+      if(SYNC.closed)return;
+      try{
+        for(const c of COLL){
+          const raw=localStorage.getItem(SYNC.prefix+c);
+          this.read[c]=raw;S[c]=JSON.parse(raw||'[]');
+          if(!Array.isArray(S[c]))throw Error('format');
+          ui.loaded[c]=1;
+        }
+      }catch{SYNC.closed=true;this.failure();return}
       migrate();scheduleRender();
     }
   },
-  saveLocal(c){try{localStorage.setItem('planner.'+c,JSON.stringify(S[c]))}catch(e){}},
+  read:{},
+  failure(){
+    ui.storeErr='запись не сохранена';
+    toast('Не сохранено. Проверь место и доступ к хранилищу, затем открой планер заново.',1);
+    scheduleRender();
+  },
+  saveLocal(c,id){
+    const key=SYNC.prefix+c,oldQueue={...SYNC.q};
+    try{
+      SYNC.assertOwner();
+      if(localStorage.getItem(key)!==this.read[c])throw Error('stale');
+      const raw=JSON.stringify(S[c]);
+      // Write the queue first. Roll back a rejected collection write before returning to the event loop.
+      if(id&&SYNC.uid)SYNC.mark(c,id);
+      localStorage.setItem(key,raw);this.read[c]=raw;
+    }catch(e){
+      SYNC.q=oldQueue;
+      if(id&&SYNC.uid)try{SYNC.save()}catch{}
+      this.failure();throw e;
+    }
+  },
   enqueue(path,fn){
     this.q[path]=(this.q[path]||Promise.resolve()).then(fn).catch(e=>toast('Не сохранилось: '+((e&&(e.code||e.message))||'ошибка'),1));
   },
@@ -2367,18 +2395,18 @@ const store={mode:'local',db:null,q:{},
     const previous=a[i];
     if(i<0)a.push(item);else a[i]=item;
     if(this.db){const body=clone(item);this.enqueue(c+'/'+item.id,()=>this.db.doc(c+'/'+item.id).set(body))}
-    else this.saveLocal(c);
-    if(typeof SYNC!=='undefined')SYNC.mark(c,item.id);
+    else try{this.saveLocal(c,item.id)}catch(e){
+      if(i<0)a.pop();else a[i]=previous;throw e;
+    }
     if(CATEGORY_COLLECTIONS.includes(c)&&item.name!==previous?.name)ensureCategorySpheres();
     scheduleRender();return item;
   },
   del(c,id){
     if(editing)return stageRow(c,id,null);
     if(!S[c].some(x=>x.id===id))return;
-    S[c]=S[c].filter(x=>x.id!==id);
+    const prior=S[c];S[c]=S[c].filter(x=>x.id!==id);
     if(this.db)this.enqueue(c+'/'+id,()=>this.db.doc(c+'/'+id).delete());
-    else this.saveLocal(c);
-    if(typeof SYNC!=='undefined')SYNC.mark(c,id);
+    else try{this.saveLocal(c,id)}catch(e){S[c]=prior;throw e}
     scheduleRender();
   },
   upd(c,id,fn){
@@ -3618,10 +3646,50 @@ MODALS.contact=m=>`<h3>Связаться</h3><div class="hint">${esc(m.title||'
   <div class="fr" style="gap:10px"><a class="btn primary" style="flex:1;text-align:center;text-decoration:none" href="tel:${esc(m.phone)}">Позвонить</a><a class="btn" style="flex:1;text-align:center;text-decoration:none" href="sms:${esc(m.phone)}">Написать СМС</a></div>
   <div class="fr"><button class="btn" data-act="mclose">Закрыть</button></div>`;
 
-acts.reloadApp=async()=>{
-  try{if('serviceWorker' in navigator){(await navigator.serviceWorker.getRegistrations()).forEach(r=>r.unregister())}}catch(e){}
-  try{if(window.caches){(await caches.keys()).forEach(k=>caches.delete(k))}}catch(e){}
-  if(STANDALONE){const u=new URL(location.href);u.searchParams.set('r',Date.now());location.replace(u.toString())}else location.reload();
+const planerOffline={
+  state:'Подготавливаем офлайн-режим…',
+  display(text){
+    this.state=text;
+    const out=document.querySelector('[data-offline]');
+    if(out)out.textContent=text;
+  },
+  async prepare(refresh=false){
+    if(!STANDALONE)return;
+    if(!navigator.serviceWorker||!window.isSecureContext){
+      this.display('Для запуска без сети нужен браузер с поддержкой офлайн-режима и HTTPS.');return;
+    }
+    const scope=new URL('./',location.href).href;
+    const sw=navigator.serviceWorker;
+    const ask=(worker,action)=>new Promise((resolve,reject)=>{
+      const channel=new MessageChannel();
+      const timer=setTimeout(()=>{channel.port1.close();reject(Error('timeout'))},15000);
+      channel.port1.onmessage=e=>{clearTimeout(timer);channel.port1.close();resolve(e.data)};
+      worker.postMessage(action,[channel.port2]);
+    });
+    try{
+      let reg=await sw.getRegistration(scope);
+      if(reg?.scope!==scope||reg.active?.scriptURL!==scope+'sw.js'){
+        await sw.register('./sw.js',{scope,updateViaCache:'none'});
+        reg=await Promise.race([sw.ready,new Promise((_,reject)=>setTimeout(reject,25000))]);
+      }else if(refresh)await reg.update();
+      else if(navigator.onLine)reg.update().catch(()=>{});
+      if(reg.scope!==scope||reg.active?.scriptURL!==scope+'sw.js')throw Error('scope');
+      let ready=await ask(reg.active,refresh?'refresh':'check');
+      if(!ready&&!refresh&&navigator.onLine)ready=await ask(reg.active,'refresh');
+      if(!ready)throw Error('cache');
+      this.display('Готов к работе без сети');
+      if(refresh)location.reload();
+    }catch{
+      if(refresh)toast('Обновление не удалось. Локальные записи сохранены в браузере.',1);
+      else this.display('Офлайн-запуск не подтверждён. Открой планер при наличии сети.');
+    }
+  }
+};
+acts.reloadApp=()=>{
+  if(!STANDALONE)return location.reload();
+  if(!navigator.onLine)return toast('Для обновления нужна сеть',1);
+  if(ui.storeErr)return toast('Сначала сохрани резервную копию',1);
+  return planerOffline.prepare(true);
 };
 /* запрет увеличения экрана двумя пальцами */
 ['gesturestart','gesturechange','gestureend'].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
@@ -5714,17 +5782,23 @@ acts.sessDel=el=>{histDel('h-w-'+el.dataset.id);store.del('sessions',el.dataset.
 let assetsCap=null,downloadsCap=null;
 /* вне Claude (GitHub Pages и т.п.) файлы лежат в IndexedDB этого устройства */
 const STANDALONE=!(window.claude&&window.claude.use);
-const blobMap={};
+const blobMap=Object.create(null);
 const blobUrl=id=>STANDALONE?esc(blobMap[id]||''):'/_blob/'+esc(id);
 const idb={db:null,
-  open(){return this.db||(this.db=new Promise((res,rej)=>{const r=indexedDB.open('planner-files',1);r.onupgradeneeded=()=>r.result.createObjectStore('files',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
-  async tx(mode,fn){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction('files',mode);const o=fn(t.objectStore('files'));t.oncomplete=()=>res(o&&o.result);t.onerror=()=>rej(t.error)})},
+  open(){return this.db||(this.db=new Promise((res,rej)=>{const r=indexedDB.open(SYNC.prefix==='planner.'?'planner-files':SYNC.prefix+'files',1);r.onupgradeneeded=()=>r.result.createObjectStore('files',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
+  async tx(mode,fn){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction('files',mode);const o=fn(t.objectStore('files'));t.oncomplete=()=>res(o&&o.result);t.onabort=t.onerror=()=>rej(t.error)})},
   put(rec){return this.tx('readwrite',s=>s.put(rec))},
-  get(id){return this.tx('readonly',s=>s.get(id))},
-  all(){return this.tx('readonly',s=>s.getAll())}
+  get(id){return this.tx('readonly',s=>s.get(id))}
 };
 async function loadBlobs(){
-  try{(await idb.all()||[]).forEach(r=>{blobMap[r.id]=URL.createObjectURL(r.blob)})}catch(e){}
+  if(SYNC.closed)return;
+  try{
+    const ids=new Set(S.docs.flatMap(d=>(d.files||[]).map(f=>f.id)));
+    await Promise.all([...ids].map(async id=>{
+      const r=await idb.get(id);
+      if(r&&!blobMap[id])blobMap[id]=URL.createObjectURL(r.blob);
+    }));
+  }catch{toast('Локальные вложения недоступны',1)}
   scheduleRender();
 }
 async function shrinkImage(f){
@@ -5802,7 +5876,7 @@ async function uploadFiles(files,m){
       if(STANDALONE){
         f=await shrinkImage(f);
         const id=uid(),type=f.type||'application/octet-stream';
-        await idb.put({id,name:f.name,type,blob:f});blobMap[id]=URL.createObjectURL(f);SYNC.mark('_file',id);
+        await idb.put({id,name:f.name,type,blob:f});blobMap[id]=URL.createObjectURL(f);
         m.draft.files.push({id,name:f.name,type,size:f.size});continue;
       }
       const type=f.type||'';
@@ -5864,6 +5938,7 @@ MODALS.docView=m=>{
   const cat=subList('docs').find(x=>x.key===d.cat);
   let big;
   if(!f)big='<div class="dv-ph">Только текст</div>';
+  else if(STANDALONE&&!blobMap[f.id])big='<div class="dv-ph">Файл ещё не сохранён здесь. Подключись к сети для загрузки.</div>';
   else if(isImg(f))big=`<img src="${blobUrl(f.id)}" alt="${esc(d.title)}">`;
   else big=`<div class="dv-ph"><b>${esc(f.name)}</b><a class="btn primary" href="${blobUrl(f.id)}" target="_blank" rel="noopener noreferrer">Открыть файл</a></div>`;
   return `<div class="dv"><div class="dv-img">${big}</div>
@@ -6899,6 +6974,9 @@ MODALS.settings=()=>{
   }
   return `<h3>Настройки</h3><div class="setlist settings-root">
     <button class="setrow settings-primary" data-act="syncOpen"><span>Синхронизация</span></button>
+    <div class="hint" role="status" style="color:var(--fg2)"><b data-offline>${esc(planerOffline.state)}</b><br>${SYNC.label()}<br>
+    Добавь планер на экран «Домой» в меню браузера. Открой с иконки при наличии сети и дождись готовности здесь.
+    Для входа, получения данных с других устройств и внешних сервисов нужна сеть. Не очищай данные сайта. Сохраняй резервные копии.</div>
     <button class="setrow settings-primary" data-act="reloadApp"><span>Обновить приложение</span></button>
     <button class="setrow settings-primary" data-act="backupSave"><span>Сохранить копию</span></button>
     <button class="setrow settings-primary" data-act="backupLoad"><span>Загрузить копию</span></button>
@@ -6997,31 +7075,95 @@ MODALS.restore=m=>{const nf=Object.keys(m.files||{}).length;
   return `<h3>Загрузить копию?</h3><p style="margin:0;color:var(--fg2)">В файле ${m.cnt} записей${nf?' и '+nf+' файлов':''}${m.at?' (создан '+esc(m.at.slice(0,10))+')':''}. Записи с теми же номерами будут заменены, новые добавятся. Остальное останется как есть.${nf&&!STANDALONE?'<br><b>Файлы здесь не восстановятся</b>: они возвращаются только в версии вне Claude.':''}</p><div class="fr"><button class="btn primary" data-act="restoreGo">Загрузить</button><button class="btn" data-act="mclose">Отмена</button></div>`};
 acts.restoreGo=async()=>{
   const m=ui.modal;
-  if(STANDALONE){
-    for(const id of Object.keys(m.files||{})){
-      try{const f=m.files[id];const blob=await (await fetch(f.url)).blob();
-        await idb.put({id,name:f.name,type:f.type,blob});blobMap[id]=URL.createObjectURL(blob)}catch(e){}
+  try{
+    const files=new Map();
+    for(const c of COLL){
+      if(!(c in m.data))continue;
+      if(!Array.isArray(m.data[c])||m.data[c].some(it=>!it||typeof it.id!=='string'||!it.id||it.id.includes('/')))throw Error('record');
     }
-  }
-  COLL.forEach(c=>(m.data[c]||[]).forEach(it=>{if(it&&it.id)store.put(c,it)}));
-  if(!Object.hasOwn(m.data,'delacats'))importLegacyDelaCategories(m.data.spheres||[]);
-  ensureDelaCategories();
-  ensureMandActionTasks();
-  ensureCategorySpheres();
-  ensureTaskCategories();
-  closeModal();toast('Копия загружена');
+    if(STANDALONE){
+      // Stage restored attachments with new IDs so an interrupted import cannot overwrite an existing blob.
+      for(const [key,f] of Object.entries(m.files||{})){
+        if(!/^data:/i.test(f.url))throw Error('file');
+        const blob=await (await fetch(f.url)).blob(),id=uid();
+        await idb.put({id,name:f.name,type:f.type,blob});
+        files.set(key,id);blobMap[id]=URL.createObjectURL(blob);
+      }
+      for(const d of m.data.docs||[])for(const f of d.files||[]){
+        if(!files.has(f.id)&&!await idb.get(f.id))throw Error('missing');
+      }
+    }
+    for(const c of COLL)for(const item of m.data[c]||[]){
+      const it=c==='docs'&&item.files?{...item,files:item.files.map(f=>({...f,id:files.get(f.id)||f.id}))}:item;
+      store.put(c,it);
+    }
+    if(!Object.hasOwn(m.data,'delacats'))importLegacyDelaCategories(m.data.spheres||[]);
+    ensureDelaCategories();
+    ensureMandActionTasks();
+    ensureCategorySpheres();
+    ensureTaskCategories();
+    closeModal();toast('Копия загружена');
+  }catch{toast('Восстановление прервано. Часть записей могла сохраниться. Проверь копию и свободное место.',1)}
 };
 
 /* ===== Синхронизация между устройствами (Firebase, REST) — только вне Claude ===== */
 const FB={key:'AIzaSyCxt5LlcRueP0jIyBMJTlYw09QOP1YbliI',project:'plane-39479'};
 const FSDOC=`projects/${FB.project}/databases/(default)/documents`;
 const FSURL='https://firestore.googleapis.com/v1/'+FSDOC;
+async function syncRequest(url,options){
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),20000);
+  try{return await fetch(url,{...options,cache:'no-store',signal:ctrl.signal})}
+  finally{clearTimeout(timer)}
+}
 const SYNC={
   on:false,tok:'',exp:0,rt:'',email:'',uid:'',migrated:false,lbl:'',last:0,u:{},q:{},inited:false,busy:false,again:false,
   status:'',err:'',at:0,pt:null,tooBig:{},
-  save(){try{localStorage.setItem('planner.sync',JSON.stringify({rt:this.rt,email:this.email,uid:this.uid,migrated:this.migrated,last:this.last,u:this.u,q:this.q,inited:this.inited}))}catch(e){}},
-  load(){try{const s=JSON.parse(localStorage.getItem('planner.sync')||'{}');Object.assign(this,{rt:s.rt||'',email:s.email||'',uid:s.uid||'',migrated:!!s.migrated,last:s.last||0,u:s.u||{},q:s.q||{},inited:!!s.inited});if(this.rt&&!this.uid){this.last=0;this.u={};this.inited=false;this.migrated=false}}catch(e){}},
-  nextU(){const n=Math.max(Date.now(),this.last+1);this.last=n;return n},
+  prefix:'planner.', session:'', versions:{}, conflicts:new Map(), full:true,
+  current(){
+    const active=JSON.parse(localStorage.getItem('planner.sync')||'{}');
+    return !this.closed&&(active.session||'')===this.session&&(active.uid||'')===this.uid;
+  },
+  assertOwner(){if(!this.current())throw Error('session')},
+  // Credentials live only in the active session. A signed-out owner's queue stays in its own slot.
+  save(){
+    try{
+      this.assertOwner();
+      const {migrated,last,u,q,inited,versions}=this;
+      const key=this.prefix+'outbox';
+      if(localStorage.getItem(key)!==this.snapshot)throw Error('stale');
+      const value=JSON.stringify({migrated,last,u,q,inited,versions});
+      if(value!==this.snapshot){localStorage.setItem(key,value);this.snapshot=value}
+    }catch(e){store.failure();throw e}
+  },
+  load(){
+    try{
+      const s=JSON.parse(localStorage.getItem('planner.sync')||'{}');
+      const legacy=localStorage.getItem('planner.lastuid');
+      if((s.rt&&!s.uid)||(s.uid&&!s.session&&legacy&&s.uid!==legacy))throw Error('session');
+      this.uid=s.uid||'';this.rt=s.rt||'';this.email=s.email||'';this.session=s.session||'';
+      this.verified=s.verified===true;
+      this.prefix=this.slot(this.uid,legacy);
+      this.snapshot=localStorage.getItem(this.prefix+'outbox');
+      const meta=JSON.parse(this.snapshot||'null')||s;
+      this.last=meta.last||0;this.u=meta.u||{};this.q=meta.q||{};this.versions=meta.versions||{};
+      this.inited=!!meta.inited;this.migrated=!!meta.migrated;
+      if(this.uid&&!legacy)localStorage.setItem('planner.lastuid',this.uid);
+      if(this.uid&&!s.session)this.save();
+    }catch{this.closed=true;this.rt='';store.failure()}
+  },
+  slot(owner,legacy){
+    if((!legacy&&!owner)||(owner&&legacy===owner))return 'planner.';
+    return owner?'planner.user.'+encodeURIComponent(owner)+'.':'planner.guest.';
+  },
+  activate(uid,rt,email){
+    this.assertOwner();
+    const session=crypto.randomUUID();
+    try{localStorage.setItem('planner.sync',JSON.stringify({uid,rt,email,session,verified:!!uid}))}
+    catch(e){store.failure();throw e}
+    this.closed=true;this.on=false;this.tok='';clearInterval(this.pt);maintenance.reset();
+    document.body.hidden=true;location.reload();
+  },
+  nextU(){return this.clock=Math.max(Date.now(),(this.clock||0)+1,this.last+1)},
   authErr(m,up){
     if(/OPERATION_NOT_ALLOWED/.test(m))return 'В Firebase не включён вход по почте и паролю';
     if(/EMAIL_EXISTS/.test(m))return 'Такая почта уже зарегистрирована, нажми «Войти»';
@@ -7033,35 +7175,57 @@ const SYNC={
     return 'Ошибка: '+m;
   },
   async auth(kind,email,pw){
-    const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:'+kind+'?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:pw,returnSecureToken:true})});
+    if(!navigator.onLine)throw Error('Для входа нужна сеть.');
+    const r=await syncRequest('https://identitytoolkit.googleapis.com/v1/accounts:'+kind+'?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:pw,returnSecureToken:true})});
     const j=await r.json();
-    if(!r.ok)throw new Error(this.authErr((j.error&&j.error.message)||''));
-    maintenance.signedIn();
-    const last=localStorage.getItem('planner.lastuid');
-    if(last&&last!==j.localId)this.wipeLocal();
-    try{localStorage.setItem('planner.lastuid',j.localId)}catch(e){}
-    this.tok=j.idToken;this.exp=Date.now()+(+j.expiresIn)*1000;this.rt=j.refreshToken;this.email=email;this.uid=j.localId;
-    this.inited=false;this.migrated=false;this.last=0;this.u={};this.q={};this.save();
+    if(!r.ok)throw new Error(this.authErr(j.error?.message||''));
+    this.assertOwner();
+    if(!j.localId||!j.refreshToken)throw Error('Ошибка входа');
+    if(!localStorage.getItem('planner.lastuid')){
+      // Never silently assign old guest records to a newly authenticated owner.
+      const hasData=COLL.some(c=>c!=='prefs'&&S[c].length)||S.prefs.length;
+      if(hasData&&!confirm('Связать местные записи и их вложения с '+email+'? Если это чужие данные, отмени вход.'))throw Error('Вход отменён');
+      localStorage.setItem('planner.lastuid',j.localId);
+    }
+    this.activate(j.localId,j.refreshToken,email);
   },
   login(email,pw){return this.auth('signInWithPassword',email,pw)},
   signup(email,pw){return this.auth('signUp',email,pw)},
   async reset(email){
-    const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requestType:'PASSWORD_RESET',email})});
+    const r=await syncRequest('https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requestType:'PASSWORD_RESET',email})});
     const j=await r.json();if(!r.ok)throw new Error(this.authErr((j.error&&j.error.message)||''));
   },
-  wipeLocal(){COLL.forEach(c=>{S[c]=[];try{localStorage.removeItem('planner.'+c)}catch(e){}});scheduleRender()},
   async token(){
+    this.assertOwner();
+    if(!this.rt)throw Error('auth');
     if(this.tok&&Date.now()<this.exp-60000)return this.tok;
-    const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(this.rt)});
+    if(!this.refreshing)this.refreshing=this.refresh().finally(()=>{this.refreshing=null});
+    return this.refreshing;
+  },
+  async refresh(){
+    const r=await syncRequest('https://securetoken.googleapis.com/v1/token?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(this.rt)});
     const j=await r.json();
-    if(!r.ok){if(r.status===400||r.status===401){this.rt='';this.on=false;this.save();this.status='out';scheduleRender()}throw new Error('auth')}
-    this.tok=j.id_token;this.exp=Date.now()+(+j.expires_in)*1000;this.rt=j.refresh_token||this.rt;this.uid=j.user_id||this.uid;try{if(this.uid&&!localStorage.getItem('planner.lastuid'))localStorage.setItem('planner.lastuid',this.uid)}catch(e){}this.save();return this.tok;
+    this.assertOwner();
+    if(!r.ok||j.user_id!==this.uid||!j.id_token){
+      if(r.ok||r.status===400||r.status===401){
+        this.rt=this.tok='';this.on=false;this.status='out';this.persistLogin();scheduleRender();
+      }
+      throw Error('auth');
+    }
+    this.tok=j.id_token;this.exp=Date.now()+(+j.expires_in)*1000;
+    this.rt=j.refresh_token||this.rt;this.verified=true;this.persistLogin();return this.tok;
+  },
+  persistLogin(){
+    this.assertOwner();
+    const {uid,email,rt,verified,session}=this;
+    try{localStorage.setItem('planner.sync',JSON.stringify({uid,email,rt,verified,session}))}
+    catch(e){store.failure();throw e}
   },
   async api(url,body){
-    const go=async()=>fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+await this.token()},body:JSON.stringify(body)});
+    const go=async()=>syncRequest(url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+await this.token()},body:JSON.stringify(body)});
     let r=await go();
     if(r.status===401){this.tok='';r=await go()}
-    const j=await r.json().catch(()=>({}));
+    const j=await r.json();this.assertOwner();
     if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));
     return j;
   },
@@ -7073,12 +7237,18 @@ const SYNC={
   },
   base(){return FSURL+'/users/'+this.uid},
   mark(c,id){
-    if(!this.on||!this.rt)return;
-    this.q[c+'_'+id]=1;this.save();
+    if(!this.uid)return;
+    this.q[c+'_'+id]=uid();
+    if(c==='docs'){
+      const doc=S.docs.find(x=>x.id===id);
+      for(const f of doc?.files||[])if(blobMap[f.id]&&!this.versions['_file_'+f.id])this.q['_file_'+f.id]=uid();
+      for(const key of Object.keys(this.q))if(key.startsWith('_file_')&&!this.referenced(key.slice(6)))delete this.q[key];
+    }
+    this.save();
     clearTimeout(this.dt);this.dt=setTimeout(()=>this.run(),700);
   },
   async run(){
-    if(!this.on)return;
+    if(!this.on||this.closed||ui.storeErr)return;
     if(this.busy){this.again=true;return}
     this.busy=true;
     try{
@@ -7101,32 +7271,53 @@ const SYNC={
       await this.push();
       this.status='ok';this.err='';this.at=Date.now();
     }catch(e){
-      this.status=navigator.onLine?'err':'offline';this.err=(e&&e.message)||'';
+      this.full=true;this.status=navigator.onLine?'err':'offline';
+      this.err=e.message==='size'?'Не удалось передать вложение или крупную запись':'Повторим сверку. Проверь подключение и вход.';
     }
     this.busy=false;
     const lb=this.label();if(lb!==this.lbl){this.lbl=lb;if(ui.modal&&(ui.modal.type==='settings'||ui.modal.type==='syncInfo'))scheduleRender()}
     if(this.again){this.again=false;setTimeout(()=>this.run(),300)}
   },
   async pull(){
-    let changed=false;
-    for(let guard=0;guard<200;guard++){
-      const res=await this.api(this.base()+':runQuery',{structuredQuery:{from:[{collectionId:'items'}],
-        where:{fieldFilter:{field:{fieldPath:'u'},op:'GREATER_THAN',value:{integerValue:String(this.last)}}},
-        orderBy:[{field:{fieldPath:'u'}}],limit:100}});
+    // The read cursor never advances on a write. Use a document-name tie breaker for equal clocks.
+    // Re-scan on launch/reconnect and periodically for late arrivals from slow device clocks.
+    const full=this.full||!this.checked||Date.now()-this.checked>900000;
+    const since=full?0:Math.max(0,this.last-1);
+    let after,high=this.last;
+    for(;;){
+      const query={from:[{collectionId:'items'}],
+        where:{fieldFilter:{field:{fieldPath:'u'},op:'GREATER_THAN',value:{integerValue:String(since)}}},
+        orderBy:[{field:{fieldPath:'u'}},{field:{fieldPath:'__name__'}}],limit:100};
+      if(after)query.startAt={values:[after.fields.u,{referenceValue:after.name}],before:false};
+      const res=await this.api(this.base()+':runQuery',{structuredQuery:query});
+      this.assertOwner();
       const docs=res.filter(x=>x.document).map(x=>x.document);
       for(const d of docs){
-        const f=d.fields||{};const key=d.name.split('/').pop();const u=+(f.u&&f.u.integerValue||0);
-        this.last=Math.max(this.last,u);
-        if(u<=(this.u[key]||0))continue;
-        if(this.q[key]){this.u[key]=u;continue}
-        const c=f.c&&f.c.stringValue,id=f.id&&f.id.stringValue,del=!!(f.d&&f.d.booleanValue),j=f.j&&f.j.stringValue;
-        this.u[key]=u;
-        if(await this.apply(c,id,del,j))changed=true;
+        const f=d.fields,key=d.name.split('/').pop(),u=Number(f.u.integerValue);
+        const c=f.c.stringValue,id=f.id.stringValue,del=!!f.d?.booleanValue,j=f.j?.stringValue;
+        if(!d.updateTime||!Number.isSafeInteger(u)||key!==c+'_'+id||(!COLL.includes(c)&&c!=='_file'))throw Error('record');
+        high=Math.max(high,u);
+        if(this.versions[key]===d.updateTime)continue;
+        if(!this.versions[key]&&this.u[key]===u&&!this.q[key]){this.versions[key]=d.updateTime;continue}
+        const local=c==='_file'?null:S[c].find(x=>x.id===id);
+        const same=c!=='_file'&&(del?!local:JSON.stringify(local)===j);
+        if(!same&&(this.q[key]||(!this.inited&&(local||(c==='_file'&&await idb.get(id)))))){
+          this.conflicts.set(key,{c,id,del,j,u,time:d.updateTime});
+          this.q[key] ||= uid();
+          continue;
+        }
+        if(!same&&await this.apply(c,id,del,j))scheduleRender();
+        this.assertOwner();
+        this.u[key]=u;this.versions[key]=d.updateTime;
       }
       this.save();
       if(docs.length<100)break;
+      if(after?.name===docs.at(-1).name)throw Error('page');
+      after=docs.at(-1);
     }
-    if(changed)scheduleRender();
+    this.last=high;
+    if(full){this.full=false;this.checked=Date.now()}
+    this.save();
   },
   async migrateOld(){
     /* перенос данных из старого общего раздела (доступен только владельцу) */
@@ -7138,35 +7329,45 @@ const SYNC={
           const f=d.fields||{};const key=d.name.split('/').pop();
           const c=f.c&&f.c.stringValue,id=f.id&&f.id.stringValue,del=!!(f.d&&f.d.booleanValue),j=f.j&&f.j.stringValue;
           if(del||this.q[key])continue;
+          if(c==='_file'){if(await idb.get(id))continue}
+          else if(!COLL.includes(c)||S[c].some(x=>x.id===id))continue;
           if(await this.apply(c,id,del,j))scheduleRender();
           this.q[key]=1;
         }
         if(docs.length<100)break;
       }
-    }catch(e){}
+    }catch(e){if(!/permission|403/i.test(e.message))throw e}
   },
   async apply(c,id,del,j){
+    this.assertOwner();
     if(c==='_file'){
       if(del)return false;
-      try{if(blobMap[id])return false;const o=JSON.parse(j);const blob=await (await fetch(o.data)).blob();
-        await idb.put({id,name:o.name,type:o.type,blob});blobMap[id]=URL.createObjectURL(blob);return true}catch(e){return false}
+      const o=JSON.parse(j);
+      if(!/^data:/i.test(o.data))throw Error('file');
+      const blob=await (await fetch(o.data)).blob();
+      this.assertOwner();
+      await idb.put({id,name:o.name,type:o.type,blob});
+      if(blobMap[id])URL.revokeObjectURL(blobMap[id]);
+      blobMap[id]=URL.createObjectURL(blob);return true;
     }
-    if(!COLL.includes(c))return false;
-    if(del){const n=S[c].length;S[c]=S[c].filter(x=>x.id!==id);store.saveLocal(c);return S[c].length!==n}
-    try{
-      const it=JSON.parse(j),i=S[c].findIndex(x=>x.id===id);
-      if(i<0)S[c].push(it);
-      else{
-        const previous=S[c][i];
-        if(c==='tasks'&&!Object.hasOwn(it,'delaCategory')&&Object.hasOwn(previous,'delaCategory'))it.delaCategory=previous.delaCategory;
-        S[c][i]=it;
-      }
-      store.saveLocal(c);return true;
-    }catch(e){return false}
+    if(!COLL.includes(c))throw Error('record');
+    const old=S[c],i=old.findIndex(x=>x.id===id);
+    if(del)S[c]=old.filter(x=>x.id!==id);
+    else{
+      const it=JSON.parse(j);
+      if(it.id!==id)throw Error('record');
+      if(c==='tasks'&&i>=0&&!Object.hasOwn(it,'delaCategory')&&Object.hasOwn(old[i],'delaCategory'))it.delaCategory=old[i].delaCategory;
+      S[c]=old.slice();S[c][i<0?old.length:i]=it;
+    }
+    try{store.saveLocal(c)}catch(e){S[c]=old;throw e}
+    return true;
   },
   async firstMerge(){
     COLL.forEach(c=>S[c].forEach(it=>{const k=c+'_'+it.id;if(!(k in this.u))this.q[k]=1}));
-    try{(await idb.all()||[]).forEach(r=>{const k='_file_'+r.id;if(!(k in this.u))this.q[k]=1})}catch(e){}
+    for(const d of S.docs)for(const f of d.files||[]){
+      const k='_file_'+f.id;
+      if(!(k in this.u)&&await idb.get(f.id))this.q[k] ||= uid();
+    }
     this.inited=true;this.save();
   },
   async fileDoc(id){
@@ -7181,45 +7382,113 @@ const SYNC={
         }}catch(e){}
     }
     if(blob.size>lim){if(!this.tooBig[id]){this.tooBig[id]=1;toast('Файл «'+r.name+'» слишком большой для синхронизации (больше 700 КБ)',1)}return null}
-    const data=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(blob)});
+    const data=await b64(blob);
     return JSON.stringify({name:r.name,type:blob.type||r.type,data});
   },
   async push(){
+    const blocked=new Set();
     for(let guard=0;guard<100;guard++){
-      const keys=Object.keys(this.q).slice(0,40);if(!keys.length)break;
+      this.assertOwner();
+      const keys=Object.keys(this.q).filter(k=>!this.conflicts.has(k)&&!blocked.has(k)).slice(0,40);
+      if(!keys.length)break;
       const writes=[],sent=[];
+      let bytes=0;
       for(const key of keys){
-        const p=key.indexOf('_',key[0]==='_'?1:0);const c=key.slice(0,p),id=key.slice(p+1);
+        const generation=this.q[key];
+        const p=key.indexOf('_',key[0]==='_'?1:0),c=key.slice(0,p),id=key.slice(p+1);
         let j='',del=false;
-        if(c==='_file'){j=await this.fileDoc(id);if(j===null){delete this.q[key];continue}}
-        else{const it=(S[c]||[]).find(x=>x.id===id);if(it)j=JSON.stringify(it);else del=true}
-        const u=this.nextU();sent.push([key,u]);
-        writes.push({update:{name:FSDOC+'/users/'+this.uid+'/items/'+key,fields:{c:{stringValue:c},id:{stringValue:id},j:{stringValue:del?'':j},u:{integerValue:String(u)},d:{booleanValue:del}}}});
+        if(c==='_file'){
+          if(!this.referenced(id)){delete this.q[key];continue}
+          j=await this.fileDoc(id);
+          if(j===null){blocked.add(key);continue}
+        }else{
+          if(!COLL.includes(c)||id.includes('/'))throw Error('record');
+          const it=S[c].find(x=>x.id===id);if(it)j=JSON.stringify(it);else del=true;
+        }
+        const size=new Blob([JSON.stringify(j)]).size;
+        if(size>1000000){blocked.add(key);continue}
+        if(bytes+size>7000000)break;
+        bytes+=size;
+        const u=this.nextU(),time=this.versions[key];
+        sent.push([key,u,generation]);
+        writes.push({currentDocument:time?{updateTime:time}:{exists:false},
+          update:{name:FSDOC+'/users/'+this.uid+'/items/'+key,fields:{c:{stringValue:c},id:{stringValue:id},j:{stringValue:j},u:{integerValue:String(u)},d:{booleanValue:del}}}});
       }
-      if(writes.length){await this.api(FSURL+':commit',{writes});sent.forEach(([k,u])=>{this.u[k]=u;delete this.q[k]})}
+      if(writes.length){
+        const result=await this.api(FSURL+':commit',{writes});
+        this.assertOwner();
+        if(!sent.every((_,i)=>result.writeResults?.[i]?.updateTime))throw Error('commit');
+        sent.forEach(([k,u,generation],i)=>{
+          this.u[k]=u;this.versions[k]=result.writeResults[i].updateTime;
+          if(this.q[k]===generation)delete this.q[k];
+        });
+      }
       this.save();
     }
+    if(blocked.size)throw Error('size');
   },
-  logout(){maintenance.reset();this.on=false;clearInterval(this.pt);this.tok='';this.rt='';this.uid='';this.inited=false;this.migrated=false;this.last=0;this.u={};this.q={};this.save();this.status='';scheduleRender()},
+  referenced(id){return S.docs.some(d=>d.files?.some(f=>f.id===id))},
+  logout(){this.activate('','','')},
   label(){
     if(!STANDALONE)return 'доступна только в версии вне Claude';
-    if(!this.rt)return 'не подключена';
-    if(this.status==='err')return 'ошибка: '+esc(this.err);
-    if(this.status==='offline')return 'нет сети, догоним позже';
-    if(Object.keys(this.q).length)return 'отправляю…';
-    return 'включена · '+esc(this.email);
+    if(ui.storeErr)return 'Ошибка сохранения. Проверь свободное место и сделай копию.';
+    const pending=Object.keys(this.q).length;
+    if(!this.uid)return navigator.onLine?'Локально на этом устройстве':'Без сети · Локально на этом устройстве';
+    const tail=pending?' · В очереди: '+pending:'';
+    if(!this.rt)return 'Сохранено локально. Войди снова для отправки'+tail;
+    if(this.conflicts.size)return 'Выбери версию для конфликтующих записей'+tail;
+    if(!navigator.onLine||this.status==='offline')return 'Без сети · Сохранено локально'+tail;
+    if(this.status==='err')return 'Ошибка синхронизации · '+this.err+tail;
+    if(pending)return 'Сохранено локально'+tail;
+    return this.at?'Синхронизировано · '+esc(this.email):'Ожидает сверки';
   }
+};
+function conflictControls(){
+  const key=SYNC.conflicts.keys().next().value;
+  if(!key)return '';
+  const {c,id,j,del,time}=SYNC.conflicts.get(key);
+  const row=S[c]?.find(x=>x.id===id);
+  const describe=item=>item?JSON.stringify(item,null,2):'Удалено';
+  const local=c==='_file'?'Вложение на устройстве':describe(row);
+  const remote=del?'Удалено':c==='_file'?'Вложение '+JSON.parse(j).name:describe(JSON.parse(j));
+  return `<h3>Две версии · ${esc(row?.title||row?.name||key)}</h3><p class="hint">Выбери, какую оставить на обоих устройствах. До выбора локальные изменения не отправляются.</p>
+    <div style="overflow-wrap:anywhere;white-space:pre-wrap;max-height:32vh;overflow:auto">На устройстве — ${esc(local)}<br>На сервере — ${esc(remote)}</div>
+    <div class="fr">${['Устройство','Сервер'].map((label,i)=>`<button class="btn" data-act="resolveSync" data-key="${esc(key)}" data-time="${esc(time)}" data-remote="${i}">${label}</button>`).join('')}</div>`;
+}
+acts.resolveSync=async el=>{
+  const {key,time,remote}=el.dataset,choice=SYNC.conflicts.get(key);
+  if(SYNC.busy||!choice||choice.time!==time)return toast('Дождись сверки и проверь версии ещё раз',1);
+  if(!confirm('Заменить вторую версию выбранной?'))return;
+  SYNC.busy=true;
+  try{
+    SYNC.assertOwner();
+    const generation=SYNC.q[key];
+    if(remote==='1'){
+      await SYNC.apply(choice.c,choice.id,choice.del,choice.j);
+      if(generation===SYNC.q[key])delete SYNC.q[key];
+    }
+    SYNC.versions[key]=time;SYNC.u[key]=choice.u;SYNC.save();SYNC.conflicts.delete(key);
+  }catch{toast('Не удалось сохранить выбор',1)}
+  finally{SYNC.busy=false;scheduleRender();SYNC.run()}
 };
 SYNC.load();
 if(STANDALONE){
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)SYNC.run()});
-  window.addEventListener('online',()=>SYNC.run());
+  window.addEventListener('online',()=>{SYNC.full=true;SYNC.run();planerOffline.prepare();scheduleRender()});
+  window.addEventListener('offline',()=>{SYNC.full=true;scheduleRender()});
+  window.addEventListener('pageshow',e=>{
+    if(e.persisted&&!SYNC.current()){document.body.hidden=true;location.reload()}
+  });
+  window.addEventListener('storage',e=>{
+    if((!e.key||e.key==='planner.sync')&&!SYNC.current()){SYNC.closed=true;document.body.hidden=true;location.reload()}
+  });
 }
 
 MODALS.syncLogin=m=>{
   const mode=m.mode||'in';
   const tab=(k,t)=>`<button type="button" class="btn sm${mode===k?' primary':''}" data-act="syncMode" data-m="${k}">${t}</button>`;
   return `<h3>Синхронизация</h3>
+  <p class="hint">Для входа нужна сеть. ${SYNC.uid?'До повторного входа изменения остаются на этом устройстве.':SYNC.prefix==='planner.guest.'?'Гостевые записи остаются отдельно на этом устройстве.':'При первом входе можно связать местные записи с аккаунтом.'}</p>
   <div class="fr" style="gap:6px">${tab('in','Войти')}${tab('up','Регистрация')}</div>
   <p style="margin:0;color:var(--fg2);font-size:13px">${mode==='reset'?'Введи почту, пришлём письмо со ссылкой для нового пароля.':'Данные каждого пользователя хранятся отдельно и одинаково видны на телефоне и компьютере.'}</p>
   <form id="sy" data-submit="syncLogin" style="display:flex;flex-direction:column;gap:12px">
@@ -7236,15 +7505,16 @@ forms.syncLogin=async(f,fd)=>{
   const m=ui.modal;if(!m||m.busy)return;
   const mode=m.mode||'in',email=String(fd.email).trim();
   if(mode==='up'&&String(fd.pw)!==String(fd.pw2)){m.err='Пароли не совпадают';scheduleRender();return}
+  if(!navigator.onLine){m.err='Для входа и восстановления пароля нужна сеть';scheduleRender();return}
   m.busy=true;m.err='';m.ok='';scheduleRender();
   try{
     if(mode==='reset'){await SYNC.reset(email);const mm=ui.modal;if(mm){mm.busy=false;mm.ok='Письмо отправлено на '+email+'. Проверь почту и папку «Спам».'}scheduleRender();return}
     if(mode==='up')await SYNC.signup(email,String(fd.pw));else await SYNC.login(email,String(fd.pw));
-    clearDrafts('sy');SYNC.start();
-    closeModal();toast(mode==='up'?'Аккаунт создан, синхронизация включена':'Синхронизация включена');
-  }catch(e){const mm=ui.modal;if(mm){mm.busy=false;mm.err=e.message||'Ошибка'}scheduleRender()}
+    clearDrafts('sy');
+  }catch(e){const mm=ui.modal;if(mm){mm.busy=false;mm.err=e.name==='TypeError'||e.name==='AbortError'?'Нет связи. Проверь интернет и повтори вход.':e.message||'Ошибка'}scheduleRender()}
 };
 MODALS.syncInfo=m=>`<h3>Синхронизация</h3>
+  ${conflictControls()}
   <p style="margin:0;color:var(--fg2)">Статус: ${SYNC.label()}${SYNC.at?'<br>Последняя сверка: '+new Date(SYNC.at).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'}):''}</p>
   <div class="fr"><button class="btn primary" data-act="syncNow">Синхронизировать сейчас</button><button class="btn" data-act="syncOut">Выйти</button><button class="btn" data-act="mclose">Закрыть</button></div>`;
 acts.syncOpen=()=>{
@@ -8124,7 +8394,7 @@ async function friendDocument(path){
   const token=await SYNC.token();
   const r=await fetch(FSURL+'/'+path,{headers:{Authorization:'Bearer '+token}});
   if(r.status===404)return null;
-  const j=await r.json().catch(()=>({}));
+  const j=await r.json();SYNC.assertOwner();
   if(!r.ok)throw new Error(j.error?.status||'HTTP '+r.status);
   return shareRead(j);
 }
@@ -8160,6 +8430,7 @@ function friendsControl(label,action,id=''){
   return `<button class="btn sm" type="button" data-act="${action}" data-id="${esc(id)}">${label}</button>`;
 }
 acts.friendsOpen=()=>{
+  if(!navigator.onLine)return toast('Для работы с друзьями нужна сеть',1);
   const m={type:'friends',user:SYNC.uid,links:[],shared:[],kind:'tasks'};
   openModal(m);
   void friendsRefresh(m);
@@ -8310,8 +8581,8 @@ const maintenance=(()=>{
   document.body.append(panel);
   let scope='',stale=false,hold,voice,rows=[],pending=false,place,source;
   const guest='guest';
-  // A stored UID alone cannot open a notebook. Wait for a successful login or token refresh.
-  const identity=()=>stale?'':!SYNC.rt?guest:SYNC.on&&SYNC.tok&&SYNC.uid?'uid:'+SYNC.uid:'';
+  // Offline access requires a previously authenticated local session, never a bare UID.
+  const identity=()=>stale||SYNC.closed?'':!SYNC.uid?guest:SYNC.verified&&SYNC.rt?'uid:'+SYNC.uid:'';
   const allowed=()=>!!scope&&scope===identity();
   function stopVoice(text,ended=false){
     const session=voice;
@@ -8367,13 +8638,41 @@ const maintenance=(()=>{
     b.onclick=()=>allowed()?list():toast(stale?'Аккаунт изменился. Обнови страницу.':'Дождись входа в аккаунт или проверь подключение.');
     bar.insertBefore(b,bar.querySelector('[data-act=friendsOpen]'));
   }
+  async function migrateGuestRemarks(){
+    const key='planer.remarks.guest';
+    try{
+      const raw=sessionStorage.getItem(key);
+      if(raw===null)return;
+      const legacy=JSON.parse(raw);
+      if(!Array.isArray(legacy))throw Error('invalid');
+      await notebook(items=>{
+        if(scope!==guest)throw Error('session');
+        const versions=new Map(items.map(n=>[JSON.stringify([n.id,n.version]),n]));
+        for(const n of legacy){
+          if(!n?.id||!n.version||typeof n.text!=='string'||!n.place)throw Error('invalid');
+          const version=JSON.stringify([n.id,n.version]);
+          if(versions.has(version)){
+            if(JSON.stringify(versions.get(version))!==JSON.stringify(n))throw Error('conflict');
+            continue;
+          }
+          items.push(n);
+          versions.set(version,n);
+        }
+      });
+      // notebook resolves on transaction completion, not on the individual put.
+      if(sessionStorage.getItem(key)===raw)sessionStorage.removeItem(key);
+    }catch{
+      if(scope===guest)toast('Не удалось перенести гостевые заметки. Не закрывай вкладку, повтори обновление.',1);
+    }
+  }
   function check(){
     const next=identity();
     if(scope!==next){
       reset();scope=next;
-      if(next&&next!==guest){
+      if(next===guest)void migrateGuestRemarks();
+      else if(next){
         syncNotes();
-        syncTimer=setInterval(()=>{if(!document.hidden&&panel.open)syncNotes()},60000);
+        syncTimer=setInterval(()=>{if(!document.hidden)syncNotes()},60000);
       }
     }
     mount();
@@ -8395,7 +8694,7 @@ const maintenance=(()=>{
   let flight=null,syncState='',syncTimer=0;
   function refreshNotice(){
     const node=panel.querySelector('[data-sync-note]');
-    if(node)node.textContent=scope===guest?'Без входа · заметки доступны до закрытия вкладки':syncState||'Заметки на этом устройстве';
+    if(node)node.textContent=scope===guest?'Без входа · заметки только на устройстве':syncState||'Заметки на этом устройстве';
   }
   async function exchange(key){
     const same=()=>scope===key&&allowed();
@@ -8444,6 +8743,7 @@ const maintenance=(()=>{
   }
   function syncNotes(){
     if(!allowed()||scope===guest)return;
+    if(!navigator.onLine){syncState='Без сети · Заметки на устройстве';refreshNotice();return}
     const key=scope;
     if(flight?.key===key){flight.again=true;return}
     const job=flight={key};
@@ -8466,11 +8766,6 @@ const maintenance=(()=>{
   function notebook(change){
     if(!allowed())throw Error('session');
     const key=scope;
-    if(key===guest){
-      const items=JSON.parse(sessionStorage.getItem('planer.remarks.guest')||'[]');
-      if(change){change(items);sessionStorage.setItem('planer.remarks.guest',JSON.stringify(items))}
-      return items;
-    }
     return new Promise((resolve,reject)=>{
       const open=indexedDB.open('planer-local-remarks',1);
       open.onupgradeneeded=()=>open.result.createObjectStore('notebooks');
@@ -8929,7 +9224,7 @@ const maintenance=(()=>{
     window.addEventListener(name,cancel,true);
   window.addEventListener('touchstart',e=>{if(e.touches.length>1)cancel()},{capture:true,passive:true});
   window.addEventListener('contextmenu',e=>{if(hold&&!e.target.closest('input,textarea'))e.preventDefault()},true);
-  return {check,reset,deferTransfer,signedIn(){reset();stale=false}};
+  return {check,reset,deferTransfer};
 })();
 
 /* ===== запуск ===== */
@@ -8938,8 +9233,9 @@ const maintenance=(()=>{
   const order=['day','habits','insights','dela','training','spend','docs','subs'];
   render();
   store.init();
+  void planerOffline.prepare();
   initCaps();
-  if(STANDALONE){if(SYNC.rt)SYNC.start();else setTimeout(()=>{if(!ui.modal&&!ui.noteComposer)openModal({type:'syncLogin'})},1200)}
+  if(STANDALONE&&SYNC.rt&&!ui.storeErr)SYNC.start();
   // смена суток при открытой странице
   let day=today();
   setInterval(()=>{if(today()!==day){day=today();scheduleRender()}},30000);
