@@ -2118,6 +2118,32 @@ body.grid-mode #grid{position:relative;display:block;min-height:0;overflow:hidde
 }
 :root button:is(.primary,.tile-add,.settings-primary,.tp-mb):enabled:is(:hover,:focus-visible){--wash:21%}
 :root button:is(.primary,.tile-add,.settings-primary,.tp-mb):enabled:active{--wash:30%}
+/* Палитры с системной кириллицей */
+:root[data-skin=reef]{
+  --bg:#06262e;--panel:#0b343e;--panel2:#12434b;--line:#38626b;--line2:#28535e;
+  --fg:#f0fffc;--fg2:#c3e6e5;--fg3:#a1cece;--accent:#ffac8f;--accentink:#35190e;
+  --acc-rgb:255,172,143;--ok:#73edcd;--danger:#ffadb4;--r:19px;
+  --font:'Avenir Next','Segoe UI',system-ui,sans-serif
+}
+[data-skin=reef] .tile-h{background:linear-gradient(115deg,#14535b,transparent)}
+[data-skin=reef] .tile{border-radius:22px}
+:root[data-skin=iris]{
+  color-scheme:light;--bg:#f4f4de;--panel:#fffff6;--panel2:#eeefd6;--line:#c3c6a1;--line2:#dcdebd;
+  --fg:#231c38;--fg2:#45405a;--fg3:#595469;--accent:#50248d;--accentink:#fff;
+  --acc-rgb:80,36,141;--ok:#326220;--danger:#98213c;--r:5px;--hov:#50248d0a;
+  --font:'Trebuchet MS','Segoe UI',system-ui,sans-serif
+}
+[data-skin=iris] .tile{border-radius:6px;box-shadow:0 3px #c3c6a1}
+[data-skin=iris] .tile-h{background:#e5e9ae;border-bottom:2px solid var(--accent)}
+[data-skin=iris] :is(h2,h3,.tile-h b){font-family:Georgia,'Times New Roman',serif}
+
+/* Траты — оттенок от внутреннего края рамки по всей ширине категории. */
+:root[data-skin] [data-tile=spend] .subwrap[data-palette]{
+  color:var(--fg);
+  background-image:linear-gradient(165deg,color-mix(in srgb,var(--c) calc(var(--paint-alpha)*18%),transparent),transparent 175px)
+}
+:root[data-skin] [data-tile=spend] .subwrap>.subhead{background:none;border-bottom:0}
+[data-tile=spend] .subwrap[data-finish]:not(.sched-detail)>.subhead::before{content:none}
 </style>
 <div class="app">
   <header class="top">
@@ -6814,7 +6840,9 @@ const SKINS=[
   {id:'paper',name:'Бумага',desc:'тёплый блокнот: кремовая бумага, шрифт с засечками',bg:'#efe6d2',p:'#faf4e4',a:'#b3472d'},
   {id:'graphite',name:'Графит',desc:'тонкие линии, золотой акцент и месяц над задачами',bg:'#10141a',p:'#171d25',a:'#edb850'},
   {id:'metal',name:'Серый металлик',desc:'Серые поверхности с мягким бликом',bg:'#1c1e20',p:'#323639',a:'#f4cd60'},
-  {id:'milled',name:'Точёный графит',desc:'Углублённые кнопки и ячейки, светлая фаска',bg:'#17191b',p:'#35393c',a:'#f1c365'}
+  {id:'milled',name:'Точёный графит',desc:'Углублённые кнопки и ячейки, светлая фаска',bg:'#17191b',p:'#35393c',a:'#f1c365'},
+  {id:'reef',name:'Риф',desc:'морская глубина, коралл и округлые формы',bg:'#06262e',p:'#12434b',a:'#ffac8f'},
+  {id:'iris',name:'Ирис',desc:'лимонная бумага, фиолетовые чернила и строгие линии',bg:'#f4f4de',p:'#e5e9ae',a:'#50248d'}
 ];
 const curSkin=()=>{const p=S.prefs.find(x=>x.id==='theme');const v=p&&p.v;return SKINS.some(k=>k.id===v)?v:'dark'};
 function applySkin(){const v=curSkin();if(document.documentElement.dataset.skin!==v)document.documentElement.dataset.skin=v}
@@ -8291,13 +8319,12 @@ const maintenance=(()=>{
     voice=null;
     clearTimeout(session.timer);
     session.field?.removeEventListener('beforeinput',interrupt);
-    const {r,words}=session;
+    const {r}=session;
     r.onresult=r.onerror=r.onnomatch=r.onend=null;
     // A pending permission prompt may start recognition after the panel has closed.
     r.onstart=()=>{try{r.abort()}catch{}};
     if(!ended)try{r.abort()}catch{try{r.stop()}catch{}}
     const field=panel.querySelector('textarea'),mic=panel.querySelector('[data-op=mic]');
-    if(field&&words)field.value+=(field.value?' ':'')+words;
     if(mic){mic.textContent='Микрофон';mic.classList.remove('danger')}
     const stop=panel.querySelector('[data-op=stop]');
     if(stop)stop.hidden=true;
@@ -8311,7 +8338,6 @@ const maintenance=(()=>{
     const session=voice;
     if(!session||session.stopping)return;
     if(session.betweenRuns){stopVoice('Диктовка остановлена.',true);return}
-    if(session.nativeSafari&&!session.liveMobile){stopVoice('Диктовка остановлена.');return}
     session.stopping=true;
     clearTimeout(session.timer);
     message('Завершаю диктовку…');
@@ -8620,7 +8646,6 @@ const maintenance=(()=>{
     renderShot();
     // Keep the live transcript below the microphone, above the attachment previews.
     panel.querySelector('[data-op=mic]').parentElement.after(panel.querySelector('[role=status]'));
-    if(!PHONE.matches)panel.querySelector('textarea').focus();
   }
   function imagesOf(note){
     return [note?.screenshot,...(Array.isArray(note?.extraScreenshots)?note.extraScreenshots:[])].filter(Boolean);
@@ -8671,11 +8696,12 @@ const maintenance=(()=>{
     finally{if(field.isConnected)encoding=false}
   });
   function dirty(){const field=panel.querySelector('textarea');return field&&(encoding||JSON.stringify(shots)!==JSON.stringify(imagesOf(current))||field.value!==(current?.text||'')||panel.querySelector('select')?.value!==current?.status)}
-  function startMobileVoice(first,createRecognizer,field,mic,fallback){
-    const session=voice={r:first,nativeSafari:true,liveMobile:true,field};
+  function startVoice(first,createRecognizer,field,mic,fallback,nativeSafari){
+    field.blur();
+    const session=voice={r:first,nativeSafari,field};
     let emptyRuns=0;
     field.addEventListener('beforeinput',interrupt);
-    mic.textContent='Остановить';
+    mic.textContent='Стоп';mic.classList.add('danger');
     function listen(r){
       session.r=r;
       session.betweenRuns=false;
@@ -8689,20 +8715,39 @@ const maintenance=(()=>{
       }
       r.onstart=()=>{
         if(!active()||session.stopping)return;
-        message('Слушаю…');
-        timeout(60000,'Микрофон не отвечает.');
+        session.started=true;
+        message(emptyRuns?'Не слышу речи. Говори ближе к микрофону.':'Слушаю…');
+        watchSilence();
       };
+      function watchSilence(){
+        clearTimeout(session.timer);
+        session.timer=setTimeout(()=>{
+          if(!active()||session.stopping)return;
+          message('Не слышу речи. Проверь микрофон или нажми «Стоп».');
+        },8000);
+      }
+      r.onnomatch=()=>{if(active())message('Не разобрал слова. Повтори фразу.')};
       r.onresult=e=>{
-        if(!active())return;
+        if(!active()||!e.results.length)return;
         // The results contain the whole utterance, including revised interim text.
         phrase=Array.from(e.results,part=>part[0]?.transcript?.trim()).filter(Boolean).join(' ');
-        field.value=prefix+(prefix&&phrase&&!/\s$/.test(prefix)?' ':'')+phrase;
-        if(!session.stopping)timeout(60000,'Микрофон не отвечает.');
+        const value=prefix+(prefix&&phrase&&!/\s$/.test(prefix)?' ':'')+phrase;
+        field.value=value.slice(0,field.maxLength);
+        field.scrollTop=field.scrollHeight;
+        if(value.length>field.maxLength){stopVoice('Достигнут предел 8000 символов.');return}
+        if(!session.stopping){message('Слушаю…');watchSilence()}
       };
       r.onerror=e=>{
-        if(!active()||e.error==='no-speech')return;
+        if(!active()||session.stopping)return;
+        if(e.error==='no-speech'){
+          message('Не слышу речи. Попробуй говорить ближе.');
+          timeout(1500, 'Браузер прервал диктовку. Запусти микрофон снова.');
+          return;
+        }
+        if(e.error==='language-not-supported'){stopVoice('Русская диктовка недоступна. Проверь языки распознавания. '+fallback);return}
+        if(e.error==='audio-capture'){stopVoice('Микрофон занят или недоступен. Проверь аудиовход.');return}
         const denied=['not-allowed','service-not-allowed'].includes(e.error);
-        stopVoice((denied?'Нет разрешения на микрофон. ':'Распознавание недоступно. ')+fallback);
+        stopVoice((denied?'Разреши микрофон и распознавание речи в настройках браузера. ':'Распознавание недоступно. ')+fallback);
       };
       r.onend=()=>{
         if(!active())return;
@@ -8720,9 +8765,23 @@ const maintenance=(()=>{
           }catch{stopVoice('Микрофон недоступен. '+fallback)}
         },250*(1+emptyRuns));
       };
-      message('Запускаю микрофон…');
+      if(r===first)message('Запускаю микрофон…');
       timeout(8000,'Микрофон не ответил.');
       r.start();
+    }
+    // Keep Safari start synchronous with the tap. Check local packs where available.
+    const Engine=first.constructor;
+    if(!nativeSafari&&first.processLocally&&typeof Engine.available==='function'){
+      session.betweenRuns=true;
+      message('Проверяю доступность русской диктовки…');
+      const unavailable=()=>{if(voice===session)stopVoice('Локальная русская диктовка недоступна. '+fallback,true)};
+      session.timer=setTimeout(unavailable,5000);
+      Engine.available({langs:[first.lang],processLocally:true}).then(state=>{
+        if(voice!==session)return;
+        if(state!=='available'){unavailable();return}
+        listen(first);
+      }).catch(unavailable);
+      return;
     }
     listen(first);
   }
@@ -8737,7 +8796,6 @@ const maintenance=(()=>{
     const fallback=standalone?'Открой планер в Safari и повтори диктовку.':'Можно ввести текст вручную.';
     const Engine=window.SpeechRecognition||window.webkitSpeechRecognition;
     const native=safari&&!!Engine;
-    const liveMobile=native&&(/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
     const unavailable='Браузер не поддерживает локальную диктовку. Аудио не отправлено. '+fallback;
     if(!Engine){message(unavailable);return}
     try{
@@ -8749,60 +8807,12 @@ const maintenance=(()=>{
         }else if(!native||Engine!==window.webkitSpeechRecognition)return null;
         r.lang='ru-RU';
         r.interimResults=true;
-        r.continuous=!native;
+        r.continuous=true;
         return r;
       }
       const r=createRecognizer();
       if(!r){message(unavailable);return}
-      if(liveMobile){startMobileVoice(r,createRecognizer,field,mic,fallback);return}
-      if(!native)field.blur();
-      const session=voice={r,words:'',timer:null,nativeSafari:native};
-      const alive=()=>voice===session;
-      const limit=(ms,text)=>{
-        clearTimeout(session.timer);
-        session.timer=setTimeout(()=>{if(alive())stopVoice(text+' '+fallback)},ms);
-      };
-      r.onstart=()=>{
-        if(!alive()){try{r.abort()}catch{}return}
-        session.started=true;
-        if(session.stopping)return;
-        message('Слушаю…');
-        if(native)limit(30000,'Диктовка остановлена через 30 секунд.');
-        else limit(60000,'Диктовка остановлена после паузы.');
-      };
-      r.onresult=e=>{
-        if(!alive())return;
-        if(native){
-          const parts=Array.from(e.results);
-          session.words=parts.map(x=>x[0]?.transcript||'').join(' ').trim();
-          if(parts.length&&parts.every(x=>x.isFinal!==false))stopVoice('Проверь распознанный текст.');
-          else message(session.words||'Слушаю…');
-          return;
-        }
-        // results is cumulative. Replace revised hypotheses instead of appending duplicates.
-        const words=Array.from(e.results,x=>x[0]?.transcript?.trim()).filter(Boolean).join(' ');
-        if(words)session.words=words;
-        if(!session.stopping){
-          message(session.words||'Слушаю…');
-          limit(60000,'Диктовка остановлена после паузы.');
-        }
-      };
-      r.onnomatch=()=>{if(alive())stopVoice('Не удалось разобрать речь. '+fallback)};
-      r.onerror=e=>{
-        if(!alive())return;
-        if(e.error==='language-not-supported'){stopVoice('Локальное распознавание русского языка недоступно. '+fallback,true);return}
-        const denied=['not-allowed','service-not-allowed'].includes(e.error);
-        stopVoice((denied?'Нет разрешения на микрофон. ':'Распознавание недоступно. ')+fallback,true);
-      };
-      r.onend=()=>{
-        if(!alive())return;
-        const received=session.words;
-        stopVoice(received?'Проверь распознанный текст.':'Диктовка завершилась без текста. '+fallback,true);
-      };
-      mic.textContent='Стоп';mic.classList.add('danger');
-      panel.querySelector('[data-op=stop]').hidden=false;
-      message('Запускаю микрофон…');limit(8000,'Микрофон не ответил.');
-      r.start();
+      startVoice(r,createRecognizer,field,mic,fallback,native);
     }catch{stopVoice();message('Микрофон недоступен. '+fallback)}
   }
   async function save(removing=false){
