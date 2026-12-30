@@ -1,7 +1,7 @@
 // Increment for a new shell. Only these three public, anonymous GETs may enter Cache Storage.
 const scope=self.registration.scope;
 const prefix='planer-shell:'+scope+'v';
-const version=1, name=prefix+version;
+const version=2, name=prefix+version;
 const files=['index.html','manifest.webmanifest','icon.png'].map(path=>new URL(path,scope).href);
 
 async function prepare(){

@@ -2144,6 +2144,20 @@ body.grid-mode #grid{position:relative;display:block;min-height:0;overflow:hidde
 }
 :root[data-skin] [data-tile=spend] .subwrap>.subhead{background:none;border-bottom:0}
 [data-tile=spend] .subwrap[data-finish]:not(.sched-detail)>.subhead::before{content:none}
+/* Keep the original button boxes and use each skin's own accent pair. */
+:root[data-skin] body :is(#grid,#overlay,#modal,.top) button:is(.tile-add,.calendar-today,.main-action):not(.danger){
+  --fill:var(--accent);
+  background:linear-gradient(155deg,var(--fill),color-mix(in srgb,var(--fill) 92%,#000))!important;
+  color:var(--accentink)!important;border-color:var(--fill)!important;border-radius:11px!important;
+  box-shadow:inset 0 1px #ffffff30,0 2px 5px #0001!important;
+}
+:root[data-skin=apple] body :is(#grid,#overlay,#modal,.top) button:is(.tile-add,.calendar-today,.main-action){--fill:#0063ce}
+:root[data-skin=cloud] body :is(#grid,#overlay,#modal,.top) button:is(.tile-add,.calendar-today,.main-action){--fill:#7151cb}
+@media(prefers-reduced-motion:no-preference){
+  body button:is(.tile-add,.calendar-today,.main-action):enabled{transition:scale .16s ease,filter .16s ease!important}
+  body button:is(.tile-add,.calendar-today,.main-action):enabled:active{scale:.96}
+}
+
 </style>
 <div class="app">
   <header class="top">
@@ -2778,6 +2792,7 @@ function render(){
     if(p){el.scrollLeft=p[0];el.scrollTop=p[1]}
   }
   if(typeof postRender==='function')postRender();
+  refreshReadings();
   for(const el of $$('.tile [data-scroll],.home-tiles')){
     const pos=scrollMemory.get(scrollKey(el));
     if(pos){el.scrollTop=pos[1];el.scrollLeft=pos[0]}
@@ -5318,6 +5333,28 @@ function centerHabits(){
     const td=el.querySelector('.hd.today');if(td)el.scrollLeft=td.offsetLeft-(el.clientWidth-td.offsetWidth)/2;
   });
 }
+// Compare visible values by section, even when render replaces their DOM nodes.
+let readings=new Map();
+function refreshReadings(){
+  for(const b of $$('#modal button.btn,#grid button.btn,#overlay button.btn')){
+    b.classList.toggle('main-action',/^(Добавить|Сохранить|Сегодня)$/.test(b.textContent.trim()));
+  }
+  const next=new Map(),counts=new Map();
+  const motion=matchMedia('(prefers-reduced-motion:no-preference)').matches;
+  const fields='#clock,#cnt,#status,.calendar-date-label,.dayh,.month-nav>b,.navbar>b,.hab-month,.tile-head-info>span:not(.tile-counters),.tile-counters>span,.total>b,.total>span,.sec-h>b,.chosen-time>span';
+  for(const el of $$(fields)){
+    const tile=el.closest('.tile')?.dataset;
+    const slot=[el.closest('#grid,#overlay,#modal')?.id,tile?.tile,tile?.section,el.id||el.parentElement.className,el.id||el.className,el.tagName].join('/');
+    const index=counts.get(slot)||0;counts.set(slot,index+1);
+    const key=slot+'/'+index,value=el.textContent.trim();
+    next.set(key,value);
+    if(!motion||!value||!readings.get(key)||readings.get(key)===value||!el.offsetWidth||el.closest('.blur'))continue;
+    el.animate([{translate:'0 .45em',opacity:.2,clipPath:'inset(0 0 40%)'},
+      {translate:'0 0',opacity:1,clipPath:'inset(0)'}],{duration:220,easing:'ease-out'});
+  }
+  readings=next;
+}
+
 function postRender(){fitPlannerLines();fitSubPreviews();fitInsights();centerHabits();if(typeof centerWeek==='function')centerWeek()}
 window.addEventListener('resize',()=>scheduleRender());
 
